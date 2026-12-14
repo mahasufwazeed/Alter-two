@@ -14409,7 +14409,14 @@ kbd {
         c.renderOrder = -500, i.add(c);
         let u = Kd(i), f = cp(i);
         lp(i);
-        let d = hp(i), {spin: g, clouds: x, scenery: m} = up(i, e);
+        // Apply foreground cutaway to props only, never to terrain or the two players.
+        const decor = Ie(i), cutaway = new Ii(), propPlanes = [cutaway];
+        const clipProp = object => {
+            if (object.isMesh) object.material.clippingPlanes = propPlanes;
+        };
+        n.localClippingEnabled = true;
+        let d = hp(decor), {spin: g, clouds: x, scenery: m} = up(decor, e);
+        decor.traverse(clipProp);
         function p(I, ae = 0) {
             return Ie(i, I.x, vt(I.x, I.z) + ae, I.z);
         }
@@ -14432,7 +14439,7 @@ kbd {
             let ae = p(I);
             pe(ae, 5538648, 0, .42, 0, .046, .9), Ue(ae, Rl[I.type], 0, .8, 0, .33, .41, .34, !1);
             for (let j of [ -1, 1 ]) Ue(ae, 3708521, j * .21, .38, 0, .143, .37, .14).rotation.z = -j * .79;
-            return Rt(ae), ae;
+            return Rt(ae), ae.traverse(clipProp), ae;
         }), R = Array.from({
             length: 6
         }, (I, ae) => {
@@ -14451,7 +14458,7 @@ kbd {
         }), C = [], G = [], M = [];
         for (let I of ct) {
             let ae = p(Un(I.id));
-            sp(ae, I.id), Rt(ae), C.push(ae);
+            sp(ae, I.id), Rt(ae), ae.traverse(clipProp), C.push(ae);
             let j = Ue(ae, Bi, 0, 3.22, 0, .11, .34, .11, !1);
             v.push(j);
             let xe = p(bi(I.id));
@@ -14603,8 +14610,11 @@ kbd {
                     ut = Math.max(ut, (vt(xi, os) + 1.22 - ht - Ut) / si + Ut);
                 }
                 let ja = new U(Sn, ht + Math.min(18, ut), Zr);
-                Se.position.lerp(ja, a || H.reduce || ja.distanceTo(Se.position) > 18 ? 1 : 1 - Math.exp(-xe * 9)), 
-                Se.near = fn(Se.position.distanceTo(new U(Oe, ht + Ut, Le)) * .57, .1, 6), Se.updateProjectionMatrix(), 
+                // Keep the camera's original 0.07 near plane at every zoom. Clipping
+                // a fraction of the orbit radius exposes the ocean under dry land.
+                Se.position.lerp(ja, a || H.reduce || ja.distanceTo(Se.position) > 18 ? 1 : 1 - Math.exp(-xe * 9));
+                // The smoothed position can cross a ridge even when the target clears it.
+                Se.position.y = Math.max(Se.position.y, vt(Se.position.x, Se.position.z) + .45);
                 Se.lookAt(Oe, ht + Ut, Le), Se.updateMatrixWorld(), c.position.copy(Se.position), 
                 ye.position.set(Oe + Ge(j * .37), ht, Le), n.setViewport(je ? 0 : oe * ue, je ? (1 - oe) * Te : 0, ue, Te), 
                 n.setScissor(je ? 0 : oe * ue, je ? (1 - oe) * Te : 0, ue, Te), d(Se.position, Oe, Le);
@@ -14612,11 +14622,23 @@ kbd {
                     let si = nn.position, xi = si.x - Oe, os = si.z - Le, ls = Se.position.x - Oe, Hs = Se.position.z - Le, Ws = (xi * ls + os * Hs) / (ls * ls + Hs * Hs);
                     nn.visible = !(Ws > -.12 && Ws < 1.9 && Math.hypot(xi - Ws * ls, os - Ws * Hs) < nn.userData.radius && Se.position.y < si.y + nn.userData.high + 1);
                 }
-                n.render(i, Se), we.set(ee.x, vt(ee.x, ee.z) + 3.26, ee.z).project(Se), Pe.push({
-                    x: (we.x + 1) * .5,
-                    y: (1 - we.y) * .5,
-                    z: we.z
-                });
+                // Recompute for each split-screen view from its own smoothed camera.
+                const depth = cutaway.normal.set(Oe, ht + Ut, Le).sub(Se.position).length();
+                cutaway.normal.normalize();
+                cutaway.constant = -cutaway.normal.dot(Se.position) - fn(depth * .57, .1, 6);
+                n.render(i, Se);
+                we.set(ee.x, vt(ee.x, ee.z) + 3.26, ee.z).project(Se);
+                const pin = {x: (we.x + 1) * .5, y: (1 - we.y) * .5, z: we.z};
+                // A low viewing angle can put the waypoint label across a face.
+                if (!r && pin.z < 1 && pin.y < .76) {
+                    for (const player of b) {
+                        we.set(player.x, vt(player.x, player.z) + player.y + 2.45, player.z).project(Se);
+                        if (Math.abs(pin.x - (we.x + 1) * .5) * innerWidth < 70 && we.z > -1 && we.z < 1) {
+                            pin.y = Math.min(pin.y, (1 - we.y) * .5 - 22 / innerHeight);
+                        }
+                    }
+                }
+                Pe.push(pin);
             }
             return a = !1, {
                 split: r,

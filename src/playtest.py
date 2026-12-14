@@ -98,6 +98,35 @@ with sync_playwright() as pw:
     page.mouse.move(80,40)
     frames(4)
     capture('look')
+    # At the dry Hearthvale spawn, a near-horizontal camera used to cut
+    # through the terrain, leaving a full-width turquoise strip at the bottom.
+    page.mouse.move(420,470)
+    press('n')
+    page.mouse.move(420,125)
+    for view, delta in [('low',0), ('far',800), ('close',-1400)]:
+        if delta:
+            page.mouse.wheel(0,delta)
+            page.wait_for_timeout(90)
+        frames(10)
+        capture('ground-'+view)
+        counts = page.evaluate("""() => {
+            const scene=document.querySelector('#world');
+            const sample=document.createElement('canvas');
+            sample.width=96; sample.height=12;
+            const ctx=sample.getContext('2d');
+            ctx.drawImage(scene,0,scene.height*.86,scene.width,scene.height*.14,0,0,96,12);
+            const rgba=ctx.getImageData(0,0,96,12).data;
+            let water=0, grass=0;
+            for (let i=0;i<rgba.length;i+=4) {
+                const r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+                if (g>120 && b>120 && b>r+60) water++;
+                if (g>r+12 && g>b+25) grass++;
+            }
+            return {water,grass};
+        }""")
+        print('Hearthvale foreground',view,counts)
+        assert counts['water'] < 115 and counts['grass'] > 460, (view,counts)
+    page.mouse.wheel(0,400)
     press('n')
     walk('w',11)
     frames(5)
