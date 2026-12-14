@@ -871,6 +871,27 @@ kbd {
     font-size: 12px;
   }
 }
+body .runKeys, body .lightCount {
+  position:absolute; left:50%; transform:translateX(-50%);
+  padding:9px 18px; background:#19152ee8; border:1px solid #fff3;
+  border-radius:18px; color:#fff6dc; text-align:center; font-size:14px;
+  width:max-content; max-width:85%; pointer-events:none;
+}
+body .runKeys {bottom:max(3%,env(safe-area-inset-bottom));}
+body .lightCount {top:3%; color:#ffdb87; font-weight:bold;}
+body .touch.keyRun {display:flex; width:auto; gap:8px;}
+body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(70px,14%);}
+@media(max-width:1000px) {
+  body .lightCount {left:auto; right:84px; top:2%; transform:none;}
+  body .runKeys {font-size:12px; bottom:2%; padding:7px 11px;}
+}
+@media(max-width:750px) {
+  #hud:has(.lightCount) .obj {top:2%; max-width:calc(100% - 165px); padding:7px 9px;}
+  #hud:has(.lightCount) .obj h3 {font-size:16px;}
+  #hud:has(.lightCount) .obj .cap {display:none;}
+  #hud:has(.lightCount) #guide {font-size:11px;}
+  body .lightCount {right:65px; font-size:12px; padding:8px 10px;}
+}
 </style><body><canvas id="world"></canvas><div id="hud"></div><main id="menu"></main><aside id="toast" role="status"></aside><script>(() => {
     var Nt = (n, e) => () => (n && (e = n(n = 0)), e);
     var Vp = (n, e) => () => (e || n((e = {
@@ -1544,7 +1565,7 @@ kbd {
         Et = [ "#82e2ff", "#ffa4b3" ], Qt = [ "Alex", "Emma" ], Si = [ "The Forgotten Promise", "The Sky Garden", "The Toymaker’s Kingdom", "The Forest of Whispers", "The City of Lost Time", "The Ocean Between Us", "The Palace of Broken Memories", "The Heart Constellation" ], 
         nc = [ "", "Joy", "Trust", "Patience", "Courage", "Understanding", "Forgiveness", "Love" ], 
         Mu = [ "Search|Recall", "Gravity|Bloom", "Enlarge|Awaken", "Echo|Illuminate", "Rewind|Fast forward", "Current|Air bubble", "Restore|Reflect", "Starlift|Blossom" ].map(n => n.split("|")), 
-        Su = [ "Free fall • Through the music box", "Leaf ride • The laughing falls", "Runaway express • Catch Pip", "Storm • Two sides of the lake", "Rooftop chase • Borrowed seconds", "Moon tide • Race the waves", "Last light • Follow Pip out", "Homeward • A sky in bloom" ], 
+        Su = [ "Through the music box", "Leaf ride • The laughing falls", "Runaway express • Catch Pip", "Storm • Two sides of the lake", "Rooftop chase • Borrowed seconds", "Moon tide • Race the waves", "Last light • Follow Pip out", "Homeward • A sky in bloom" ],
         Wp = [ [ "E The cake is whole. The clock is back at seven.|A Is this what would’ve happened if I’d come home?|E You’d have seen the ticket. I wanted you to ask me why.|A And the little brass box we kept our stars in…|E The garden plans are still inside.", "E You remember every deadline, Alex. When did we become something you could postpone?|A I thought I was doing all of this for us.|E Wait, the hinge—|* The brass hits the floor. A thousand tiny suns spill out. Then the floor falls away." ], [ "P Welcome, gardeners! Please keep all hands inside the sky.|A You’re a wind-up beetle.|P Firefly. Pip, keeper of seven stars. Well, former keeper. The Silence ate the map.|G A promise is a seed. Carry its seven pieces home before the dark takes root.|E Look. The trees are the ones we drew.", "* A checked blanket blows across the grass. Two younger voices laugh.|A Our first picnic. I brought six forks and no plates.|E We ate cake from the lid. I loved that day.|P Joy located! Also, I’ve accidentally sat on a very large sleeping animal." ], [ "A That train used to run round my bed. I could fit in the engine now.|P I have always been this tall. It builds character.|E The little wooden people are waiting for us.", "* A boy crumples a school report. He puts on a red nose before he goes downstairs.|E Even then, you had a joke ready.|A If Dad laughed first, it didn’t hurt as much.|E I’d like to hear what comes before the joke." ], [ "G These trees keep every word you swallow. Walk softly.|P Holding hands improves survival by fourteen percent.|A Did you calculate that?|P No. You two looked awkward.", "E Alex? I can see your light under the lake.|A One flash for yes. Two if you need me to stop.|E Two. Just for a second. I want to know you’ll wait." ], [ "A Monday. Monday. Monday. Every clock says the day I cancelled our trip.|E I thought you forgot.|A I took another shift. I didn’t know how to say we couldn’t afford it.", "E I wasn’t asking you to stop dreaming.|A Then what were you asking?|E To let me be part of the dream.|A I could have taken you for a walk. I had that much time." ], [ "P Two lighthouses. That’s a lot of trouble to say “I’m here.”|E Sometimes I used to call just to hear your kettle whistle.|A I recorded something for you once. I never pressed send.", "* A phone washes up on the beach, still recording.|A That’s my old number. I thought I deleted this.|E Can we sit here a minute?" ], [ "E I’m wearing your coat. I can feel the rain on your walk home.|A And I’m at the table. I’ve been here for hours.|G Before you judge a memory, try it on from the other side.", "S If I tell you, you’ll leave.|E I know that voice. That’s me.|A And me. We made the Silence out of all the things we couldn’t say.|P I used to live inside that little box. My job was to keep the happy bits safe.|P For two people who are terrible at communicating, you made a surprisingly good team.|A Pip, come with us.|P Someone has to keep the lights on." ], [ "* There is no familiar chirp. Six points of light turn above an empty garden.|E I keep leaving a space for him.|A Leave it. We can plant something there.|G No one can give you the last star. You have to decide what grows here.", "* The box clicks shut. Morning pours in through the apartment windows.|A I kept trying to build a future where everything was perfect.|E And I kept waiting for you to come back to the present." ] ], 
         lo = Wp.map(n => n.map(e => e.split("|"))), co = [ [ "A New Beginning", "A Can we start again?|E Let’s start with breakfast.|* They plant mint on the windowsill. On Friday, Alex comes home early with two chipped pots." ], [ "The Beautiful Goodbye", "E I still want the coast. You still want this city.|A I love you. I think I can say goodbye, too.|* In spring they exchange photographs. The same sweet peas are flowering in two different places." ], [ "The Eternal Garden", "A Can we start again?|E Let’s start with breakfast.|P Excellent. I’ve been living on sunlight and anxiety.|* A third place appears at the table. Beyond the window, the garden is still there." ] ], 
         na = [ "Our first key, cut slightly crooked|Two mugs from the station|A receipt for six forks|A birthday card signed twice|The sketch on a napkin", "A picnic tin full of crumbs|The kite we never got down|Pink petals in a pocket|A seed we thought was a stone|A crooked brass wing", "The train ticket marked Forever|A bear with one button eye|The report he hid|A cardboard astronaut|The song under the bed", "A torch with tired batteries|Two footprints in moss|The thunder we counted|A letter carved in bark|The long way home", "A cancelled reservation|A pay slip folded into a bird|Two coffees going cold|A train at midnight|The spare minute", "An unplayed message|A postcard without a stamp|Salt on the phone screen|A paper boat in a sink|A shell that whistles", "The chair left pulled out|The apology in drafts|A mirror in a matchbox|Two identical fears|Pip’s smallest screw", "Soil under a thumbnail|A recipe for tomorrow|A star with no name|Room for a third|The first leaf" ].map(n => n.split("|")), 
@@ -14207,7 +14228,32 @@ kbd {
         t < 1.2 && s.lerp(bv, fn((1.2 - t) * 1.75, 0, 1)), t < -.1 && s.lerp(Sv, fn(-t, 0, 1)), 
         t > 0 && s.lerp(Mv, fn(2.76 - qs(n, e), 0, 1) * .88), s;
     }
+    // Use the same triangles and heights as the visible terrain. Cut their
+    // submerged portions at sea level so no water exists below dry ground.
+    function addWaterFaces(surface, terrain, ox, oz) {
+        const vertices = terrain.attributes.position, idx = terrain.index.array;
+        const triangle = [new U(), new U(), new U()];
+        for (let k = 0; k < idx.length; k += 3) {
+            if (vertices.getY(idx[k]) >= 0 && vertices.getY(idx[k+1]) >= 0 &&
+                vertices.getY(idx[k+2]) >= 0) continue;
+            for (let j = 0; j < 3; j++) triangle[j].fromBufferAttribute(vertices, idx[k+j]);
+            const wet = [];
+            for (let j = 0; j < 3; j++) {
+                const from = triangle[j], to = triangle[(j+1)%3];
+                if (from.y < 0) wet.push(from);
+                if ((from.y < 0) !== (to.y < 0)) {
+                    wet.push(from.clone().lerp(to, from.y / (from.y - to.y)));
+                }
+            }
+            for (let j = 2; j < wet.length; j++) {
+                for (const point of [wet[0], wet[j-1], wet[j]]) {
+                    surface.push(ox + point.x, 0, oz + point.z);
+                }
+            }
+        }
+    }
     function lp(n) {
+        const shoreline = [];
         let e = new Da({
             vertexColors: !0,
             flatShading: !0
@@ -14222,10 +14268,23 @@ kbd {
                 let f = wv(h, c, u);
                 o.push(f.r, f.g, f.b);
             }
+            addWaterFaces(shoreline, r, i + 42, s + 42);
             r.setAttribute("color", new pt(o, 3)), r.computeVertexNormals(), Mn(n, new Tt(r, e), i + 42, 0, s + 42);
         }
+        // Outside the playable grid, four strips extend the sea to the horizon.
+        const sea = (left, right, near, far) => shoreline.push(
+            left,0,near, left,0,far, right,0,near,
+            right,0,near, left,0,far, right,0,far
+        );
+        sea(-725, 725, -725, -336);
+        sea(-725, 725, 336, 725);
+        sea(-725, -336, -336, 336);
+        sea(336, 725, -336, 336);
+        const mesh = new jt();
+        mesh.setAttribute("position", new pt(shoreline, 3));
+        return mesh;
     }
-    function cp(n) {
+    function cp(n, surface) {
         let e = new gn({
             uniforms: {
                 tick: {
@@ -14237,8 +14296,8 @@ kbd {
             },
             vertexShader: "varying vec3 point; void main(){point=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}",
             fragmentShader: `varying vec3 point;uniform float tick;uniform float sun;void main(){\n vec2 q=point.xz;float a=sin(q.x*1.7+q.y*2.8+tick)+sin(q.x*.45-q.y*3.3+tick*1.23)+cos(q.x*2.9+q.y*3.1+tick*.8);\n float k=.45+.15*sin(.14*q.x+.05*q.y)+.14*sin(.13*q.y-.21*q.x)+a*.039;\n vec3 col=mix(vec3(.026,.24,.44),vec3(.04,.72,.69),k);\n col+=vec3(.43,.45,.41)*smoothstep(2.5,2.98,a);\n col*=.42+.58*sun;\n gl_FragColor=vec4(mix(col,vec3(.64,.73,.88),smoothstep(52.,196.,distance(point,cameraPosition))),1.);\n #include <colorspace_fragment>\n }`
-        }), t = new Tt(new Ir(1450, 1450), e);
-        return t.rotation.x = -Math.PI / 2, n.add(t), e.uniforms;
+        }), t = new Tt(surface, e);
+        return n.add(t), e.uniforms;
     }
     function hp(n) {
         let e = ds(4198), t = Array.from({
@@ -14407,8 +14466,7 @@ kbd {
             fragmentShader: `varying vec3 v;uniform vec3 high,low,dir;uniform float day;\n void main(){vec3 n=normalize(v);float d=distance(n,normalize(dir));vec3 c=mix(low,high,smoothstep(-.04,.61,n.y));\n vec2 cell=n.xz/max(n.y+.26,.05)*156.;vec2 f=fract(cell)-.5;\n float q=fract(sin(dot(floor(cell),vec2(22.3,76.21)))*12245.32);\n float stars=step(.981,q)*(1.-smoothstep(.05,.19,length(f)))*(1.-day);\n c+=stars+mix(vec3(.56,.77,1.),vec3(1.,.7,.32),day)*(.042/(d+.025)+1.-smoothstep(.051,.055,d));\n gl_FragColor=vec4(c,1.);\n #include <colorspace_fragment>\n }`
         }));
         c.renderOrder = -500, i.add(c);
-        let u = Kd(i), f = cp(i);
-        lp(i);
+        let u = Kd(i), f = cp(i, lp(i));
         // Apply foreground cutaway to props only, never to terrain or the two players.
         const decor = Ie(i), cutaway = new Ii(), propPlanes = [cutaway];
         const clipProp = object => {
@@ -14862,6 +14920,29 @@ kbd {
         }
         return Rt(t), t;
     }
+    // The runner simulates a flat surface at y=0. Place the keys flush
+    // with that height, with a continuous backing between each key.
+    function musicBoxBridge(parent) {
+        const ink = 0x392947, ivory = 0xffe8c7, brass = 0xe6a253;
+        de(parent, ink, 0, -.32, -53.5, 9.24, .4, 120);
+        for (let row = 0; row < 120; row++) {
+            const z = 6 - row;
+            de(parent, row % 2 ? ivory : 0xffefda, 0, -.07, z, 8.72, .14, .981);
+            for (const side of [-1,1]) {
+                if (![2,6].includes(row % 7)) {
+                    de(parent, ink, side * 3.84, .006, z - .5, .98, .013, .49);
+                }
+                if (row % 2 === 0) {
+                    de(parent, brass, side * 1.35, .006, z, .039, .012, .63);
+                }
+            }
+        }
+        for (const side of [-1,1]) {
+            de(parent, ink, side * 4.48, -.08, -53.5, .24, .24, 120);
+            de(parent, 0xffcc71, side * 4.47, .052, -53.5, .13, .02, 120, false);
+            de(parent, brass, side * 4.57, -.26, -53.5, .1, .084, 120);
+        }
+    }
     function yp(n) {
         let e = new Ea({
             canvas: n,
@@ -14934,6 +15015,7 @@ kbd {
                         Math.abs($ - 1.6) < 1.6 && ce < 3 || Ue(N, B % 2 ? 16751014 : bt, $, ke() * .38, ce, .061, .115, .069);
                     }
                 } else if (F) {
+                    if (w === 0) musicBoxBridge(N);
                     if (w === 0) for (let B = 0; B < 46; B++) {
                         let $ = Ie(i, (B % 2 ? -1 : 1) * (5 + ke() * 4), ke() * 8, -ke() * 101);
                         if (B % 3 === 0) de($, 15971973, 0, 0, 0, 1.44, 1.14, .12), de($, 7769018, 0, 0, .08, 1.24, .94, .06), 
@@ -14975,9 +15057,21 @@ kbd {
                     }
                     for (let B = 0; B < 12; B++) {
                         let $ = (B * 7 + w) % 3 * 2.7 - 2.7, ce = -8 - B * 7.5;
-                        if (w === 1 || w === 3) Kt(N, is, [ $ - 1.1, .38, ce ], [ $ + 1.1, .58, ce ], .38); else if (w === 5) for (let we = -1; we <= 1; we++) Ue(N, 5521e3, $ + we * .66, .24, ce, .62, .8, .41); else de(N, 5320537, $, .46, ce, 2.19, .92, .66);
+                        if (w === 0) {
+                            // Low, contrasting music-box stops occupy exactly one lane.
+                            de(N, 0x4a2843, $, .46, ce, 2.19, .92, .66);
+                            de(N, 0xbd4854, $, .48, ce + .34, 1.97, .7, .032);
+                            for (const side of [-1,1]) {
+                                de(N, 0xffce81, $ + side * .154, .5, ce + .365, .45, .079, .026, false).rotation.z = -side * .68;
+                                de(N, 0xffb462, $ + side * .92, .46, ce + .36, .056, .78, .04);
+                            }
+                        } else if (w === 1 || w === 3) Kt(N, is, [ $ - 1.1, .38, ce ], [ $ + 1.1, .58, ce ], .38); else if (w === 5) for (let we = -1; we <= 1; we++) Ue(N, 5521e3, $ + we * .66, .24, ce, .62, .8, .41); else de(N, 5320537, $, .46, ce, 2.19, .92, .66);
                         de(N, 16741204, $, .99, ce, 2.19, .082, .67, !1);
                         let he = Ie(i, $ > 0 ? -2.7 : $ + 2.7, .86, ce);
+                        if (w === 0) {
+                            We(he, 0xc37632, 0, 0, 0, .56, .042);
+                            Ue(he, 0xffad22, 0, 0, 0, .36, .59, .36);
+                        }
                         Ue(he, bt, 0, 0, 0, .33, .56, .33, !1), pi(he, It, 0, 0, 0, 1.7), R.push(he);
                     }
                     Pl(N, 0, -99, 3.65);
@@ -16022,22 +16116,39 @@ kbd {
             for (let s of [ y.active, 1 - y.active ]) {
                 let r = y.players[s], a = y.players[1 - s], o = y.mode === "solo", l = o && s !== y.active, h = o ? 0 : s, c = +Bs(h, 1) - +Bs(h, 0), u = +Bs(h, 3) - +Bs(h, 2);
                 if(!l&&!e&&y.mode!=="online"){let a=Xe.yaw||0;[c,u]=[c*Math.cos(a)+u*Math.sin(a),u*Math.cos(a)-c*Math.sin(a)]}
- if (l && (c = 0, u = 0, y.follow || e)) {
-                    let x = a.x - r.x, m = a.z - r.z;
-                    (Math.hypot(x, m) > 1.31 || e) && (c = e ? Math.sign(x + (s ? 1 : -1) * 1.01) : x, 
-                    u = m), a.y > .35 && r.y <= 0 && (r.v = 6.8);
+                if (l) {
+                    c = u = 0;
+                    if (e) {
+                        c = a.x + (s ? 1 : -1) * 1.08 - r.x;
+                    } else if (y.follow && Math.hypot(a.x - r.x, a.z - r.z) > 1.31) {
+                        c = a.x - r.x;
+                        u = a.z - r.z;
+                    }
+                    if ((e || y.follow) && a.y > .35 && r.y <= 0) r.v = 6.8;
                 }
-                e && (u = 0);
+                if (e) u = 0;
                 let f = Math.hypot(c, u), d = f ? l ? 7.3 : Bs(h, 7) || y.fast ? 7.12 : 4.38 : 0;
+                // Keep the partner beside the leader without overshooting on slow frames.
+                if (e && l) {
+                    d = Math.min(d, f / Math.max(.0001, n));
+                    c = Math.sign(c);
+                    f = Math.abs(c);
+                }
                 if (l && !e && (d = Math.min(d, Math.max(0, f - .99) * 5)), f && (r.x += c / f * d * n, 
-                r.z += u / f * d * n), e ? (r.z = -y.ride, r.x = Math.max(-4, Math.min(4, r.x)), 
+                r.z += u / f * d * n), e ? (r.z = -y.ride,
+                r.x = Math.max(o && s ? -2.92 : -4, Math.min(o && !s ? 2.92 : 4, r.x)),
                 d = 6, u = -2) : t === 0 && (r.x = Math.min(7.25, Math.max(-7.25, r.x)), r.z = Math.min(5.42, Math.max(-7.13, r.z))), 
-                r.speed = e && [ 0, 1, 5 ].includes(t) ? 0 : d, r.cd = Math.max(0, r.cd - n), r.cast = Math.max(0, r.cast - n), 
+                r.speed = e && [ 1, 5 ].includes(t) ? 0 : d, r.cd = Math.max(0, r.cd - n), r.cast = Math.max(0, r.cast - n),
                 d) {
                     let x = Math.atan2(c, u) - r.rot;
                     r.rot += Math.atan2(Math.sin(x), Math.cos(x)) * Math.min(1, 14 * n);
                 }
-                if (r.v -= 17 * n, r.y += r.v * n, (e || gp(t, r.x, r.z, un[t].length, Xe.assist || y.bridge > 0 || l)) && r.y <= 0 && r.y > -.44 && (r.y = r.v = 0, 
+                // Detect crossing the floor even when a frame spans a large vertical drop.
+                const previousHeight = r.y;
+                r.v -= 17 * n;
+                r.y += r.v * n;
+                if (r.y <= 0 && (e || (previousHeight >= 0 || r.y > -.44) &&
+                    gp(t, r.x, r.z, un[t].length, Xe.assist || y.bridge > 0 || l)) && (r.y = r.v = 0,
                 !e && (!t || Array.from({
                     length: un[t].length
                 }, (x, m) => Bn(t, m)).some(([x, m]) => Math.hypot(r.x - x, r.z - m) < 4.35)) && (r.safe = [ r.x, r.z ])), 
@@ -16068,10 +16179,19 @@ kbd {
             if (l !== Fl) {
                 Fl = l;
                 let u = ni.split ? '<div class="divider" style="' + (ni.hor ? "top:50%;width:100%;height:2px" : "left:50%;height:100%;width:2px") + '"></div>' : "", f = '<div class="gamebar">' + (Qe === "guest" ? dt("Emma · WASD") : (n ? "" : re("hint", "Hint") + re("split", "View")) + re("pause", "Ⅱ")) + "</div>", d = [ 0, 1 ].map(x => '<div class="roles" style="' + (x ? "right" : "left") + ":2%;color:" + Et[x] + '"><b>' + Qt[x] + "</b>　" + (i && e !== x ? y.follow ? "Following" : "Waiting" : Mu[y.c][x]) + "<br>" + (i && x !== e ? "Tab · Switch　F · Follow" : (x && !i && !Qe ? "Arrows · Enter" : "WASD · Space") + "　" + s[Qe || i ? 0 : x][6] + " · Power") + "</div>").join(""), g = Xe.touch ? '<div class="touch"><span></span><button data-hold="2">↑</button><span></span><button data-hold="0">←</button><button data-hold="3">↓</button><button data-hold="1">→</button></div><div class="touch" style="left:auto;right:3%;grid-template-columns:repeat(2,62px)"><button data-hold="4">Jump</button><button data-hold="6">Power</button><button data-hold="5">Use</button>' + (i ? re("swap", "Swap") : "") + "</div>" : d;
-                jh.innerHTML = u + '<div class="obj">' + dt("0" + (y.c + 1) + "　" + Si[y.c]) + "<h3>" + (n ? Su[y.c] : y.roam ? "Garden walk" : r?.title || Wn()?.title) + '</h3><div id="guide"></div></div>' + f + g + (r ? '<div class="prompt field">' + r.task + (i ? "<br>" + re("assistField", "X · Partner assist", "flat") + re("swap", "Tab · Switch", "flat") : "") + "</div>" : n ? '<div class="prompt">Dodge or jump · ✦ ' + y.picked.length + " / 12</div>" : y.roam ? '<div class="prompt">' + (Qe ? "" : re("act", "Arcade")) + re("decision", "Endings") + "</div>" : '<div class="target" id="target">✦ Together</div>' + (o ? '<div class="prompt">' + re("act", "Interact  ·  " + s[0][5], "primary") + "</div>" : ""));
+                if (n && y.c === 0) {
+                    const buttons = s[Qe || i ? 0 : e];
+                    if (Xe.touch) {
+                        g = '<div class="touch keyRun"><button data-hold="0">←</button><button data-hold="1">→</button></div><div class="touch keyLeap"><button data-hold="4">Jump</button></div>';
+                    } else {
+                        const hint = (set) => set[0] + " / " + set[1] + " to steer · " + set[4] + " to jump";
+                        g = '<div class="runKeys">' + (Qe || i ? hint(buttons) : 'Alex · ' + hint(s[0]) + '　 Emma · ' + hint(s[1])) + '</div>';
+                    }
+                }
+                jh.innerHTML = u + '<div class="obj">' + dt("0" + (y.c + 1) + "　" + Si[y.c]) + "<h3>" + (n ? Su[y.c] : y.roam ? "Garden walk" : r?.title || Wn()?.title) + '</h3><div id="guide"></div></div>' + f + g + (r ? '<div class="prompt field">' + r.task + (i ? "<br>" + re("assistField", "X · Partner assist", "flat") + re("swap", "Tab · Switch", "flat") : "") + "</div>" : n ? (y.c === 0 ? '<div class="lightCount">✦ ' + y.picked.length + ' / 12</div>' : '<div class="prompt">Dodge or jump · ✦ ' + y.picked.length + ' / 12</div>') : y.roam ? '<div class="prompt">' + (Qe ? "" : re("act", "Arcade")) + re("decision", "Endings") + "</div>" : '<div class="target" id="target">✦ Together</div>' + (o ? '<div class="prompt">' + re("act", "Interact  ·  " + s[0][5], "primary") + "</div>" : ""));
             }
             let h = ii("#guide");
-            h && (h.textContent = r ? r.done + " / " + r.count + " · " + r.points.slice(0, 2).map(u => Qt[u.who] + " " + ru(y.players[u.who], u.x, u.z)).join("   ") + (r.rules === "clock" && y.fieldN ? " · " + Math.ceil(y.until) + "s" : "") : n ? "Move left or right to collect light" : y.roam ? y.mem.length + " / 40 memories" : (i || Qe ? [ e ] : [ 0, 1 ]).map(u => Qt[u] + " " + ru(y.players[u], ...a) + (y.players[u].cd > 0 ? " · " + Math.ceil(y.players[u].cd) + "s" : "")).join("   /   "));
+            h && (h.textContent = r ? r.done + " / " + r.count + " · " + r.points.slice(0, 2).map(u => Qt[u.who] + " " + ru(y.players[u.who], u.x, u.z)).join("   ") + (r.rules === "clock" && y.fieldN ? " · " + Math.ceil(y.until) + "s" : "") : n ? (y.c === 0 ? "Collect the lights. Jump over red blocks." : "Move left or right to collect light") : y.roam ? y.mem.length + " / 40 memories" : (i || Qe ? [ e ] : [ 0, 1 ]).map(u => Qt[u] + " " + ru(y.players[u], ...a) + (y.players[u].cd > 0 ? " · " + Math.ceil(y.players[u].cd) + "s" : "")).join("   /   "));
             let c = ii("#target");
             if (c) {
                 let [u, f, d] = ni.aim || [ -1, -1, 2 ];

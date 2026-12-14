@@ -145,5 +145,63 @@ with sync_playwright() as pw:
     frames(3)
     capture('memory')
     check('cake is whole')
+    # Use the built-in solo puzzle assist and play through the first ride.
+    def skip_scene():
+        page.locator('[data-id="skip"]').evaluate('button => button.click()')
+        frames(2)
+    def solve_board(title):
+        press('e')
+        frames(1)
+        assert title in page.locator('main').inner_text(), page.locator('body').inner_text()
+        for _ in range(40):
+            if title not in page.locator('main').inner_text():
+                break
+            press('x')
+        assert title not in page.locator('main').inner_text()
+        frames(2)
+    skip_scene()
+    walk('a',8)
+    walk('w',5)
+    solve_board('Anniversary Dinner')
+    for _ in range(6):
+        press('x')
+    walk('d',20)
+    walk('w',1)
+    solve_board('The Missing Photograph')
+    walk('a',3)
+    walk('w',14)
+    solve_board('The Music Box')
+    walk('a',17)
+    solve_board('The Impossible Reflection')
+    skip_scene()
+    frames(5)
+    check('Through the music box')
+    frames(28)
+    capture('keys')
+    check('Space to jump')
+    check('1 / 12')
+    # The space right below the runners must show warm ivory keys, not sky.
+    ivory = page.evaluate("""() => {
+        const scene=document.querySelector('#world');
+        const sample=document.createElement('canvas');
+        sample.width=64; sample.height=10;
+        const ctx=sample.getContext('2d');
+        ctx.drawImage(scene,scene.width*.4,scene.height*.79,scene.width*.2,scene.height*.08,0,0,64,10);
+        const data=ctx.getImageData(0,0,64,10).data;
+        let count=0;
+        for(let i=0;i<data.length;i+=4) {
+            if(data[i]>170 && data[i]>data[i+2]+20) count++;
+        }
+        return count;
+    }""")
+    assert ivory > 400, ivory
+    press('Space')
+    frames(4)
+    capture('jump')
+    walk('d',8)
+    capture('landing')
+    frames(150)
+    check('Welcome, gardeners!')
+    capture('chapter-two')
     browser.close()
     print('PASS')
