@@ -1,0 +1,7 @@
+node_modules/
+captures/
+__pycache__/
+.godot/
+.DS_Store
+.env
+.env.*
