@@ -1,0 +1,120 @@
+"""Replay real keyboard input against the built game. For software rendering
+use FAST=1 to omit intermediate WebGL draw calls between screenshots."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+base = Path(__file__).resolve().parent
+game = (base.parent / 'LoveVerse-Skyfall.html').as_uri()
+shots = base / 'captures'
+shots.mkdir(exist_ok=True)
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
+                                 args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    page = browser.new_page(viewport={'width':896,'height':504})
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+    page.add_init_script("""
+    let time=performance.now(),frames=[],omit=false;
+    window.requestAnimationFrame=cb=>frames.push(cb);
+    if (%s) {
+        for(const name of ['drawElements','drawArrays','drawArraysInstanced','drawElementsInstanced','clear','blitFramebuffer']){
+            const proto=WebGL2RenderingContext.prototype,draw=proto[name];
+            proto[name]=function(...args){ if(!omit)return draw.apply(this,args) };
+        }
+    }
+    window.advance=(count,ms,fast=true)=>{
+        while(count-->0){
+            omit=fast;
+            let tick=frames;frames=[];time+=ms;tick.forEach(cb=>cb(time));
+        }
+    }
+    """ % ('true' if os.getenv('FAST')=='1' else 'false'))
+    def frames(n=1,ms=100):
+        page.evaluate('([n,ms])=>advance(n,ms)',[n,ms])
+    def capture(name):
+        page.evaluate('()=>advance(1,50,false)')
+        page.screenshot(path=shots/(name+'.jpg'),quality=86,timeout=60000)
+        print(name, page.locator('body').inner_text()[:300],flush=True)
+        assert not errors, errors
+    def check(text):
+        assert text in page.locator('body').inner_text(),page.locator('body').inner_text()
+    def press(key):
+        page.keyboard.press(key)
+    def select(selector):
+        page.locator(selector).focus()
+        page.keyboard.press('Enter')
+    def walk(key,n):
+        page.keyboard.down(key)
+        frames(n)
+        page.keyboard.up(key)
+        frames(2)
+    page.goto(game)
+    page.wait_for_selector('#begin',timeout=15000)
+    capture('title')
+    select('#begin')
+    frames(4,500)
+    check('I ate our anniversary cake alone')
+    frames(36,500)
+    capture('portal')
+    check('I’ve got you.')
+    frames(9,500)
+    frames(9)
+    capture('garden')
+    page.mouse.move(120,130)
+    page.mouse.move(350,195)
+    frames(3)
+    capture('orbit')
+    assert (shots/'orbit.jpg').read_bytes() != (shots/'garden.jpg').read_bytes()
+    press('n')
+    press('v')
+    frames(1)
+    check('Single view')
+    press('v')
+    press('Tab')
+    check('Emma')
+    press('Tab')
+    press('p')
+    check('Journey paused')
+    select('#reset')
+    walk('w',21)
+    frames(7)
+    check('Back on solid ground')
+    press('r')
+    walk('a',4)
+    walk('w',13)
+    frames(16)
+    check('Collect the sky lights')
+    capture('bridge')
+    walk('d',6)
+    walk('w',25)
+    walk('a',6)
+    check('Meet inside the golden gate')
+    walk('d',6)
+    walk('w',10)
+    frames(34)
+    capture('world')
+    check('Find the apartment memory')
+    page.mouse.move(80,40)
+    frames(4)
+    capture('look')
+    press('n')
+    walk('w',11)
+    frames(5)
+    page.reload()
+    page.wait_for_selector('#resumeWorld',timeout=10000)
+    select('#resumeWorld')
+    frames(3)
+    check('Choose a save')
+    select('[data-id="slot1"]')
+    frames(4)
+    capture('reload')
+    check('Hearthvale')
+    press('n')
+    walk('w',21)
+    press('e')
+    frames(3)
+    capture('memory')
+    check('cake is whole')
+    browser.close()
+    print('PASS')

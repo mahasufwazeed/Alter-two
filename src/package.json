@@ -1,0 +1,19 @@
+{
+  "name": "loveverse-skyfall",
+  "version": "1.0.0",
+  "description": "LoveVerse \u2014 The Sky Garden",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "python playtest.py"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
+    "ecctrl": "^2.0.2",
+    "esbuild": "^0.27.3",
+    "react": "^19.3.1",
+    "three": "^0.185.0",
+    "zustand": "^5.1.0"
+  },
+  "private": true
+}

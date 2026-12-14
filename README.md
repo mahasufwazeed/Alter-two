@@ -1,0 +1,63 @@
+# LoveVerse · The Sky Garden
+
+This is an editable build of the browser game. Download [LoveVerse-Skyfall.html](https://github.com/mahasufwazeed/Alter-two/raw/refs/heads/main/LoveVerse-Skyfall.html) to play. Open it in a desktop browser with WebGL 2 enabled. It includes all code for the local game. Use a single browser profile and leave the file in the same place to retain local saves. Save behavior on file URLs depends on the browser. The open-world menu offers save export. The new build uses the lvpark save prefix.
+
+## Play
+
+Choose **Begin story** for the park, **Local co-op** for two players at one keyboard or **Jump to garden** to bypass the film. Enter or Space skips the film. The camera is directed during the film.
+
+| Garden control | Action |
+| --- | --- |
+| Move the mouse | Orbit and tilt without holding a button |
+| Click the game view | Capture the pointer for continuous turns |
+| Escape | Release a captured pointer or pause |
+| Mouse wheel / N | Zoom / reset the camera |
+| WASD / Shift / Space | Walk / run / jump |
+| Tab / F | Change lead / toggle partner help in solo play |
+| Arrows / Enter | Move Emma and jump in local co-op |
+| V / P / R | Change view / pause / restart the garden |
+
+In solo play, the partner moves to the other seal. Get Alex onto blue and Emma onto coral. When the bridge rises, move to the center before crossing. Get both matching lights, then meet under the golden gate. The game starts a new journey in an empty slot at Hearthvale or offers a choice if all slots are full. Walk to the gold marker and press E. Open the map with M, quests with J and the bag with B. Double jump to fly. In the open world, R calls your partner and N faces north. The original fixed camera applies to rides and story shots.
+
+## Build
+
+From the src directory, use Node.js 22 or 24 and npm.
+
+```sh
+npm ci --legacy-peer-deps
+npm run build
+```
+
+The build writes one HTML file in the parent folder. The browser needs no npm installation. The fallback for unavailable WebGL 2 is the earlier Sky Garden Play file, which lacks the cinematic and linked story mode.
+
+## Project guide
+
+The editable game files live in [src](src/).
+
+- sky.js contains the adapted Sky Garden environment, character rigs, props and effects. The short variable names in the inherited scene come from the supplied bundled HTML.
+- park.js builds the waterfront, city, water, lighting, portal, actor gestures and camera shots. The timed lines are in play.js.
+- play.js handles the garden, Rapier capsule physics, partner navigation, camera, input, UI and transition. It shares the scene variables from sky.js through build.mjs.
+- music.js synthesizes the score and cues using Web Audio. The dialogue is subtitled.
+- world.html is the supplied LoveVerse Open World game with camera, input, opening dialogue, save routing and entry changes. The builder embeds this template and the game fills two launch placeholders at the gate. Run the combined HTML, not this template.
+- legacy.html is the original Sky Garden Play supplied with the project. template.html is the new interface.
+
+## Tests
+
+Install Python Playwright and Chromium, then run the included replay from the source directory.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python playtest.py
+godot --headless --script camera_check.gd
+```
+
+The Playwright replay drives the keyboard and mouse with a controlled animation clock, checks objectives and saves, and captures frames in captures/. Set CHROMIUM to an alternate browser executable. FAST=1 suppresses WebGL draw calls between captures on slow software renderers. The camera check independently compares orbit and movement vectors with a Godot 4 spring arm. Godot is optional for development and does not run in the HTML.
+
+## Components and references
+
+- Three.js and RoundedBoxGeometry (MIT), Rapier 3D compatibility package (Apache 2.0), and Ecctrl (MIT). The game uses Ecctrl's direction interpolation and state resolver, with its movement impulse approach adapted for the flat garden. state.js contains the resolver from Ecctrl 2.0.2. The combined HTML carries licensing notices. Existing assets and game code retain their original notices.
+- [Godot Third Person Controller](https://github.com/Jeh3no/Godot-Third-Person-Controller) informed the orbit, input capture and zoom controls.
+- [GameDev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/web-engines/web-game-playtest) informed browser replay coverage.
+
+The test scope is the opening through entry into the first apartment memory, with separate checks of local split view, touch layouts, pointer capture and respawning. No full campaign completion, online session, physical phone test or hardware frame rate target is implied.
