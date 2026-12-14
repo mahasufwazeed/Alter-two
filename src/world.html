@@ -1748,6 +1748,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             return i.trial = -1, i.talker = s, i.words = Yp(n, s), "talk";
 
           case "race":
+            if (i.prologue) {
+                St(n, "This race needs wings · Find the apartment memory first");
+                break;
+            }
             i.trial = -1, i.race = {
                 c: s,
                 n: 0,
@@ -1816,6 +1820,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     function Iu(n, e) {
         let t = n.sky, i = !1;
+        // Announce the wings once, the first time the pair is back outdoors after the first task.
+        t.winged || t.prologue || n.inside || (t.winged = !0, St(n, "Task complete · You earned your wings! Jump twice to fly"));
         if (t.elapsed += e, t.day = (t.day + e / 36) % 24, t.noted -= e, t.boost -= e, t.harmony -= e, 
         t.clock > 0 && t.clock < 3 && t.elapsed >= t.until && (t.clock = 0, St(n, "Time slipped away. Try the first seal again.")), 
         t.escort >= 0) {
@@ -1919,7 +1925,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         o.restored = !!e.restored, o.final = i(e.final ?? 0, 0, 2), o.fieldDone = !!e.fieldDone, 
         o.fieldN = i(e.fieldN ?? 0, 0, 6), o.fieldT = 0, o.until = 9, e.garden && (o.garden = a(e.garden, 5));
         let l = e.sky, h = o.sky;
-        h.prologue = !!l.prologue;
+        h.prologue = !!l.prologue, h.winged = !h.prologue;
         for (let c of [ "elapsed", "day", "until", "gustEnd", "relayEnd" ]) h[c] = s(l[c] || 0);
         for (let [c, u] of Object.entries({
             visited: 8,
@@ -2126,7 +2132,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         let G = A("#skyNote");
         G.style.display = a.noted > 0 ? "block" : "none", G.textContent = a.note;
         let M = A("#legend");
-        M && (M.textContent = (l.fly ? "Space · Land" : Qs(l) ? "Swimming · Double jump to fly" : "Space twice · Fly") + (s ? "　 /　 " : "　 /　 Mouse · Look　 /　 ") + (f ? "Tab · " + Qt[1 - o] + "　 /　 R · Call" : s ? "E · Interact" : "E + Right Shift · Interact"));
+        M && (M.textContent = (a.prologue ? (Qs(l) ? "Swimming" : "Space · Jump · Wings after your first task") : l.fly ? "Space · Land" : Qs(l) ? "Swimming · Double jump to fly" : "Space twice · Fly") + (s ? "　 /　 " : "　 /　 Mouse · Look　 /　 ") + (f ? "Tab · " + Qt[1 - o] + "　 /　 R · Call" : s ? "E · Interact" : "E + Right Shift · Interact"));
     }
     var _s, jp, Fu = Nt(() => {
         ta();
@@ -2142,7 +2148,14 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             t.fly = !1, t.v = -2;
             return;
         }
-        t.y > .01 || t.v > 0 ? (t.fly = !0, t.v = 4.1) : t.v = 8.5;
+        if (t.y > .01 || t.v > 0) {
+            // Wings are earned: no flying until the first task (find the apartment memory) is done.
+            if (n.sky && n.sky.prologue) {
+                St(n, "Finish your first task to earn your wings · Find the apartment memory");
+                return;
+            }
+            t.fly = !0, t.v = 4.1;
+        } else t.v = 8.5;
     }
     function Bu(n, e) {
         let t = n.players[e], i = n.sky;
@@ -15477,7 +15490,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "new":
-                e = Wt("A world to explore", "<p>Roam nine regions together. Visit the cottage to start the story, or fly anywhere from your first step.</p>" + mt(re("solo", "Single Player", "primary") + re("local", "Local Co-op") + re("online", "Online Co-op")));
+                e = Wt("A world to explore", "<p>Roam nine regions together. Visit the cottage to start the story, and finish your first task to earn your wings.</p>" + mt(re("solo", "Single Player", "primary") + re("local", "Local Co-op") + re("online", "Online Co-op")));
                 break;
 
               case "slots":
@@ -15538,7 +15551,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "help":
-                e = Wt("How to play", '<p>In the open world, M opens the map, J opens quests, and B opens the workshop. Double jump to fly and jump again to land. Move the mouse to look around. Click the scenery to capture it. N faces north.</p><p>Walk to the floating gold diamond and interact. Both characters must be nearby. Collect blue rings and pink butterflies by touching them. Jump over gaps in broken bridges.</p><div class="grid">' + [ 0, 1 ].map(i => "<div><h3>" + Qt[i] + "</h3>" + eu.map((s, r) => "<p>" + s + " · " + tu(Xe.bind[i][r]) + "</p>").join("") + "</div>").join("") + "</div><p>Solo uses Alex’s movement keys for either hero. Tab swaps, F toggles following, R calls your partner, X asks for a puzzle move. Press V to change camera, H for a hint. Gamepad uses the left stick, A to jump, X to interact, Y for power and RB to sprint. Use left, interact and right on puzzle boards.</p>");
+                e = Wt("How to play", '<p>In the open world, M opens the map, J opens quests, and B opens the workshop. Once you finish your first task you earn your wings: double jump to fly and jump again to land. Move the mouse to look around. Click the scenery to capture it. N faces north.</p><p>Walk to the floating gold diamond and interact. Both characters must be nearby. Collect blue rings and pink butterflies by touching them. Jump over gaps in broken bridges.</p><div class="grid">' + [ 0, 1 ].map(i => "<div><h3>" + Qt[i] + "</h3>" + eu.map((s, r) => "<p>" + s + " · " + tu(Xe.bind[i][r]) + "</p>").join("") + "</div>").join("") + "</div><p>Solo uses Alex’s movement keys for either hero. Tab swaps, F toggles following, R calls your partner, X asks for a puzzle move. Press V to change camera, H for a hint. Gamepad uses the left stick, A to jump, X to interact, Y for power and RB to sprint. Use left, interact and right on puzzle boards.</p>");
                 break;
 
               case "board":
