@@ -4,7 +4,13 @@ This is an editable build of the browser game. Download [LoveVerse-Skyfall.html]
 
 ## Play
 
-Choose **Begin story** for the park, **Local co-op** for two players at one keyboard or **Jump to garden** to bypass the film. Enter or Space skips the film. The camera is directed during the film.
+Choose **Begin story** for the Chapter 1 prologue, **Local co-op** for two players at one keyboard or **Jump to garden** to bypass it. The prologue has three beats:
+
+1. **Five years in five memories:** short playable toys (cut the first key, carry two mugs in the rain, pack the picnic, sign one birthday card, draw a garden on a napkin). Escape skips them.
+2. **The park argument:** the directed film. Enter or Space skips it.
+3. **The fall:** skydive through the portal, steering with WASD (Emma uses the arrows in co-op). Catch gold keepsakes, dodge the drifting furniture, and fly close together to hold hands. Gold rings show where a keepsake will pass, red rings show furniture. Escape skips it.
+
+In co-op, Alex uses WASD and Space and Emma uses the arrows and Enter throughout. In solo play, Emma's part is automatic.
 
 | Garden control | Action |
 | --- | --- |
@@ -36,6 +42,8 @@ The editable game files live in [src](src/).
 
 - sky.js contains the adapted Sky Garden environment, character rigs, props and effects. The short variable names in the inherited scene come from the supplied bundled HTML.
 - park.js builds the waterfront, city, water, lighting, portal, actor gestures and camera shots. The timed lines are in play.js.
+- montage.js runs the five playable memories of the prologue as DOM mini-games over the park scene.
+- fall.js builds the skydive scene: keepsakes, furniture, landing rings, the hand-hold link and the rising island.
 - play.js handles the garden, Rapier capsule physics, partner navigation, camera, input, UI and transition. It shares the scene variables from sky.js through build.mjs.
 - music.js synthesizes the score and cues using Web Audio. The dialogue is subtitled.
 - world.html is the supplied LoveVerse Open World game with camera, input, opening dialogue, save routing and entry changes. The builder embeds this template and the game fills two launch placeholders at the gate. Run the combined HTML, not this template.

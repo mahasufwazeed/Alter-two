@@ -1,4 +1,7 @@
 // Appended to sky.js by build.mjs. The park and garden share the same two rigs.
+// Story order: playable montage → park argument (film) → the fall → Sky Garden → open world.
+import { montage } from "./montage.js";
+import { skyfall } from "./fall.js";
 const cast = Be,
   camera = [new T.PerspectiveCamera(), new T.PerspectiveCamera()],
   el = we,
@@ -50,8 +53,87 @@ const introLines = [
   [16.85, 1, "Alex! Grab my hand!"],
   [19.9, 0, "I’ve got you."],
 ];
+const memories = montage(el, score),
+  drop = skyfall(cast, Ru),
+  hits = new Set(); // keys pressed since the last frame
+// Montage and fall input. Character i is human in co-op, or when it is the solo lead.
+// Co-op: Alex uses WASD + Space, Emma the arrows + Enter. Solo: either set drives the lead.
+const pads = [
+  ["KeyA", "KeyD", "KeyW", "KeyS"],
+  ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
+];
+const ctl = {
+  solo: 0,
+  human: (i) => coop || i === ctl.solo,
+  pressed: (i) => ctl.human(i) && (coop ? hits.has(i ? "Enter" : "Space") : hits.has("Space") || hits.has("Enter")),
+  held: (i) => ctl.human(i) && (coop ? keys.has(i ? "Enter" : "Space") : keys.has("Space") || keys.has("Enter")),
+  axis(i) {
+    if (!ctl.human(i)) return [0, 0];
+    let x = 0,
+      z = 0;
+    for (const [l, r, u, d] of coop ? [pads[i]] : pads) {
+      x += key(r) - key(l);
+      z += key(d) - key(u);
+    }
+    if (!coop || i === 0) {
+      x += joy[0];
+      z += joy[1];
+    }
+    return [sat(x, -1, 1), sat(z, -1, 1)];
+  },
+  dir(i) {
+    if (!ctl.human(i)) return null;
+    for (const [l, r, u, d] of coop ? [pads[i]] : pads)
+      for (const [k, n] of [
+        [l, "left"],
+        [r, "right"],
+        [u, "up"],
+        [d, "down"],
+      ])
+        if (hits.has(k)) return n;
+    return null;
+  },
+};
+let fallTalkUntil = 0,
+  fallNoteUntil = 0;
+const fallHud = {
+  say(i, text) {
+    el("fwho").textContent = names[i];
+    el("fwho").style.color = colors[i];
+    el("fline").textContent = text;
+    fallTalkUntil = drop.time + 2.6;
+  },
+  count: (n) => (el("fcount").textContent = "Keepsakes  " + n),
+  collect(name) {
+    el("fnote").textContent = name;
+    fallNoteUntil = drop.time + 2.2;
+    score.spark();
+  },
+  hit(i, text) {
+    fallHud.say(i, text);
+    score.note(40, 0.5, 0.2, 0, 0.5);
+  },
+};
 function screen(id) {
-  for (let h of ["home", "film", "ui"]) el(h).hidden = id !== h;
+  for (let h of ["home", "montage", "film", "fall", "ui"]) el(h).hidden = id !== h;
+}
+function beginFilm() {
+  canvas.style.filter = "";
+  phase = "film";
+  film = 0;
+  screen("film");
+}
+function beginFall() {
+  if (phase === "fall") return;
+  phase = "fall";
+  screen("fall");
+  keys.clear();
+  hits.clear();
+  el("fwho").textContent = el("fline").textContent = el("fnote").textContent = "";
+  el("fkeys").innerHTML = coop
+    ? "Alex: WASD &nbsp;·&nbsp; Emma: arrow keys &nbsp;·&nbsp; Fly close together to hold hands"
+    : "Steer with WASD &nbsp;·&nbsp; Fly close to Emma to hold hands and catch more";
+  drop.begin(coop, fallHud);
 }
 function msg(line, duration = 3) {
   el("hint").textContent = line;
@@ -204,10 +286,13 @@ function start(dual = false, skip = false) {
   split = false;
   film = 0;
   if (skip) return garden();
-  phase = "film";
-  screen("film");
-  el("home").hidden = true;
+  phase = "montage";
+  screen("montage");
   el("begin").blur();
+  keys.clear();
+  hits.clear();
+  canvas.style.filter = "sepia(.3) saturate(1.15) brightness(1.04)";
+  memories.begin(coop);
 }
 function press(id, fn) {
   el(id).onclick = (e) => {
@@ -219,7 +304,9 @@ press("begin", () => start());
 press("quick", () => start(false, true));
 press("duo", () => start(true));
 press("resumeWorld", () => visitWorld(true));
-press("skip", garden);
+press("skip", beginFall);
+press("mskip", () => memories.skip());
+press("fskip", () => drop.skip());
 press("screen", () => {
   try {
     (document.fullscreenElement
@@ -287,10 +374,17 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if (phase === "montage" || phase === "fall") {
+    if (["Space", "Tab", "Enter", "ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"].includes(k)) e.preventDefault();
+    if (k === "Escape" && !e.repeat) (phase === "montage" ? memories : drop).skip();
+    if (!e.repeat) hits.add(k);
+    keys.add(k);
+    return;
+  }
   if (phase === "film") {
     if (["Enter", "Space", "Escape"].includes(k) && !e.repeat) {
       e.preventDefault();
-      garden();
+      beginFall();
     }
     return;
   }
@@ -320,6 +414,7 @@ window.addEventListener("keyup", (e) => keys.delete(e.code));
 let touchId = null,
   lastXY;
 canvas.addEventListener("pointerdown", (e) => {
+  if (phase === "montage") hits.add("Space"); // a tap or click is Alex's action button
   if (phase !== "play") return;
   if (e.pointerType === "mouse") {
     try {
@@ -607,8 +702,35 @@ function loop(now) {
     frameCost = frames = 0;
   }
   clock += real;
-  if (phase !== "home") score.tick(phase === "film" ? film : t, phase === "play");
-  if (phase === "home" || phase === "film") {
+  if (phase !== "home") score.tick(phase === "film" ? film : phase === "play" ? t : clock, phase !== "film");
+  if (phase === "montage") {
+    memories.update(real, ctl);
+    hits.clear();
+    if (memories.over) beginFilm();
+    // The park, warm and slowly circling, behind the memory cards.
+    intro.frame(-1, clock, 0, 0, -1);
+    const a = clock * 0.11;
+    intro.cam.position.set(Math.sin(a) * 4.4, 1.9, 3.4 + Math.cos(a) * 1.2);
+    intro.cam.lookAt(0, 1.05, 0);
+    zn.setViewport(0, 0, innerWidth, innerHeight);
+    zn.setScissor(0, 0, innerWidth, innerHeight);
+    zn.render(intro.scene, intro.cam);
+  } else if (phase === "fall") {
+    // Fixed small steps keep collisions honest when frames are long.
+    for (let left = real; left > 0.0001; left -= 0.05) drop.step(Math.min(left, 0.05), ctl);
+    hits.clear();
+    if (drop.time > fallTalkUntil) el("fwho").textContent = el("fline").textContent = "";
+    if (drop.time > fallNoteUntil) el("fnote").textContent = "";
+    el("flash").style.opacity = Math.max(1 - soft(drop.time / 0.8), soft((drop.time - 42.6) / 1.3));
+    drop.draw(clock);
+    zn.setViewport(0, 0, innerWidth, innerHeight);
+    zn.setScissor(0, 0, innerWidth, innerHeight);
+    zn.render(drop.scene, drop.cam);
+    if (drop.over) {
+      garden();
+      el("flash").style.opacity = 1;
+    }
+  } else if (phase === "home" || phase === "film") {
     let speaker = -1;
     if (phase === "film") {
       let old = film;
@@ -625,7 +747,7 @@ function loop(now) {
         soft((film - 22) / 1.01),
       );
       if (film >= 23.25) {
-        garden();
+        beginFall();
         el("flash").style.opacity = 1;
         return;
       }
