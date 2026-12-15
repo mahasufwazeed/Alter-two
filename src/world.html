@@ -1724,7 +1724,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         i.orders[6] === 1 && r(uo[o], "Mirror " + (o + 1) + " · " + sc[i.faces[o]] + " → turn", "dial", o), 
         i.orders[8] === 1 && i.escort === -1 && !i.sheep.includes(o) && r(Mi[o], "Call woolling", "sheep", o);
         return i.escort !== -1 && r(gs, "Ring the home bell", "pen", 0, 4.5), n.roam && r(Ql, "Revisit the final choice", "ending"), 
-        r(Ze(0, 6, -5), "Play garden arcade", "arcade"), s.sort((o, l) => o.d - l.d)[0];
+        r(Ze(0, 6, -5), "Play garden arcade", "arcade"), r(Ze(0, -9.6, 6.4), "Play Mira's games", "hearth", -1, 2.6),
+        s.sort((o, l) => o.d - l.d)[0];
     }
     function Yp(n, e) {
         let t = n.sky, i = t.orders[e], s = ct[e];
@@ -1746,6 +1747,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
 
           case "talk":
             return i.trial = -1, i.talker = s, i.words = Yp(n, s), "talk";
+
+          case "hearth":
+            return "hearth";
 
           case "race":
             if (i.prologue) {
@@ -15325,12 +15329,61 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             deck: [ 0, 1, 3, 4, 2, 1, 2, 0, 4, 3 ],
             notes: [ 0, 1, 2, 1, 1, 0 ],
             song: 0,
-            done: !1
+            done: !1,
+            // Chapter 1 games: recipe progress, hidden keepsakes, fort holder, plane strain.
+            prog: [ 0, 0 ],
+            hide: [ ...Array(10).keys() ].sort(() => Math.random() - .5).slice(0, 5),
+            hold: -1,
+            strain: 0,
+            say: ""
         };
+    }
+    // Hearthvale games (ids 12-15). Each player has three buttons: Left, Interact, Right.
+    function Hv(n, i, s, t) {
+        let a = n.scores, r = n.id, l = n.last;
+        if (r === 12) {
+            // Breakfast showdown: Crack, Flip, Toast in order. Flip only lands in the gold band.
+            let p = n.prog[i];
+            if (s !== p || s === 1 && !t) return n.prog[i] = 0, n.say = Qt[i] + (s === 1 ? "'s pancake is on the ceiling." : " skipped a step. Start again."),
+            void 0;
+            n.say = "", ++n.prog[i] === 3 && (n.prog[i] = 0, a[i]++, n.say = Qt[i] + " serves a breakfast!"), n.done = a[i] >= 3;
+            return;
+        }
+        if (r === 13) {
+            // Keepsake hunt: move your cursor and look. Empty spots count the keepsakes next door.
+            if (s !== 1) {
+                n.sel[i] = (n.sel[i] + (s ? 1 : 9)) % 10;
+                return;
+            }
+            let c = n.sel[i];
+            if (n.open.includes(c)) return;
+            n.open.push(c), n.hide.includes(c) ? (n.won.push(c + 10 * i), a[i]++, n.say = Qt[i] + " found a keepsake!") : n.say = "Nothing here. " + [ c - 1, c + 1 ].filter(o => n.hide.includes(o)).length + " nearby.",
+            n.done = Math.max(...a) >= 3 || a[0] + a[1] === 5;
+            return;
+        }
+        if (r === 14) {
+            // Cushion fort: one of you holds a cushion steady on gold, the other wedges it in.
+            if (s !== 1) {
+                t ? (n.hold = i, n.say = Qt[i] + " is holding it steady.") : (n.hold = -1, a[0] = a[1] = Math.max(0, a[0] - 1),
+                n.say = "Wobble! The top cushion flops.");
+                return;
+            }
+            n.hold !== -1 && n.hold !== i ? (a[0] = ++a[1], n.say = "Wedged! " + a[0] + " / 6") : (a[0] = a[1] = Math.max(0, a[0] - 1),
+            n.say = "Nobody was holding it. Flop."), n.hold = -1, n.done = a[0] >= 6;
+            return;
+        }
+        if (r === 15) {
+            // Paper planes: both fly to the letter's height together. Disagree and the planes pull apart.
+            if (l[i] = s, l.some(c => c < 0)) return;
+            l[0] !== l[1] ? (n.strain++, n.say = "Too far apart! The planes start to unfold · " + n.strain + " / 3") : l[0] === n.target ? (a[0] = ++a[1],
+            n.say = "Caught a letter together!") : n.say = "Together, but the letter slipped past.", n.target = (n.steps++ * 7 + 2) % 3,
+            n.last = [ -1, -1 ], n.done = a[0] >= 6 || n.strain >= 3;
+        }
     }
     function bp(n, e, t) {
         if (n.done) return;
         let i = +(e >= 3), s = e % 3, r = n.id, a = n.scores, o = n.target, l = n.last, h = !1;
+        if (r >= 12) return Hv(n, i, s, t);
         if (r === 9) {
             if (i !== n.turn) return;
             if (s !== 1) {
@@ -15361,16 +15414,28 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         n.done = r === 10 ? a[0] >= 4 : Math.max(...a) >= ([ 6, 8 ].includes(r) ? 12 : 5);
     }
+    // The board for the Hearthvale games, plus Mira's running versus scoreboard.
+    function Hb(n) {
+        let t = n.id, a = n.scores, b = "";
+        if (t === 12) b = [ 0, 1 ].map(o => '<span style="color:' + Et[o] + '">' + Qt[o] + " · " + [ "Crack", "Flip", "Toast" ].map((c, l) => l < n.prog[o] ? "✓ " + c : l === n.prog[o] ? "<b>" + c + "</b>" : c).join(" → ") + "</span>").join("<br>") + ra(.61, .14); else if (t === 13) b = '<div class="row">' + Array.from({
+            length: 10
+        }, (c, o) => {
+            let l = n.won.find(h => h % 10 === o), h = l !== void 0 ? '<b style="color:' + Et[+(l >= 10)] + '">✦</b>' : n.open.includes(o) ? "·" : "?", f = n.sel.indexOf(o);
+            return '<span style="padding:5px;border:2px solid ' + (f < 0 ? "transparent" : Et[f]) + '">' + h + "</span>";
+        }).join("") + "</div>"; else if (t === 14) b = "Fort · " + "▬".repeat(a[0]) + "▭".repeat(6 - a[0]) + " · " + (n.hold < 0 ? "Nobody holding" : Qt[n.hold] + " holding") + ra(.61, .14); else b = "<span>Letter at <b>" + [ "Low", "Level", "High" ][n.target] + "</b> · " + n.last.map((c, o) => Qt[o] + " " + (c < 0 ? "…" : "ready")).join(" / ") + " · Strain " + n.strain + " / 3</span>";
+        let v = [ 12, 13 ].includes(t) && n.tally ? "<p>Mira's scoreboard · " + Qt[0] + " " + n.tally[0] + " · " + Qt[1] + " " + n.tally[1] + "</p>" : "";
+        return b + (n.say ? "<p>" + n.say + "</p>" : "") + v;
+    }
     function Mp(n, e) {
-        let t = n.id, i = Cv[t].split("|"), s = n.notes.slice(0, n.scores[0] + 3), r = [ 0, 2, 11 ].includes(t) ? (t === 11 ? Qt[n.turn] + " · " : "") + i[n.target] : t === 9 ? Qt[n.turn] + '<div class="row">' + n.deck.map((a, o) => '<span style="padding:5px;border:2px solid ' + (o === n.sel[n.turn] ? Et[n.turn] : "transparent") + '">' + (n.won.includes(o) ? "✓" : n.open.includes(o) ? "☾★✿♢♥"[a] : "?") + "</span>").join("") + "</div>" : t === 10 ? s.map((a, o) => o < n.song ? "✓" : i[a]).join(" · ") : [ 3, 4, 5, 7 ].includes(t) ? ra(.61, .14) : t === 1 ? n.last.map(a => a < 0 ? "…" : "Ready").join(" / ") : t === 8 ? "Base → Wall → Roof" : "Left ↔ Right";
+        let t = n.id, i = Cv[t].split("|"), s = n.notes.slice(0, n.scores[0] + 3), r = t >= 12 ? Hb(n) : [ 0, 2, 11 ].includes(t) ? (t === 11 ? Qt[n.turn] + " · " : "") + i[n.target] : t === 9 ? Qt[n.turn] + '<div class="row">' + n.deck.map((a, o) => '<span style="padding:5px;border:2px solid ' + (o === n.sel[n.turn] ? Et[n.turn] : "transparent") + '">' + (n.won.includes(o) ? "✓" : n.open.includes(o) ? "☾★✿♢♥"[a] : "?") + "</span>").join("") + "</div>" : t === 10 ? s.map((a, o) => o < n.song ? "✓" : i[a]).join(" · ") : [ 3, 4, 5, 7 ].includes(t) ? ra(.61, .14) : t === 1 ? n.last.map(a => a < 0 ? "…" : "Ready").join(" / ") : t === 8 ? "Base → Wall → Roof" : "Left ↔ Right";
         return '<div class="cover shade"><section class="panel">' + dt("Garden arcade") + "<h2>" + Wh[t] + "</h2><p>" + Rv[t] + '</p><div class="board">' + (n.done ? "Round complete" : r) + '</div><div class="grid">' + [ 0, 1 ].map(a => '<div style="color:' + Et[a] + '">' + Qt[a] + " · " + n.scores[a] + '<div class="pad">' + i.map((o, l) => re("k" + (3 * a + l), o, "", n.done || e !== -1 && e !== a)).join("") + "</div></div>").join("") + "</div>" + mt(re("arcade", "All games") + re("game" + t, "Replay") + re("back", "Close")) + "</section></div>";
     }
     var Wh, Rv, Cv, Sp = Nt(() => {
         mo();
         wi();
-        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay" ], 
-        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star." ], 
-        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III" ];
+        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes" ],
+        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Versus · Crack, flip, toast. Flip only when the line is on gold. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Together · One of you holds a cushion steady on gold, the other wedges it in. Build six layers.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters." ],
+        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "Crack|Flip|Toast", "‹|Look|›", "Hold|Wedge|Hold", "Low|Level|High" ];
     });
     function Ul() {
         window.AudioContext && (Vn || (Vn = new AudioContext, Ll = Vn.createGain(), Ll.connect(Vn.destination)), 
@@ -15529,6 +15594,13 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 e = Wt("Garden arcade", '<div class="grid">' + Wh.map((i, s) => re("game" + s, dt("Best · " + (n.records[s] || 0)) + i)).join("") + "</div>");
                 break;
 
+              case "hearth":
+                {
+                    let i = n.tally || [ 0, 0 ];
+                    e = Wt("Mira's games", "<p>Two to play against each other, two to play together. Mira keeps score of the versus games.</p>" + dt("Mira's scoreboard · " + Qt[0] + " " + i[0] + " · " + Qt[1] + " " + i[1]) + '<div class="grid">' + [ 12, 13, 14, 15 ].map(s => re("game" + s, dt(s < 14 ? "Versus" : "Together") + Wh[s])).join("") + "</div>");
+                }
+                break;
+
               case "mini":
                 e = Mp(zs, t);
                 break;
@@ -15670,6 +15742,12 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 if (bp(zs, n, Math.abs(Vl() - .61) < .14), zs.done) {
                     let s = y.started ? y : Xn(Hn);
                     s && (s.records[zs.id] = Math.max(...zs.scores, s.records[zs.id] || 0), jl(Hn, s));
+                    // Versus games in Hearthvale add a point to Mira's scoreboard for the winner.
+                    if (s && [ 12, 13 ].includes(zs.id) && zs.scores[0] !== zs.scores[1]) {
+                        let w = +(zs.scores[1] > zs.scores[0]);
+                        s.tally = s.tally || [ 0, 0 ], s.tally[w]++, zs.tally = s.tally, jl(Hn, s),
+                        Mt("Mira · " + Qt[w] + " wins " + Wh[zs.id].toLowerCase() + "!");
+                    }
                 }
                 vn();
                 return;
@@ -15752,7 +15830,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 }
                 let r = Au(y, s, n);
                 _n(s.key === "bell" ? [ 0, 4, 7 ][s.id] : 9), r === "ok" ? $t() : r === "ending" ? (y.roam = !1, 
-                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "atlas" ? (!Qe || Qe === "host") && hn("atlas") : (r === "angling" && (Gs = 0), 
+                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "hearth" ? Qe || (ss = "play", kt("hearth")) : r === "atlas" ? (!Qe || Qe === "host") && hn("atlas") : (r === "angling" && (Gs = 0), 
                 Lt(r));
                 return;
             }
@@ -15804,7 +15882,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     return;
                 }
                 if (/^game\d/.test(n)) {
-                    zs = vp(+n.slice(4)), kt("mini");
+                    zs = vp(+n.slice(4)), zs.tally = (y.started ? y : Xn(Hn))?.tally || [ 0, 0 ], kt("mini");
                     return;
                 }
                 if (/^finish/.test(n) && De === "decision") {
