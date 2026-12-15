@@ -12,7 +12,8 @@ const code = (
   })
 ).outputFiles[0].text;
 const legacy = read("legacy.html");
-const script = `window.worldSource=${JSON.stringify(read("world.html"))};
+const world = read("world.html").replace("/*APARTMENT_SCENE*/", () => read("apartment.js"));
+const script = `window.worldSource=${JSON.stringify(world)};
 window.fallback=()=>{document.open();document.write(${JSON.stringify(legacy)});document.close()};
 window.skyCanvas=document.createElement('canvas');
 if(!window.skyCanvas.getContext('webgl2',{antialias:!(navigator.deviceMemory<=4),powerPreference:'high-performance',alpha:false}))window.fallback();else{${code}}

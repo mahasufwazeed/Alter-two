@@ -74,7 +74,11 @@ with sync_playwright() as pw:
     press('Escape')
     frames(4,500)
     check('I ate our anniversary cake alone')
-    frames(38,500)
+    # The prologue clock can lose one tick while the park is first drawn.
+    for _ in range(43):
+        if 'I’ve got you.' in page.locator('body').inner_text():
+            break
+        frames(1,500)
     capture('portal')
     check('I’ve got you.')
     # Beat 3: the film hands over to the fall through the portal.
@@ -187,6 +191,31 @@ with sync_playwright() as pw:
         assert title not in page.locator('main').inner_text()
         frames(2)
     skip_scene()
+    frames(12)
+    capture('apartment')
+    # At the lowest tilt the old missing front wall left a purple strip
+    # beneath both players. The near foreground should stay warm wood.
+    page.mouse.move(420,450)
+    press('n')
+    page.mouse.move(420,12)
+    frames(12)
+    capture('apartment-low')
+    warm = page.evaluate('''() => {
+        advance(1,50,false);
+        const source = document.querySelector('#world');
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.drawImage(source,0,source.height*.91,source.width,source.height*.08,0,0,80,8);
+        const data = ctx.getImageData(0,0,80,8).data;
+        let count = 0;
+        for(let i=0;i<data.length;i+=4) if(data[i] > data[i+2]+18) count++;
+        return count;
+    }''')
+    assert warm > 430, warm
+    page.mouse.move(12,12)
+    frames(12)
+    capture('apartment-side')
+    press('n')
+    frames(10)
     walk('a',8)
     walk('w',5)
     solve_board('Anniversary Dinner')

@@ -46,6 +46,7 @@ The editable game files live in [src](src/).
 - fall.js builds the skydive scene: keepsakes, furniture, landing rings, the hand-hold link and the rising island.
 - play.js handles the garden, Rapier capsule physics, partner navigation, camera, input, UI and transition. It shares the scene variables from sky.js through build.mjs.
 - music.js synthesizes the score and cues using Web Audio. The dialogue is subtitled.
+- apartment.js builds the first apartment memory and the return home. It draws the parquet, rug, skyline, framed art and wall coverings at room entry. The builder inserts it into world.html so it shares the existing renderer. The camera checks room boundaries and furniture for each viewport. Move the mouse to explore, use the wheel to zoom and press N to reset the view.
 - world.html is the supplied LoveVerse Open World game with camera, input, opening dialogue, save routing and entry changes. The builder embeds this template and the game fills two launch placeholders at the gate. Run the combined HTML, not this template.
 - legacy.html is the original Sky Garden Play supplied with the project. template.html is the new interface.
 
@@ -68,7 +69,7 @@ The Playwright replay drives the keyboard and mouse with a controlled animation 
 - [Godot Third Person Controller](https://github.com/Jeh3no/Godot-Third-Person-Controller) informed the orbit, input capture and zoom controls.
 - [GameDev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/web-engines/web-game-playtest) informed browser replay coverage.
 
-The test scope is the opening through entry into the first apartment memory, with separate checks of local split view, touch layouts, pointer capture and respawning. No full campaign completion, online session, physical phone test or hardware frame rate target is implied.
+The test covers the opening, the apartment at different camera angles, all four assisted apartment puzzles and the first ride through entry into Chapter 2, with separate checks of local split view, touch layouts, pointer capture and respawning. No full campaign completion, online session, physical phone test or hardware frame rate target is implied.
 
 ## Memory and graphics in Skyfall 1.4
 
