@@ -113,9 +113,14 @@ export function skyfall(actors, glow) {
     return s;
   });
 
-  const solid = (col) => new T.MeshLambertMaterial({ color: col });
+  const materials = new Map(), cube = new T.BoxGeometry();
+  function solid(col) {
+    if (!materials.has(col)) materials.set(col, new T.MeshLambertMaterial({ color: col }));
+    return materials.get(col);
+  }
   const boxAt = (g, w, h, d, col, x = 0, y = 0, z = 0) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), solid(col));
+    const m = new T.Mesh(cube, solid(col));
+    m.scale.set(w, h, d);
     m.position.set(x, y, z);
     g.add(m);
     return m;
@@ -166,8 +171,9 @@ export function skyfall(actors, glow) {
     rock.rotation.x = PI;
     rock.position.y = -6;
     ground.add(rock);
+    const flower = new T.SphereGeometry(0.28, 8, 6);
     for (let k = 0; k < 40; k++) {
-      const f = new T.Mesh(new T.SphereGeometry(0.28, 8, 6), solid([0xff8fa3, 0xffd36a, 0xffffff, 0xb08cff][k % 4]));
+      const f = new T.Mesh(flower, solid([0xff8fa3, 0xffd36a, 0xffffff, 0xb08cff][k % 4]));
       const a = k * 2.4,
         d = 2 + ((k * 7) % 11);
       f.position.set(cos(a) * d, 1.6, sin(a) * d);
@@ -345,6 +351,7 @@ export function skyfall(actors, glow) {
     if (t >= LENGTH) over = true;
   }
 
+  const ha = new T.Vector3(), hb = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   function draw(clock) {
     // Rigs: belly down, arms out, hair and scarf fluttering.
     players.forEach((m, i) => {
@@ -366,15 +373,14 @@ export function skyfall(actors, glow) {
       });
       void side;
     });
-    const [a, b] = players,
-      ha = new T.Vector3(a.x + 0.55, a.p.base.position.y + 0.25, a.z),
-      hb = new T.Vector3(b.x - 0.55, b.p.base.position.y + 0.25, b.z),
-      apart = hypot(a.x - b.x, a.z - b.z);
+    const [a, b] = players, apart = hypot(a.x - b.x, a.z - b.z);
+    ha.set(a.x + 0.55, a.p.base.position.y + 0.25, a.z);
+    hb.set(b.x - 0.55, b.p.base.position.y + 0.25, b.z);
     link.visible = apart < 1.7;
     if (link.visible) {
       link.position.copy(ha).lerp(hb, 0.5);
       link.scale.set(1, max(0.05, ha.distanceTo(hb)), 1);
-      link.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), hb.clone().sub(ha).normalize());
+      link.quaternion.setFromUnitVectors(up, hb.sub(ha).normalize());
     }
     speckSeed.forEach(([x, y0, z, len], k) => {
       const y = ((((y0 - START + t * RISE * 1.6) % 70) + 70) % 70) + START;

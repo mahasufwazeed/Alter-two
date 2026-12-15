@@ -80,21 +80,21 @@ export function park(actors, glow, shadowTex, skin) {
   water.position.set(0, -0.36, -46);
   const batches = new Map(),
     box = new T.BoxGeometry(),
+    windowPane = new T.PlaneGeometry(),
     leaf = new T.IcosahedronGeometry(1, 0),
     pole = new T.CylinderGeometry(0.8, 1, 1, 9),
     ball = new T.SphereGeometry(1, 10, 8);
   function shape(geo, col, x, y, z, a, b, c, lit = false, cast = true) {
     let key = geo.uuid + lit + cast;
     if (!batches.has(key)) batches.set(key, { geo, lit, cast, list: [] });
-    let m = new T.Object3D();
-    m.position.set(x, y, z);
-    m.scale.set(a, b, c);
+    // Store only placement data until the instanced mesh is ready.
+    const m = {x, y, z, a, b, c, rotation:new T.Euler()};
     batches.get(key).list.push([m, col]);
     return m;
   }
   function rod(a, b, w, col = 0x392733, geo = pole) {
     let m = shape(geo, col, ...a.clone().lerp(b, 0.5).toArray(), w, a.distanceTo(b), w);
-    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    m.quaternion = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
     return m;
   }
   function halo(x, y, z, size, col = 0xff9944, opacity = 0.6, p = scene) {
@@ -124,7 +124,7 @@ export function park(actors, glow, shadowTex, skin) {
     if (rand() < 0.35) shape(pole, 0x493454, x, h - 0.2, z, 0.055, 2, 0.055, false, false);
     for (let j = 0; j < 27; j++)
       shape(
-        box,
+        windowPane,
         pick([0xffca87, 0xf6966e]),
         x + pick([-0.5, 0, 0.5]),
         Math.floor(r(0, h - 1) * 3) / 3,
@@ -231,7 +231,7 @@ export function park(actors, glow, shadowTex, skin) {
         0.67,
       );
       if (j % 3 == 0)
-        shape(ball, pick([0xffda93, 0xf24f58, 0xff8166, 0xffadba]), x, h * 0.93, z, 0.061, 0.052, 0.07);
+        shape(leaf, pick([0xffda93, 0xf24f58, 0xff8166, 0xffadba]), x, h * 0.93, z, 0.061, 0.052, 0.07);
     }
   }
   for (let j = 0; j < 830; j++) {
@@ -262,6 +262,7 @@ export function park(actors, glow, shadowTex, skin) {
       }
     }
   }
+  const placement = new T.Object3D(), tint = new T.Color();
   for (let { geo, lit, cast, list } of batches.values()) {
     let m = new T.InstancedMesh(
       geo,
@@ -269,14 +270,20 @@ export function park(actors, glow, shadowTex, skin) {
       list.length,
     );
     list.forEach(([o, c], i) => {
-      o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
-      m.setColorAt(i, new T.Color(c));
+      placement.position.set(o.x, o.y, o.z);
+      placement.scale.set(o.a, o.b, o.c);
+      if (o.quaternion) placement.quaternion.copy(o.quaternion);
+      else placement.rotation.copy(o.rotation);
+      placement.updateMatrix();
+      m.setMatrixAt(i, placement.matrix);
+      m.setColorAt(i, tint.set(c));
     });
     m.castShadow = cast && !lit;
     m.receiveShadow = !lit;
     scene.add(m);
   }
+  batches.clear();
+  const particleTarget = new T.Vector3();
   const motes = new T.InstancedMesh(leaf, new T.MeshBasicMaterial(), 240),
     dummy = new T.Object3D();
   scene.add(motes);
@@ -373,13 +380,13 @@ export function park(actors, glow, shadowTex, skin) {
       dummy.updateMatrix();
       dust.setMatrixAt(j, dummy.matrix);
     }
-    dust.instanceMatrix.needsUpdate = true;
+    if (burst) dust.instanceMatrix.needsUpdate = true;
     seeds.forEach(([x, y, z, l], j) => {
       let h = (y + 60 - ((clock * 0.41) % 6)) % 6,
         a = j + q * (1 + burst * 3);
       dummy.position
         .set(x + sin(clock + j) * 0.45, h, z)
-        .lerp(V(cos(a) * 1.68, 1.6 + sin(a) * 1.68, -1.27), burst * 0.65);
+        .lerp(particleTarget.set(cos(a) * 1.68, 1.6 + sin(a) * 1.68, -1.27), burst * 0.65);
       dummy.rotation.set(clock * 2 + j, j, clock + 2 * j);
       dummy.scale.set(l, 0.16 * l, 0.56 * l);
       dummy.updateMatrix();

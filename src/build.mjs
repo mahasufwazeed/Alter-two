@@ -14,7 +14,8 @@ const code = (
 const legacy = read("legacy.html");
 const script = `window.worldSource=${JSON.stringify(read("world.html"))};
 window.fallback=()=>{document.open();document.write(${JSON.stringify(legacy)});document.close()};
-if(!document.createElement('canvas').getContext('webgl2'))window.fallback();else{${code}}
+window.skyCanvas=document.createElement('canvas');
+if(!window.skyCanvas.getContext('webgl2',{antialias:!(navigator.deviceMemory<=4),powerPreference:'high-performance',alpha:false}))window.fallback();else{${code}}
 `;
 let html = read("template.html").replace("/*BUNDLE*/", () => script.replaceAll(/<\/script/gi, "<\\/script"));
 for (const f of ["three/LICENSE", "ecctrl/LICENSE", "ecctrl/NOTICE", "Rapier 3D · Dimforge · Apache 2.0"])

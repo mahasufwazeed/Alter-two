@@ -13758,84 +13758,6 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }));
         typeof window < "u" && (window.__THREE__ ? console.warn("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = Eh);
     });
-    function Zd(n, e = !1) {
-        let t = n[0].index !== null, i = new Set(Object.keys(n[0].attributes)), s = new Set(Object.keys(n[0].morphAttributes)), r = {}, a = {}, o = n[0].morphTargetsRelative, l = new jt, h = 0;
-        for (let c = 0; c < n.length; ++c) {
-            let u = n[c], f = 0;
-            if (t !== (u.index !== null)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."), 
-            null;
-            for (let d in u.attributes) {
-                if (!i.has(d)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + '. All geometries must have compatible attributes; make sure "' + d + '" attribute exists among all geometries, or in none of them.'), 
-                null;
-                r[d] === void 0 && (r[d] = []), r[d].push(u.attributes[d]), f++;
-            }
-            if (f !== i.size) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + ". Make sure all geometries have the same number of attributes."), 
-            null;
-            if (o !== u.morphTargetsRelative) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + ". .morphTargetsRelative must be consistent throughout all geometries."), 
-            null;
-            for (let d in u.morphAttributes) {
-                if (!s.has(d)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + ".  .morphAttributes must be consistent throughout all geometries."), 
-                null;
-                a[d] === void 0 && (a[d] = []), a[d].push(u.morphAttributes[d]);
-            }
-            if (e) {
-                let d;
-                if (t) d = u.index.count; else if (u.attributes.position !== void 0) d = u.attributes.position.count; else return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + c + ". The geometry must have either an index or a position attribute"), 
-                null;
-                l.addGroup(h, d, c), h += d;
-            }
-        }
-        if (t) {
-            let c = 0, u = [];
-            for (let f = 0; f < n.length; ++f) {
-                let d = n[f].index;
-                for (let g = 0; g < d.count; ++g) u.push(d.getX(g) + c);
-                c += n[f].attributes.position.count;
-            }
-            l.setIndex(u);
-        }
-        for (let c in r) {
-            let u = Yd(r[c]);
-            if (!u) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + c + " attribute."), 
-            null;
-            l.setAttribute(c, u);
-        }
-        for (let c in a) {
-            let u = a[c][0].length;
-            if (u === 0) break;
-            l.morphAttributes = l.morphAttributes || {}, l.morphAttributes[c] = [];
-            for (let f = 0; f < u; ++f) {
-                let d = [];
-                for (let x = 0; x < a[c].length; ++x) d.push(a[c][x][f]);
-                let g = Yd(d);
-                if (!g) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + c + " morphAttribute."), 
-                null;
-                l.morphAttributes[c].push(g);
-            }
-        }
-        return l;
-    }
-    function Yd(n) {
-        let e, t, i, s = -1, r = 0;
-        for (let h = 0; h < n.length; ++h) {
-            let c = n[h];
-            if (c.isInterleavedBufferAttribute) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. InterleavedBufferAttributes are not supported."), 
-            null;
-            if (e === void 0 && (e = c.array.constructor), e !== c.array.constructor) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes."), 
-            null;
-            if (t === void 0 && (t = c.itemSize), t !== c.itemSize) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes."), 
-            null;
-            if (i === void 0 && (i = c.normalized), i !== c.normalized) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes."), 
-            null;
-            if (s === -1 && (s = c.gpuType), s !== c.gpuType) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes."), 
-            null;
-            r += c.array.length;
-        }
-        let a = new e(r), o = 0;
-        for (let h = 0; h < n.length; ++h) a.set(n[h].array, o), o += n[h].array.length;
-        let l = new Jt(a, t, i);
-        return s !== void 0 && (l.gpuType = s), l;
-    }
     var Jd = Nt(() => {
         Ds();
     });
@@ -13865,34 +13787,89 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         let r = new U(...t), a = new U(...i), o = a.clone().sub(r), l = r.lerp(a, .5), h = pe(n, e, ...l.toArray(), s, o.length(), s, 6);
         return h.quaternion.setFromUnitVectors(new U(0, 1, 0), o.normalize()), h;
     }
-    function Rt(n) {
-        n.updateWorldMatrix(!0, !0);
-        let e = n.matrixWorld.clone().invert(), t = [ [], [] ];
-        n.traverse(i => {
-            if (!i.isMesh) return;
-            let s = i.geometry.index ? i.geometry.toNonIndexed() : i.geometry.clone();
-            s.applyMatrix4((new lt).multiplyMatrices(e, i.matrixWorld)), s.deleteAttribute("uv");
-            let r = new Float32Array(s.attributes.position.count * 3);
-            if (s.attributes.color) r.set(s.attributes.color.array); else for (let a = 0; a < r.length; a += 3) i.material.color.toArray(r, a);
-            s.setAttribute("color", new Jt(r, 3)), t[+!!i.material.isMeshBasicMaterial].push(s);
-        }), n.clear(), t.forEach((i, s) => {
-            if (!i.length) return;
-            let r = Zd(i);
-            r.userData.temp = !0;
-            let a = new Tt(r, s ? new Fi({
-                vertexColors: !0
-            }) : new Ua({
-                vertexColors: !0,
-                flatShading: !0
-            }));
-            a.material.userData.temp = !0, n.add(a);
+    // These batches only use flat lighting or unlit vertex colors. Reuse
+    // points across faces and write straight to the final typed arrays.
+    const pointLayouts = new WeakMap();
+    function pointLayout(geo) {
+        const pos = geo.attributes.position;
+        if (geo.attributes.color) return {count:pos.count, indices:geo.index.array};
+        let layout = pointLayouts.get(geo);
+        if (layout) return layout;
+        const ids = new Map(), source = [], indices = [];
+        const faces = geo.index?.array;
+        for (let i = 0; i < (faces ? faces.length : pos.count); ++i) {
+            const id = faces ? faces[i] : i;
+            const key = pos.getX(id) + "/" + pos.getY(id) + "/" + pos.getZ(id);
+            if (!ids.has(key)) {
+                ids.set(key, source.length);
+                source.push(id);
+            }
+            indices.push(ids.get(key));
+        }
+        layout = {count:source.length, source, indices};
+        pointLayouts.set(geo, layout);
+        return layout;
+    }
+    function Rt(group) {
+        group.updateWorldMatrix(true, true);
+        const inverse = group.matrixWorld.clone().invert();
+        const batches = [[], []], point = new U(), matrix = new lt();
+        group.traverse(obj => {
+            if (obj.isMesh) batches[+!!obj.material.isMeshBasicMaterial].push(obj);
+        });
+        group.clear();
+        batches.forEach((objects, unlit) => {
+            if (!objects.length) return;
+            let count = 0, length = 0;
+            for (const obj of objects) {
+                const layout = pointLayout(obj.geometry);
+                count += layout.count;
+                length += layout.indices.length;
+            }
+            const positions = new Jt(new Float32Array(count * 3), 3);
+            const colors = new Jt(new Uint16Array(count * 3), 3, true);
+            const indices = count < 65535 ? new Uint16Array(length) : new Uint32Array(length);
+            let offset = 0, cursor = 0;
+            for (const obj of objects) {
+                const {position, color} = obj.geometry.attributes;
+                const layout = pointLayout(obj.geometry), fill = obj.material.color;
+                matrix.multiplyMatrices(inverse, obj.matrixWorld);
+                for (let i = 0; i < layout.count; ++i) {
+                    const id = layout.source ? layout.source[i] : i;
+                    point.fromBufferAttribute(position, id).applyMatrix4(matrix);
+                    positions.setXYZ(offset+i, point.x, point.y, point.z);
+                    if (color) colors.setXYZ(offset+i, color.getX(id), color.getY(id), color.getZ(id));
+                    else colors.setXYZ(offset+i, fill.r, fill.g, fill.b);
+                }
+                for (const id of layout.indices) indices[cursor++] = id + offset;
+                offset += layout.count;
+            }
+            const geo = new jt();
+            geo.setAttribute("position", positions);
+            geo.setAttribute("color", colors);
+            geo.setIndex(new Jt(indices, 1));
+            geo.userData.temp = true;
+            const mat = unlit ? new Fi({vertexColors:true}) : new Ua({vertexColors:true, flatShading:true});
+            mat.userData.temp = true;
+            group.add(new Tt(geo, mat));
         });
     }
-    function jd(n) {
-        n.traverse(e => {
-            e.geometry?.userData.temp && e.geometry.dispose(), e.material?.userData.temp && (e.material.map?.dispose(), 
-            e.material.dispose());
-        }), n.clear();
+    // Primitive buffers, character materials and the glow texture are shared.
+    // Release only scene-owned resources, once per distinct GPU allocation.
+    function jd(root) {
+        const sharedGeo = new Set(Nh.values()), sharedMat = new Set(kh.values());
+        const resources = new Set();
+        root.traverse(obj => {
+            if (obj.isInstancedMesh) resources.add(obj);
+            if (obj.skeleton) resources.add(obj.skeleton);
+            if (obj.geometry && !obj.isSprite && !sharedGeo.has(obj.geometry)) resources.add(obj.geometry);
+            if (obj.material && !sharedMat.has(obj.material)) {
+                if (obj.material.map && obj.material.map !== Fh) resources.add(obj.material.map);
+                resources.add(obj.material);
+            }
+        });
+        for (const resource of resources) resource.dispose();
+        root.clear();
     }
     function pi(n, e, t, i, s, r, a = .56) {
         if (!Fh) {
@@ -14245,63 +14222,67 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         t < 1.2 && s.lerp(bv, fn((1.2 - t) * 1.75, 0, 1)), t < -.1 && s.lerp(Sv, fn(-t, 0, 1)), 
         t > 0 && s.lerp(Mv, fn(2.76 - qs(n, e), 0, 1) * .88), s;
     }
-    // Use the same triangles and heights as the visible terrain. Cut their
-    // submerged portions at sea level so no water exists below dry ground.
-    function addWaterFaces(surface, terrain, ox, oz) {
-        const vertices = terrain.attributes.position, idx = terrain.index.array;
-        const triangle = [new U(), new U(), new U()];
+    // Share underwater grid vertices and cut boundary edges exactly at y=0.
+    // Frustum culling can now skip whole water tiles.
+    function waterTile(parent, terrain, ox, oz) {
+        const pos = terrain.attributes.position, idx = terrain.index.array;
+        const ids = new Int32Array(pos.count).fill(-1), vertices = [], indices = [];
+        const wet = [];
         for (let k = 0; k < idx.length; k += 3) {
-            if (vertices.getY(idx[k]) >= 0 && vertices.getY(idx[k+1]) >= 0 &&
-                vertices.getY(idx[k+2]) >= 0) continue;
-            for (let j = 0; j < 3; j++) triangle[j].fromBufferAttribute(vertices, idx[k+j]);
-            const wet = [];
+            if (pos.getY(idx[k]) >= 0 && pos.getY(idx[k+1]) >= 0 && pos.getY(idx[k+2]) >= 0) continue;
+            wet.length = 0;
             for (let j = 0; j < 3; j++) {
-                const from = triangle[j], to = triangle[(j+1)%3];
-                if (from.y < 0) wet.push(from);
-                if ((from.y < 0) !== (to.y < 0)) {
-                    wet.push(from.clone().lerp(to, from.y / (from.y - to.y)));
+                const a = idx[k+j], b = idx[k+(j+1)%3];
+                const lo = pos.getY(a), hi = pos.getY(b);
+                if (lo < 0) {
+                    if (ids[a] < 0) {
+                        ids[a] = vertices.length / 3;
+                        vertices.push(pos.getX(a), 0, pos.getZ(a));
+                    }
+                    wet.push(ids[a]);
+                }
+                if ((lo < 0) !== (hi < 0)) {
+                    const t = lo / (lo - hi);
+                    wet.push(vertices.length / 3);
+                    vertices.push(pos.getX(a) + t * (pos.getX(b)-pos.getX(a)), 0,
+                                  pos.getZ(a) + t * (pos.getZ(b)-pos.getZ(a)));
                 }
             }
-            for (let j = 2; j < wet.length; j++) {
-                for (const point of [wet[0], wet[j-1], wet[j]]) {
-                    surface.push(ox + point.x, 0, oz + point.z);
-                }
-            }
+            for (let j = 2; j < wet.length; j++) indices.push(wet[0], wet[j-1], wet[j]);
         }
+        if (!indices.length) return;
+        const tile = new jt();
+        tile.setAttribute("position", new pt(vertices, 3));
+        tile.setIndex(indices);
+        Mn(parent, new Tt(tile, parent.userData.sea), ox, 0, oz);
     }
     function lp(n) {
-        const shoreline = [];
-        let e = new Da({
-            vertexColors: !0,
-            flatShading: !0
-        }), t = 42;
-        for (let i = -336; i < 336; i += 84) for (let s = -336; s < 336; s += 84) {
-            let r = new Ir(84, 84, t, t);
-            r.rotateX(-Math.PI / 2);
-            let a = r.attributes.position, o = [];
-            for (let l = 0; l < a.count; l++) {
-                let h = i + 42 + a.getX(l), c = s + 42 + a.getZ(l), u = In(h, c);
-                a.setY(l, u);
-                let f = wv(h, c, u);
-                o.push(f.r, f.g, f.b);
+        const water = Ie(n), uniforms = cp(water);
+        const ground = new Da({vertexColors:true, flatShading:true});
+        for (let x = -294; x <= 294; x += 84) for (let z = -294; z <= 294; z += 84) {
+            const tile = new Ir(84, 84, 42, 42);
+            tile.deleteAttribute("uv");
+            tile.deleteAttribute("normal");
+            tile.rotateX(-Math.PI / 2);
+            const pos = tile.attributes.position, colors = new Jt(new Uint16Array(pos.count*3), 3, true);
+            for (let j = 0; j < pos.count; j++) {
+                const u = x + pos.getX(j), v = z + pos.getZ(j), height = In(u, v);
+                pos.setY(j, height);
+                const color = wv(u, v, height);
+                colors.setXYZ(j, color.r, color.g, color.b);
             }
-            addWaterFaces(shoreline, r, i + 42, s + 42);
-            r.setAttribute("color", new pt(o, 3)), r.computeVertexNormals(), Mn(n, new Tt(r, e), i + 42, 0, s + 42);
+            waterTile(water, tile, x, z);
+            tile.setAttribute("color", colors);
+            Mn(n, new Tt(tile, ground), x, 0, z);
         }
-        // Outside the playable grid, four strips extend the sea to the horizon.
-        const sea = (left, right, near, far) => shoreline.push(
-            left,0,near, left,0,far, right,0,near,
-            right,0,near, left,0,far, right,0,far
-        );
-        sea(-725, 725, -725, -336);
-        sea(-725, 725, 336, 725);
-        sea(-725, -336, -336, 336);
-        sea(336, 725, -336, 336);
-        const mesh = new jt();
-        mesh.setAttribute("position", new pt(shoreline, 3));
-        return mesh;
+        // Extend the sea beyond the four edges of the playable grid.
+        for (const sign of [-1,1]) {
+            Mn(water, new Tt(new Ir(1450,389), water.userData.sea),0,0,530.5*sign).rotation.x = -Math.PI/2;
+            Mn(water, new Tt(new Ir(389,672), water.userData.sea),530.5*sign,0,0).rotation.x = -Math.PI/2;
+        }
+        return uniforms;
     }
-    function cp(n, surface) {
+    function cp(n) {
         let e = new gn({
             uniforms: {
                 tick: {
@@ -14313,8 +14294,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             },
             vertexShader: "varying vec3 point; void main(){point=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);}",
             fragmentShader: `varying vec3 point;uniform float tick;uniform float sun;void main(){\n vec2 q=point.xz;float a=sin(q.x*1.7+q.y*2.8+tick)+sin(q.x*.45-q.y*3.3+tick*1.23)+cos(q.x*2.9+q.y*3.1+tick*.8);\n float k=.45+.15*sin(.14*q.x+.05*q.y)+.14*sin(.13*q.y-.21*q.x)+a*.039;\n vec3 col=mix(vec3(.026,.24,.44),vec3(.04,.72,.69),k);\n col+=vec3(.43,.45,.41)*smoothstep(2.5,2.98,a);\n col*=.42+.58*sun;\n gl_FragColor=vec4(mix(col,vec3(.64,.73,.88),smoothstep(52.,196.,distance(point,cameraPosition))),1.);\n #include <colorspace_fragment>\n }`
-        }), t = new Tt(surface, e);
-        return n.add(t), e.uniforms;
+        });
+        n.userData.sea = e;
+        return e.uniforms;
     }
     function hp(n) {
         let e = ds(4198), t = Array.from({
@@ -14337,7 +14319,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             flatShading: !0
         });
         function a(h, c, u, f, d, g = 1) {
-            let x = [ h, Math.floor(c / 96), Math.floor(f / 96) ].join(".");
+            const span = h > 8 ? 32 : 64;
+            let x = [ h, Math.floor(c / span), Math.floor(f / span) ].join(".");
             i.has(x) || i.set(x, {
                 c: h,
                 m: []
@@ -14483,7 +14466,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             fragmentShader: `varying vec3 v;uniform vec3 high,low,dir;uniform float day;\n void main(){vec3 n=normalize(v);float d=distance(n,normalize(dir));vec3 c=mix(low,high,smoothstep(-.04,.61,n.y));\n vec2 cell=n.xz/max(n.y+.26,.05)*156.;vec2 f=fract(cell)-.5;\n float q=fract(sin(dot(floor(cell),vec2(22.3,76.21)))*12245.32);\n float stars=step(.981,q)*(1.-smoothstep(.05,.19,length(f)))*(1.-day);\n c+=stars+mix(vec3(.56,.77,1.),vec3(1.,.7,.32),day)*(.042/(d+.025)+1.-smoothstep(.051,.055,d));\n gl_FragColor=vec4(c,1.);\n #include <colorspace_fragment>\n }`
         }));
         c.renderOrder = -500, i.add(c);
-        let u = Kd(i), f = cp(i, lp(i));
+        let u = Kd(i), f = lp(i);
         // Apply foreground cutaway to props only, never to terrain or the two players.
         const decor = Ie(i), cutaway = new Ii(), propPlanes = [cutaway];
         const clipProp = object => {
@@ -14606,7 +14589,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }), Q = Ie(i);
         pe(Q, 16771225, 0, 4, 0, .061, 8, .088, 7, !1), Ue(Q, Bi, 0, 9, 0, .32, .62, .32, !1);
         let me = new Be(4689626), Ae = new Be(12088010), B = new Be(1119299), $ = new Be(16768969), ce = new Be(5593228), he = new Be(16750449), we = new U;
-        return function(ae, j, xe, H, Ne, Fe) {
+        const renderWorld = function(ae, j, xe, H, Ne, Fe) {
             u(ae, j);
             let S = ae.sky, b = ae.players, k = b[ae.active], ee = sa(ae, Ne), ne = Zn(ae), se = S.day, Ce = fn(.5 + 1.2 * nt(se * rn / 12), 0, 1), ve = fn(1 - Math.min(Math.abs(se - 18), Math.abs(se - 6)) * .46, 0, 1), Re = 1 - Ce;
             c.material.uniforms.day.value = Re, h.dir.value.set(Ge(se * rn / 12) * .64, .14 + .35 * Math.abs(nt(se * rn / 12)), -1), 
@@ -14659,7 +14642,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             K.visible = !S.prologue && (ae.c < 7 || ae.restored), K.position.set(k.x + 1.32, vt(k.x, k.z) + k.y + 1.93 + .18 * Ge(4 * j), k.z - .71);
             let $e = rt(b[0], b[1]), le = innerWidth / innerHeight, ft = !ae.scene && ae.page !== "talk" && (H.split === 1 || H.split === 2 || $e > 15 || H.split === 0 && ($e > (r ? 5.5 : 8.5) || Math.abs(b[0].y - b[1].y) > 4.8));
             (r !== ft || Fe) && (a = !0), r = ft;
-            let je = r && (H.split === 2 || H.split === 0 && le < 1.31), qe = Math.floor(innerWidth * H.res), ze = Math.floor(innerHeight * H.res);
+            let je = r && (H.split === 2 || H.split === 0 && le < 1.31), scale = renderScale(H), qe = Math.max(1, Math.floor(innerWidth * scale)), ze = Math.max(1, Math.floor(innerHeight * scale));
             (n.domElement.width !== qe || n.domElement.height !== ze) && n.setSize(qe, ze, !1), 
             n.setScissorTest(!1), n.clear(), n.setScissorTest(!0);
             let Pe = [];
@@ -14723,6 +14706,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 aim: !0
             };
         };
+        renderWorld.release = () => jd(i);
+        return renderWorld;
     }
     var Oi, Bi, Ga, Rl, pp = Nt(() => {
         $d();
@@ -14960,13 +14945,18 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             de(parent, brass, side * 4.57, -.26, -53.5, .1, .084, 120);
         }
     }
+    // Bound the drawing buffer on high-DPI monitors. CSS keeps the HUD sharp.
+    function renderScale(settings) {
+        const pixels = navigator.deviceMemory <= 4 ? 960000 : 2073600;
+        const limit = settings.autoRes ? pixels : 4194304;
+        return Math.min(settings.res || 1, Math.sqrt(limit / Math.max(1,innerWidth * innerHeight)));
+    }
     function yp(n) {
         let e = new Ea({
             canvas: n,
-            antialias: !0,
+            antialias: !(navigator.deviceMemory <= 4),
             alpha: !1,
-            powerPreference: "high-performance",
-            preserveDrawingBuffer: !0
+            powerPreference: "high-performance"
         });
         e.autoClear = !1;
         let t = new Ur, i = Ie(t), s = [ Va(t, 0), Va(t, 1) ], r = [ 0, 1 ].map(() => new Yt(48, 1, .09, 155)), a = new Fr(16772838, 13215197, 1.66), o = Mn(t, new Or(16769466, 2.27), -7, 11, 4);
@@ -15111,7 +15101,6 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     }
                 }
             }
-            for (let B of N.children.slice()) B.isGroup && B.children.length > 30 && Rt(B);
             if (Rt(N), A.children.length && Rt(A), !D && !F) for (let B = 0; B < V; B++) {
                 let [$, ce] = Vr(w, B, 0), he = Ie(i, $, .05, ce);
                 We(he, It, 0, 0, 0, .97, .065).rotation.x = xn / 2, We(he, bt, 0, 0, 0, 1.14, .021).rotation.x = xn / 2;
@@ -15157,9 +15146,22 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }), z = null, Z = !1;
         function fe(w, D, F, J, V, q, K, te = null) {
             if (!F && on(w)) {
+                if (d) {
+                    // A completed ride or old menu should not sit behind the open world.
+                    jd(i);
+                    c = []; u = []; x = []; g = []; R = [];
+                    A = p = v = _ = null;
+                    d = "";
+                    e.renderLists.dispose();
+                }
                 z || (z = dp(e, xp, mp));
                 let H = !Z;
                 return Z = !0, z(w, V, q, K, te, H);
+            }
+            if (z) {
+                z.release();
+                z = null;
+                e.renderLists.dispose();
             }
             Z && (C = !0), Z = !1, E.forEach((H, Ne) => {
                 let Fe = te?.points.find(S => S.id === Ne);
@@ -15167,7 +15169,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             });
             let ye = w.page === "end" || w.page === "last", N = un[D].length, Q = [ D, F, J, ye, w.garden, K.assist ].join("/");
             Q !== d && (d = Q, G(D, F, J, ye, N, w.garden, K.assist));
-            let me = K.res || 1, Ae = Math.floor(innerWidth * me), B = Math.floor(innerHeight * me);
+            let me = renderScale(K), Ae = Math.max(1, Math.floor(innerWidth * me)), B = Math.max(1, Math.floor(innerHeight * me));
             (n.width !== Ae || n.height !== B) && e.setSize(Ae, B, !1);
             let $ = w.players, ce = ($[0].z + $[1].z) / 2, he = ($[0].x + $[1].x) / 2, we = Math.hypot($[0].x - $[1].x, $[0].z - $[1].z), I = innerWidth / innerHeight, ae = !F && !J && !w.scene && (K.split === 1 || K.split === 2 || K.split === 0 && we > (P ? 5 : 7));
             P !== ae && (C = !0), P = ae;
@@ -15442,11 +15444,12 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         Vn.state === "suspended" && Vn.resume());
     }
     function _n(n, e = .54, t = .1, i = 0, s = "sine", r = 0) {
-        if (!Vn) return;
+        if (!Vn || !Ll.gain.value) return;
         let a = Vn.createOscillator(), o = Vn.createGain(), l = Vn.createStereoPanner(), h = Vn.currentTime + i;
         l.pan.value = r, a.frequency.value = 261.626 * Math.pow(2, n / 12), a.type = s, 
         o.gain.setValueAtTime(1e-4, h), o.gain.exponentialRampToValueAtTime(t, h + .022), 
         o.gain.exponentialRampToValueAtTime(1e-4, h + e), a.connect(o), o.connect(l), l.connect(Ll), 
+        a.onended = () => { a.disconnect(); o.disconnect(); l.disconnect(); };
         a.start(h), a.stop(h + e + .03);
     }
     function ti() {
@@ -16292,7 +16295,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         var Dl = .021, Ha = 1, Zh = 0, Lp = 0, Jh = 0, Gv = 0, Up = 0;
         function Op(n) {
-            if (requestAnimationFrame(Op), n - Zh < 1e3 / Xe.fps - .56) return;
+            requestAnimationFrame(Op);
+            if (document.hidden) { Zh = n; return; }
+            const fps = De === y.page && y.started ? Xe.fps : Math.min(30, Xe.fps);
+            if (n - Zh < 1e3 / fps - .56) return;
             let e = (n - Zh) / 1e3, t = Math.min(.09, e);
             Zh = n, Ap += t, Jh++, Gv += e, Bv();
             let i = De === y.page && y.started && !document.hidden && (!Qe || gi);
@@ -16321,11 +16327,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             let s = !y.started || [ "home", "slots", "confirm", "chapters", "new", "online", "lobby" ].includes(De), r = s ? 1 : [ "end", "last", "creditsEnd" ].includes(y.page) ? 0 : y.c;
             wp(t, !s && on(y) ? Math.min(7, qn(y.players[y.active])) : r, Xe, !!Wn()?.boss || De === "ride", y.c === 6 && y.page === "ride" || De === "pause"), 
-            !(!i && De !== "home" && Jh % 5 !== 1 && ni.aim) && (i && on(y) && Xe.autoRes && e > 0 && e < .45 && (Dl = .94 * Dl + .06 * e, 
+            !(!i && De !== "home" && Jh % 5 !== 1 && ni.aim) && (i && Xe.autoRes && e > 0 && e < .45 && (Dl = .94 * Dl + .06 * e,
             Jh % 90 === 0 && (Dl > .044 ? Ha = Math.max(.6, Ha - .12) : Dl < .022 && (Ha = Math.min(1, Ha + .08)))), 
-            ni = Dp(s ? Iv : y, r, s, !s && y.page === "ride", Xe.reduce ? 0 : Ap, t, !s && Xe.autoRes && on(y) ? {
+            ni = Dp(s ? Iv : y, r, s, !s && y.page === "ride", Xe.reduce ? 0 : Ap, t, !s && Xe.autoRes ? {
                 ...Xe,
-                res: Math.max(.5, Xe.res * Ha)
+                res: Math.max(.5, renderScale(Xe) * Ha)
             } : Xe, s ? null : zn(y)), (De === "play" || De === "ride") && y.started && Vv());
         }
         vn();

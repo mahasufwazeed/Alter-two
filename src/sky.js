@@ -40,6 +40,7 @@ const {
   Color: Ut,
 } = T;
 // Geometry, rigging and scenery from the supplied Sky Garden Play.
+const lowMemory = navigator.deviceMemory <= 4;
 var we = (i) => document.getElementById(i),
   vn = Math.PI,
   Zo = 2 * vn,
@@ -50,9 +51,11 @@ var we = (i) => document.getElementById(i),
   nn = (i) => i[Math.floor(Ve() * i.length)],
   kt = new Ks(),
   zn = new Vo({
-    antialias: true,
+    canvas: window.skyCanvas,
+    antialias: !lowMemory,
     powerPreference: "high-performance",
   });
+delete window.skyCanvas;
 zn.shadowMap.enabled = !0;
 zn.shadowMap.type = Ui;
 document.body.prepend(zn.domElement);

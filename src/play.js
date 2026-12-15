@@ -6,7 +6,8 @@ const cast = Be,
   camera = [new T.PerspectiveCamera(), new T.PerspectiveCamera()],
   el = we,
   canvas = zn.domElement;
-const intro = park(cast, Ru, A0, Zt),
+let intro = park(cast, Ru, A0, Zt);
+const faces = intro.details,
   names = ["Alex", "Emma"],
   colors = ["#80edff", "#ff9b87"],
   keys = new Set(),
@@ -53,9 +54,8 @@ const introLines = [
   [16.85, 1, "Alex! Grab my hand!"],
   [19.9, 0, "I’ve got you."],
 ];
-const memories = montage(el, score),
-  drop = skyfall(cast, Ru),
-  hits = new Set(); // keys pressed since the last frame
+let memories, drop;
+const hits = new Set(); // keys pressed since the last frame
 // Montage and fall input. Character i is human in co-op, or when it is the solo lead.
 // Co-op: Alex uses WASD + Space, Emma the arrows + Enter. Solo: either set drives the lead.
 const pads = [
@@ -118,6 +118,8 @@ function screen(id) {
   for (let h of ["home", "montage", "film", "fall", "ui"]) el(h).hidden = id !== h;
 }
 function beginFilm() {
+  memories = null;
+  el("mstage").replaceChildren();
   canvas.style.filter = "";
   phase = "film";
   film = 0;
@@ -133,7 +135,12 @@ function beginFall() {
   el("fkeys").innerHTML = coop
     ? "Alex: WASD &nbsp;·&nbsp; Emma: arrow keys &nbsp;·&nbsp; Fly close together to hold hands"
     : "Steer with WASD &nbsp;·&nbsp; Fly close to Emma to hold hands and catch more";
+  drop = skyfall(cast, Ru);
   drop.begin(coop, fallHud);
+  // The actors move to the fall scene. Keep their shadows for the garden.
+  for (const player of cast) kt.add(player.shadow);
+  releaseScene(intro.scene, drop.scene, kt);
+  intro = null;
 }
 function msg(line, duration = 3) {
   el("hint").textContent = line;
@@ -157,7 +164,7 @@ function label() {
 function size() {
   const w = innerWidth,
     h = innerHeight;
-  zn.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt(1700000 / (w * h))));
+  zn.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt((lowMemory ? 960000 : 1700000) / (w * h))));
   zn.setSize(w, h, false);
   for (let c of camera) {
     c.aspect = w / (split ? 2 : 1) / h;
@@ -182,6 +189,26 @@ function showHome() {
     el("resumeWorld").hidden = ![1, 2, 3].some((n) => localStorage.getItem("lvpark" + n));
   } catch {}
 }
+// The two actors and their textures move from the park to the garden.
+function releaseScene(scene, ...survivors) {
+  if (!scene) return;
+  const resources = new Set();
+  scene.traverse((obj) => {
+    if (obj.isInstancedMesh) resources.add(obj);
+    if (obj.geometry) resources.add(obj.geometry);
+    if (obj.material) resources.add(obj.material);
+    if (obj.material?.map) resources.add(obj.material.map);
+    if (obj.shadow) resources.add(obj.shadow);
+  });
+  for (const keep of survivors) keep.traverse((obj) => {
+    resources.delete(obj.geometry);
+    resources.delete(obj.material);
+    resources.delete(obj.material?.map);
+  });
+  for (const resource of resources) resource.dispose();
+  scene.clear();
+  zn.renderLists.dispose();
+}
 function visitWorld(resume = false) {
   if (loading) return;
   loading = true;
@@ -189,11 +216,17 @@ function visitWorld(resume = false) {
   cancelAnimationFrame(loopId);
   score.stop();
   document.exitPointerLock?.();
+  releaseScene(intro?.scene);
+  intro = null;
+  releaseScene(kt);
   zn.dispose();
+  zn.forceContextLoss();
   world?.free();
   const next = window.worldSource
     .replace("/*START_STYLE*/", JSON.stringify(resume ? "resume" : coop ? "local" : "solo"))
     .replace("/*SOUND_SETTING*/", muted ? "true" : "false");
+  delete window.worldSource;
+  delete window.fallback;
   document.open();
   document.write(next);
   document.close();
@@ -246,7 +279,7 @@ function spawn(p) {
   p.buffer = 0;
   p.grace = 0;
   p.step = 0;
-  let d = intro.details[p.i];
+  let d = faces[p.i];
   d.brows.forEach((b) => (b.rotation.z = 0));
   d.mouth.scale.y = 0.009;
   d.eyes.forEach((o) => (o.scale.y = o.userData.h || o.scale.y));
@@ -266,6 +299,14 @@ function garden() {
     kt.add(p.base, p.shadow);
     p.got = p.check = false;
     spawn(p);
+  }
+  if (intro) {
+    releaseScene(intro.scene, kt);
+    intro = null;
+  }
+  if (drop) {
+    releaseScene(drop.scene, kt);
+    drop = null;
   }
   el("flash").style.opacity = 0;
   size();
@@ -292,6 +333,7 @@ function start(dual = false, skip = false) {
   keys.clear();
   hits.clear();
   canvas.style.filter = "sepia(.3) saturate(1.15) brightness(1.04)";
+  memories = montage(el, score);
   memories.begin(coop);
 }
 function press(id, fn) {
@@ -305,8 +347,8 @@ press("quick", () => start(false, true));
 press("duo", () => start(true));
 press("resumeWorld", () => visitWorld(true));
 press("skip", beginFall);
-press("mskip", () => memories.skip());
-press("fskip", () => drop.skip());
+press("mskip", () => memories?.skip());
+press("fskip", () => drop?.skip());
 press("screen", () => {
   try {
     (document.fullscreenElement
@@ -683,13 +725,16 @@ function drawPlay(dt) {
   }
   camSnap = false;
 }
-let prev = performance.now(),
+let lastMenuFrame = -Infinity,
+  prev = performance.now(),
   acc = 0,
   frameCost = 0,
   frames = 0;
 function loop(now) {
   if (loading) return;
   loopId = requestAnimationFrame(loop);
+  if (phase === "home" && now - lastMenuFrame < 32) return;
+  lastMenuFrame = now;
   let dt = Math.min(0.125, (now - prev) / 1000),
     real = Math.min(0.5, (now - prev) / 1000);
   prev = now;

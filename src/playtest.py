@@ -32,11 +32,22 @@ with sync_playwright() as pw:
     """ % ('true' if os.getenv('FAST')=='1' else 'false'))
     def frames(n=1,ms=100):
         page.evaluate('([n,ms])=>advance(n,ms)',[n,ms])
+    profile = os.getenv('PROFILE_MEMORY') == '1'
+    cdp = page.context.new_cdp_session(page) if profile else None
+    def memory(label):
+        cdp.send('HeapProfiler.collectGarbage')
+        usage = cdp.send('Runtime.getHeapUsage')
+        mib = {k: round(usage[k]/1048576, 2) for k in ('usedSize','backingStorageSize')}
+        print('Memory in MiB',label,mib,flush=True)
+        return mib
+
     def capture(name):
         page.evaluate('()=>advance(1,50,false)')
         page.screenshot(path=shots/(name+'.jpg'),quality=86,timeout=60000)
         print(name, page.locator('body').inner_text()[:300],flush=True)
         assert not errors, errors
+        if profile:
+            memory(name)
     def check(text):
         assert text in page.locator('body').inner_text(),page.locator('body').inner_text()
     def press(key):
@@ -63,11 +74,11 @@ with sync_playwright() as pw:
     press('Escape')
     frames(4,500)
     check('I ate our anniversary cake alone')
-    frames(36,500)
+    frames(38,500)
     capture('portal')
     check('I’ve got you.')
     # Beat 3: the film hands over to the fall through the portal.
-    frames(9,500)
+    frames(7,500)
     frames(12,500)
     check('Keepsakes')
     check("You said you'd sell it!")
@@ -124,6 +135,8 @@ with sync_playwright() as pw:
         frames(10)
         capture('ground-'+view)
         counts = page.evaluate("""() => {
+            // Sample within the frame. The GPU no longer preserves a copy.
+            advance(1,50,false);
             const scene=document.querySelector('#world');
             const sample=document.createElement('canvas');
             sample.width=96; sample.height=12;
@@ -196,6 +209,7 @@ with sync_playwright() as pw:
     check('1 / 12')
     # The space right below the runners must show warm ivory keys, not sky.
     ivory = page.evaluate("""() => {
+        advance(1,50,false);
         const scene=document.querySelector('#world');
         const sample=document.createElement('canvas');
         sample.width=64; sample.height=10;
@@ -217,5 +231,23 @@ with sync_playwright() as pw:
     frames(150)
     check('Welcome, gardeners!')
     capture('chapter-two')
+    if profile:
+        skip_scene()
+        cycles = []
+        for n in range(5):
+            press('Escape')
+            check('Journey paused')
+            select('[data-id="home"]')
+            frames(8)
+            check('Explore Open World')
+            memory('menu ' + str(n+1))
+            select('[data-id="continue"]')
+            select('[data-id="slot1"]')
+            frames(8)
+            assert page.locator('#hud').inner_text().strip()
+            cycles.append(memory('restored ' + str(n+1)))
+        assert not errors, errors
+        for key, tolerance in [('usedSize',3),('backingStorageSize',1)]:
+            assert cycles[-1][key] <= cycles[0][key] + tolerance, cycles
     browser.close()
     print('PASS')

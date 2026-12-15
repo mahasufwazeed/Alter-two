@@ -34,6 +34,7 @@ function note(m, sec = 2, g = 0.09, wait = 0, down = 0) {
   a.gain.exponentialRampToValueAtTime(0.0001, at + sec);
   o.connect(a);
   a.connect(bus);
+  o.onended = () => { o.disconnect(); a.disconnect(); };
   o.start(at);
   o.stop(at + sec + 0.05);
 }

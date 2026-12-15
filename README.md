@@ -69,3 +69,17 @@ The Playwright replay drives the keyboard and mouse with a controlled animation 
 - [GameDev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/web-engines/web-game-playtest) informed browser replay coverage.
 
 The test scope is the opening through entry into the first apartment memory, with separate checks of local split view, touch layouts, pointer capture and respawning. No full campaign completion, online session, physical phone test or hardware frame rate target is implied.
+
+## Memory and graphics in Skyfall 1.4
+
+The game releases the park, fall, garden and open-world rendering resources as you leave them. It keeps the characters and textures needed for the next scene. The open world uses indexed scenery, compact colors and water tiles that the camera can skip.
+
+Automatic resolution limits the 3D view to about 2.1 million pixels. On browsers reporting 4 GB of device memory or less, the automatic limit is 960,000 pixels and antialiasing is off. Text and menus keep their normal display resolution. On a slower computer, open Settings in the world and choose 55% render resolution and a 30 FPS limit.
+
+To check for retained memory, run the following from the src directory with Playwright and Chromium installed.
+
+```sh
+PROFILE_MEMORY=1 FAST=1 python playtest.py
+```
+
+This records Chromium's JavaScript heap and backing storage after garbage collection, then repeats Save & exit and Continue five times in Chapter 2. These measurements exclude some browser and GPU allocations. FAST mode renders the checkpoints and skips intermediate draw calls, so it cannot measure real-time frame rates.
