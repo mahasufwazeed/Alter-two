@@ -892,7 +892,33 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
   #hud:has(.lightCount) #guide {font-size:11px;}
   body .lightCount {right:65px; font-size:12px; padding:8px 10px;}
 }
-</style><body><canvas id="world"></canvas><div id="hud"></div><main id="menu"></main><aside id="toast" role="status"></aside><script>(() => {
+.online-card {background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; margin:10px 0; text-align:left;}
+.online-card h3 {margin:0 0 8px; font-size:14px; color:#ffdc95; letter-spacing:.04em; text-transform:uppercase;}
+.friend-row {display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid rgba(255,255,255,.08); font-size:14px;}
+.friend-row:first-of-type {border-top:none;}
+.friend-meta {display:flex; align-items:center; gap:8px;}
+.online-dot {width:8px; height:8px; border-radius:50%; background:#667; display:inline-block;}
+.online-dot.on {background:#6ee7b7; box-shadow:0 0 6px #6ee7b7;}
+.online-dot.host {background:#ffdc95; box-shadow:0 0 6px #ffdc95;}
+.friend-actions {display:flex; gap:6px; align-items:center;}
+.friend-actions button {padding:4px 10px; font-size:12px; margin:0;}
+#corner-comms {position:fixed; left:14px; bottom:14px; z-index:60; width:290px; max-width:calc(100vw - 28px); background:rgba(16,20,32,.86); backdrop-filter:blur(10px); border:1px solid rgba(255,220,149,.28); border-radius:12px; color:#f4f1ea; font-family:inherit; box-shadow:0 10px 28px rgba(0,0,0,.45);}
+#corner-comms[hidden] {display:none;}
+.cc-head {display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.1); font-size:13px;}
+.cc-title {display:flex; align-items:center; gap:6px; font-weight:600; color:#ffdc95; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.cc-btns {display:flex; gap:5px; flex-shrink:0;}
+.cc-btns button {padding:4px 8px; font-size:12px; border-radius:7px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#fff; cursor:pointer;}
+.cc-btns button.active {background:#2e6f5e; border-color:#6ee7b7; color:#fff;}
+.cc-body {display:flex; flex-direction:column; gap:6px; padding:8px 10px;}
+.cc-body[hidden] {display:none;}
+.cc-log {max-height:135px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; font-size:12.5px; line-height:1.35;}
+.cc-msg {word-break:break-word; color:#e6e2d8;}
+.cc-msg b {color:#ffdc95; font-weight:600;}
+.cc-empty {color:rgba(255,255,255,.45); font-style:italic;}
+.cc-form {display:flex; gap:6px;}
+.cc-form input {flex:1; min-width:0; padding:6px 8px; font-size:12.5px; border-radius:7px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.35); color:#fff;}
+.cc-form button {padding:6px 10px; font-size:12.5px; border-radius:7px; border:1px solid rgba(255,220,149,.45); background:rgba(255,220,149,.18); color:#ffdc95; cursor:pointer;}
+</style><body><canvas id="world"></canvas><div id="hud"></div><main id="menu"></main><aside id="toast" role="status"></aside><div id="corner-comms" hidden></div><audio id="partnerAudio" autoplay playsinline></audio><script>(() => {
     var Nt = (n, e) => () => (n && (e = n(n = 0)), e);
     var Vp = (n, e) => () => (e || n((e = {
         exports: {}
@@ -16841,6 +16867,191 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             ...vi(),
             players: [ Pt(.89, .64, -2.95), Pt(1.91, .61, 3.04) ]
         }, eu = [ "Left", "Right", "Forward", "Back", "Jump", "Interact", "Power", "Sprint" ], Lv = '<svg class="emblem" viewBox="0 0 180 108" fill="none" stroke="#ffdc95" stroke-width="1.5"><circle cx="90" cy="55" r="38" stroke-dasharray="2 4"/><path d="M12 55h40m76 0h40M90 102l-7-12C37 51 71 19 90 46c19-27 53 5 7 44zM90 2l5 17-5 12-5-12zM54 32q-19-15-24-9 7 15 24 9m72 0q15-15 24-9-7 15-24 9"/><path fill="#ffdc95" d="M90 48q0 15 15 17-15 0-15 17-1-17-15-17 14-1 15-17"/></svg>';
+        var playerName = "", friendsList = [], onlineUsers = {}, presenceWs = null, partnerName = "", chatMsgs = [], chatOpen = !0, chatUnread = 0, micActive = !1, localStream = null, rtcPc = null;
+        try {
+            playerName = localStorage.getItem("lv_player_name") || "";
+            friendsList = JSON.parse(localStorage.getItem("lv_friends") || "[]");
+            Array.isArray(friendsList) || (friendsList = []);
+        } catch {}
+        function escHtml(s) {
+            return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+        function savePlayerName(n) {
+            let clean = String(n || "").trim().slice(0, 20);
+            if (!clean) return Mt("Enter a player name."), !1;
+            playerName = clean;
+            try { localStorage.setItem("lv_player_name", playerName); } catch {}
+            presenceWs?.readyState === 1 && presenceWs.send(JSON.stringify({ register: playerName }));
+            return !0;
+        }
+        function addFriend(n) {
+            let clean = String(n || "").trim().slice(0, 20);
+            if (!clean) return Mt("Enter a friend's name.");
+            if (playerName && clean.toLowerCase() === playerName.toLowerCase()) return Mt("You cannot add yourself.");
+            if (friendsList.some(f => f.toLowerCase() === clean.toLowerCase())) return Mt(clean + " is already in your friends.");
+            friendsList.push(clean);
+            try { localStorage.setItem("lv_friends", JSON.stringify(friendsList)); } catch {}
+            Mt("Added " + clean + " to friends.");
+            vn();
+        }
+        function removeFriend(idx) {
+            friendsList.splice(idx, 1);
+            try { localStorage.setItem("lv_friends", JSON.stringify(friendsList)); } catch {}
+            vn();
+        }
+        function closePresence() {
+            if (presenceWs) {
+                let s = presenceWs;
+                presenceWs = null;
+                s.close();
+            }
+        }
+        function syncPresence() {
+            if (De !== "online" || !/^https?:$/.test(location.protocol) || Wr) return closePresence();
+            if (presenceWs && presenceWs.readyState <= 1) {
+                playerName && presenceWs.readyState === 1 && presenceWs.send(JSON.stringify({ register: playerName }));
+                return;
+            }
+            let ws = new WebSocket(location.origin.replace(/^http/, "ws"));
+            presenceWs = ws;
+            ws.onopen = () => {
+                playerName && ws.send(JSON.stringify({ register: playerName }));
+            };
+            ws.onmessage = e => {
+                try {
+                    let msg = JSON.parse(e.data);
+                    if (msg.onlineUsers) {
+                        onlineUsers = msg.onlineUsers;
+                        De === "online" && vn();
+                    }
+                } catch {}
+            };
+            ws.onclose = () => {
+                presenceWs === ws && (presenceWs = null);
+            };
+        }
+        function ensureRtcPc() {
+            if (rtcPc) return rtcPc;
+            rtcPc = new RTCPeerConnection({ iceServers: [ { urls: "stun:stun.l.google.com:19302" } ] });
+            rtcPc.onicecandidate = e => {
+                e.candidate && Xr({ rtc: { ice: e.candidate } });
+            };
+            rtcPc.ontrack = e => {
+                let audio = ii("#partnerAudio");
+                audio && (audio.srcObject = e.streams[0] || new MediaStream([ e.track ]), audio.play?.().catch(() => {}));
+            };
+            return rtcPc;
+        }
+        async function toggleMic() {
+            if (!Qe || !gi) return Mt("Connect with a partner first.");
+            if (micActive) {
+                micActive = !1;
+                localStream?.getTracks().forEach(t => t.enabled = !1);
+                renderCornerComms();
+                return;
+            }
+            if (!navigator.mediaDevices?.getUserMedia) return Mt("Microphone unavailable in this browser/context.");
+            try {
+                if (!localStream) {
+                    localStream = await navigator.mediaDevices.getUserMedia({ audio: !0 });
+                    let pc = ensureRtcPc();
+                    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                    let offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    Xr({ rtc: { offer: pc.localDescription } });
+                } else {
+                    localStream.getTracks().forEach(t => t.enabled = !0);
+                }
+                micActive = !0;
+                renderCornerComms();
+            } catch {
+                Mt("Microphone permission denied.");
+            }
+        }
+        async function handleRtcSignal(rtc) {
+            try {
+                let pc = ensureRtcPc();
+                if (rtc.offer) {
+                    await pc.setRemoteDescription(new RTCSessionDescription(rtc.offer));
+                    if (localStream && pc.getSenders().length === 0) {
+                        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+                    }
+                    let answer = await pc.createAnswer();
+                    await pc.setLocalDescription(answer);
+                    Xr({ rtc: { answer: pc.localDescription } });
+                } else if (rtc.answer) {
+                    await pc.setRemoteDescription(new RTCSessionDescription(rtc.answer));
+                } else if (rtc.ice) {
+                    await pc.addIceCandidate(new RTCIceCandidate(rtc.ice));
+                }
+            } catch {}
+        }
+        function stopComms() {
+            micActive = !1;
+            localStream?.getTracks().forEach(t => t.stop());
+            localStream = null;
+            rtcPc?.close();
+            rtcPc = null;
+            let audio = ii("#partnerAudio");
+            audio && (audio.srcObject = null);
+            chatMsgs = [];
+            chatUnread = 0;
+            partnerName = "";
+            renderCornerComms();
+        }
+        function pushChat(from, text) {
+            chatMsgs.push({ from, text });
+            chatMsgs.length > 50 && chatMsgs.shift();
+            chatOpen || (chatUnread++, renderCornerComms());
+            if (chatOpen) {
+                renderCornerComms();
+                let log = ii("#ccLog");
+                log && (log.scrollTop = log.scrollHeight);
+            }
+        }
+        function sendChatMsg() {
+            let inp = ii("#chatInput");
+            if (!inp) return;
+            let text = inp.value.trim().slice(0, 200);
+            if (!text) return;
+            inp.value = "";
+            let from = playerName || (Qe === "host" ? "Host" : "Partner");
+            Xr({ chat: text, from });
+            pushChat(from, text);
+            inp.focus();
+        }
+        function renderCornerComms() {
+            let box = ii("#corner-comms");
+            if (!box) return;
+            if (!Qe || !gi) {
+                box.hidden = !0;
+                box.innerHTML = "";
+                return;
+            }
+            let prevInput = ii("#chatInput"), wasFocused = document.activeElement === prevInput, draft = prevInput ? prevInput.value : "";
+            box.hidden = !1;
+            let logHtml = chatMsgs.length ? chatMsgs.map(m => '<div class="cc-msg"><b>' + escHtml(m.from) + ':</b> ' + escHtml(m.text) + '</div>').join("") : '<div class="cc-empty">Say hello to ' + escHtml(partnerName || "your partner") + '...</div>';
+            box.innerHTML = '<div class="cc-head"><span class="cc-title"><span class="online-dot on"></span>' + escHtml(partnerName || "Partner") + '</span><span class="cc-btns"><button id="ccMicBtn" class="' + (micActive ? "active" : "") + '">' + (micActive ? "🎙️ On" : "🎙️ Mic") + '</button><button id="ccToggleBtn">' + (chatOpen ? "Hide" : "💬" + (chatUnread ? " (" + chatUnread + ")" : "")) + '</button></span></div><div class="cc-body"' + (chatOpen ? "" : " hidden") + '><div id="ccLog" class="cc-log">' + logHtml + '</div><div class="cc-form"><input id="chatInput" maxlength="200" placeholder="Message..." value="' + escHtml(draft) + '"><button id="ccSendBtn">Send</button></div></div>';
+            ii("#ccMicBtn").onclick = () => toggleMic();
+            ii("#ccToggleBtn").onclick = () => {
+                chatOpen = !chatOpen;
+                chatOpen && (chatUnread = 0);
+                renderCornerComms();
+            };
+            ii("#ccSendBtn").onclick = () => sendChatMsg();
+            let inp = ii("#chatInput");
+            inp.onkeydown = e => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    sendChatMsg();
+                } else if (e.key === "Escape") {
+                    inp.blur();
+                }
+            };
+            let log = ii("#ccLog");
+            log && (log.scrollTop = log.scrollHeight);
+            wasFocused && chatOpen && inp.focus();
+        }
         function Mt(n) {
             let e = ii("#toast");
             e.textContent = n, e.className = "show", clearTimeout(Ep), Ep = setTimeout(() => e.className = "", 3100);
@@ -16853,7 +17064,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         function kt(n) {
  if(n!=="play" && document.pointerLockElement)document.exitPointerLock();
             ii("#toast").className = "", De = n, Ya.clear(), Yr = [ [], [] ], Vs = "", Fl = "", 
-            vn();
+            vn(), syncPresence(), renderCornerComms();
         }
         function Wt(n, e, t = !0) {
             return '<div class="cover shade"><section class="panel">' + dt("LoveVerse  /  Sky Garden") + "<h2>" + n + "</h2>" + e + (t ? re("back", "Back", "back") : "") + "</section></div>";
@@ -16997,11 +17208,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "online":
-                e = Wt("Online co-op", location.protocol === "file:" ? "<p>For online play, extract the source package and start the included server. Both players open its address in their browser.</p>" : "<p>Host a private room, or enter the invitation from your partner on this server.</p>" + mt(re("host", "Create room", "primary")) + mt('<input id="invite" maxlength="8" placeholder="Invitation code">' + re("join", "Join")));
+                e = Wt("Online co-op", location.protocol === "file:" ? "<p>For online play, start the included server (`node server.mjs`) and open its address in your browser.</p>" : '<div class="online-card"><h3>Your Player Name</h3>' + mt('<input id="playerNameInput" maxlength="20" placeholder="Register your name" value="' + escHtml(playerName) + '">' + re("regname", playerName ? "Update" : "Register", "primary")) + '</div><div class="online-card"><h3>Private Room</h3>' + mt(re("host", "Create room", "primary")) + mt('<input id="invite" maxlength="8" placeholder="Invitation code">' + re("join", "Join")) + '</div>');
                 break;
 
               case "lobby":
-                e = Wt("Private garden", dt("Invitation code") + "<h2>" + Xa + "</h2><p>" + (gi ? "Partner connected" : Qe === "guest" ? "Waiting for host…" : "Share this code and server address with your partner.") + "</p>" + (Qe === "host" ? mt(re("netstart", (Xn(Hn) ? "Replace slot " : "Start in slot ") + Hn, "primary", !gi) + re("resumeNet", "Resume", "", !gi || !Xn(Hn))) : ""), !1) + "", 
+                e = Wt("Private garden", dt("Invitation code · " + escHtml(playerName || "Player")) + "<h2>" + Xa + "</h2><p>" + (gi ? "Partner connected: <b>" + escHtml(partnerName || "Partner") + "</b>" : Qe === "guest" ? "Waiting for host…" : "Share this code and server address with your partner.") + "</p>" + (Qe === "host" ? mt(re("netstart", (Xn(Hn) ? "Replace slot " : "Start in slot ") + Hn, "primary", !gi) + re("resumeNet", "Resume", "", !gi || !Xn(Hn))) : ""), !1) + "", 
                 e = e.replace("</section>", re("disconnect", "Leave room", "back") + "</section>");
                 break;
 
@@ -17181,22 +17392,34 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         function iu(n, e) {
             if (!/^https?:$/.test(location.protocol)) return;
+            let nameInp = ii("#playerNameInput");
+            if (!playerName && nameInp && nameInp.value.trim()) savePlayerName(nameInp.value);
+            if (!playerName) {
+                Mt("Please register your name first.");
+                nameInp?.focus();
+                return;
+            }
             if (!n && !/^[0-9a-f]{8}$/i.test(e)) return Mt("Enter an eight-character invitation.");
+            closePresence();
             let t = new WebSocket(location.origin.replace(/^http/, "ws"));
             Wr = t, t.onopen = () => Xr(n ? {
-                create: !0
+                create: !0,
+                name: playerName
             } : {
-                join: e
+                join: e,
+                name: playerName
             }), t.onmessage = i => {
                 let s = JSON.parse(i.data);
                 if (s.error) {
                     Mt(s.error), su();
                     return;
                 }
+                if (s.partnerName) partnerName = s.partnerName;
                 if (s.code && (Xa = s.code, Qe = s.role, kt("lobby")), s.connected && (gi = !0, 
-                qh && Qe === "host" ? (qh = !1, kt(y.page)) : De === "lobby" && vn()), s.lost && (gi = !1, 
+                qh && Qe === "host" ? (qh = !1, kt(y.page)) : De === "lobby" && vn(), renderCornerComms()), s.lost && (gi = !1, 
                 Hr = [], Mt("Partner disconnected. Waiting for a return."), Qe === "host" && (qh = !0, 
-                $t()), kt("lobby")), Qe === "guest" && s.state) {
+                $t()), kt("lobby"), renderCornerComms()), s.chat && pushChat(s.from || partnerName || "Partner", s.chat), 
+                s.rtc && handleRtcSignal(s.rtc), Qe === "guest" && s.state) {
                     let r = y;
                     y = s.state, y.sky && (Xe.yaw = 0), typeof s.beat == "number" && (Gs = s.beat);
                     let a = JSON.stringify([ y.page, y.c, y.step, y.scene, y.board, y.hint, y.ride > 98 ]);
@@ -17211,7 +17434,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     typeof s.action == "string" && /^(k[345]|next|hint|leave|reset|act|jump|power)$/.test(s.action) && hn(s.action, !0);
                 }
             }, t.onclose = () => {
-                Wr === t && (Qe === "guest" && Xa ? (gi = !1, kt("lobby"), Np = setTimeout(() => iu(!1, Xa), 1500)) : ($t(), 
+                Wr === t && (Qe === "guest" && Xa ? (gi = !1, kt("lobby"), renderCornerComms(), Np = setTimeout(() => iu(!1, Xa), 1500)) : ($t(), 
                 su(), kt("online"), Mt("Room closed. Start a new room to reconnect.")));
             };
         }
@@ -17221,7 +17444,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         function su() {
             clearTimeout(Np);
             let n = Wr;
-            Wr = null, Qe = Xa = Qh = "", gi = !1, n?.close();
+            Wr = null, Qe = Xa = Qh = "", gi = !1, n?.close(), stopComms();
         }
         function Fp() {
             if (Qe !== "guest") {
@@ -17284,13 +17507,33 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
         }
         function hn(n, e = !1) {
-            if (qr = performance.now(), Ul(), Qe === "guest" && ![ "disconnect", "back" ].includes(n)) {
+            if (qr = performance.now(), Ul(), Qe === "guest" && ![ "disconnect", "back", "addpartner" ].includes(n)) {
                 Xr({
                     action: n
                 });
                 return;
             }
             if (!(on(y) && Hv(n))) {
+                if (n === "regname") {
+                    savePlayerName(ii("#playerNameInput")?.value) && (Mt("Registered as " + playerName), vn());
+                    return;
+                }
+                if (n === "addfriend") {
+                    addFriend(ii("#friendNameInput")?.value);
+                    return;
+                }
+                if (n === "addpartner") {
+                    partnerName && addFriend(partnerName);
+                    return;
+                }
+                if (/^remf:\d+$/.test(n)) {
+                    removeFriend(+n.slice(5));
+                    return;
+                }
+                if (/^joinf:[0-9a-f]{8}$/i.test(n)) {
+                    iu(!1, n.slice(6));
+                    return;
+                }
                 if (/^k\d$/.test(n)) return ou(+n[1]);
                 if (/^map/.test(n)) {
                     Vs = n.slice(3), vn();
@@ -17842,7 +18085,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
  Xe.level ??= Xe.assist ? 0 : 1; Xe.rumble ??= !0; Xe.voicesOn || (Xe.speech = !0, Xe.voicesOn = !0); Xe.assist = Xe.level === 0; setDf(Xe.level);
  let launch=/*START_STYLE*/;
  if(/*SOUND_SETTING*/)Xe.vol=0;
- if(launch==='resume'){Gn="continue";kt("slots")}
+ if(launch==='online'){Gn="online";ss="home";kt("online")}
+ else if(launch==='resume'){Gn="continue";kt("slots")}
  else {Gn=launch;let free=[1,2,3].find(n=>!Xn(n));if(free){Yh(free,false);$t()}else kt("slots")}
  });
  Wv();

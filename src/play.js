@@ -218,7 +218,7 @@ function releaseScene(scene, ...survivors) {
   scene.clear();
   zn.renderLists.dispose();
 }
-function visitWorld(resume = false) {
+function visitWorld(resume = false, style = null) {
   if (loading) return;
   loading = true;
   phase = "world";
@@ -232,7 +232,7 @@ function visitWorld(resume = false) {
   zn.forceContextLoss();
   world?.free();
   const next = window.worldSource
-    .replace("/*START_STYLE*/", JSON.stringify(resume ? "resume" : coop ? "local" : "solo"))
+    .replace("/*START_STYLE*/", JSON.stringify(style || (resume ? "resume" : coop ? "local" : "solo")))
     .replace("/*SOUND_SETTING*/", muted ? "true" : "false");
   delete window.worldSource;
   delete window.fallback;
@@ -355,6 +355,7 @@ press("begin", () => start());
 press("quick", () => start(false, true));
 press("duo", () => start(true));
 press("resumeWorld", () => visitWorld(true));
+press("onlineWorld", () => visitWorld(false, "online"));
 press("skip", beginFall);
 press("mskip", () => memories?.skip());
 press("fskip", () => drop?.skip());
