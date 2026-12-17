@@ -1568,8 +1568,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         nc = [ "", "Joy", "Trust", "Patience", "Courage", "Understanding", "Forgiveness", "Love" ], 
         Mu = [ "Search|Recall", "Gravity|Bloom", "Lantern|Fold", "Echo|Illuminate", "Rewind|Fast forward", "Current|Air bubble", "Restore|Reflect", "Starlift|Blossom" ].map(n => n.split("|")), 
         Su = [ "Through the music box", "Leaf ride • The laughing falls", "Paper dragon • Rooftop chase", "Shadow chase • Retie the tether", "Clock Guardian • Break the loop", "After the storm • Race the tide home", "Collapse • Pip holds the light", "Homeward • A sky in bloom" ],
-        Wp = [ [ "E The cake is whole. The clock is back at seven.|A Is this what would’ve happened if I’d come home?|E You’d have seen the ticket. I wanted you to ask me why.|A And the little brass box we kept our stars in…|E The garden plans are still inside.", "E You remember every deadline, Alex. When did we become something you could postpone?|A I thought I was doing all of this for us.|E Wait, the hinge—|* The brass hits the floor. A thousand tiny suns spill out. Then the floor falls away." ], [ "P Welcome, gardeners! Please keep all hands inside the sky.|A You’re a wind-up beetle.|P Firefly. Pip, keeper of seven stars. Well, former keeper. The Silence ate the map.|G A promise is a seed. Carry its seven pieces home before the dark takes root.|E Look. The trees are the ones we drew.", "* A checked blanket blows across the grass. Two younger voices laugh.|A Our first picnic. I brought six forks and no plates.|E We ate cake from the lid. I loved that day.|P Joy located! Also, I’ve accidentally sat on a very large sleeping animal." ], [ "E It’s the festival. Our first date. The paper stalls, the river, all of it.|A The words on the floating stones. They’re written on the lanterns here.|P Lanterns! Finally, a sky that agrees with me.|A You can fold a paper crane in four seconds, but you can’t fold a fitted sheet.|E Fitted sheets are a conspiracy.", "* Two younger people stand on the bridge, holding one lantern between them.|* “No silences,” says the younger Emma. “Whatever it is, we say it.”|* “Deal,” says the younger Alex. “Even the scary stuff.”|E Look how nervous you were.|A Me? You folded that lantern four times.|E We said it. Both of us. And then we stopped.|P Trust located. You laughed at the same moment. I felt that one." ], [ "G These trees keep every word you swallow. Walk softly.|E Alex, our thread’s gone thin. Something in here is pulling on it.|P Holding hands improves survival by fourteen percent.|A Did you calculate that?|P No. You two looked awkward.|E The trees are talking. That’s my voice… from weeks ago.", "* A birch speaks in Emma’s voice, weeks ago: “Alex, I got the residency… No. Alex, there’s something I need to—”|A How long have you known?|E Six weeks.|A I didn’t know that’s how you felt about any of this.|E You never asked. And I never said. I was scared that saying it out loud would make it real.|* Emma takes the letter from her bag and holds it out. Alex reads all of it, slowly.|A One flash for yes. Two if you need me to stop.|E Two. Just for a second. I want to know you’ll wait." ], [ "A 7:42. Every clock in the city. That’s when I should have walked into the gallery.|E The exact minute. Of course it is.|P Time is stuck here. I find that very relatable.|A I took another shift that night. I didn’t know how to say we couldn’t afford the trip either.|E I thought you forgot.", "* The Clock Guardian winds the gallery night back to 7:41. Alex runs for the doors again, and again, and again.|A If I could go back, I’d do things differently.|E You don’t need to go back. You need to do things differently now.|* Alex lets go of the gallery clock. He stops running and sits down beside her instead.|* For the first time all night, the clock ticks forward. 7:43.|P The minute moved. I saw it move." ], [ "P Two lighthouses. That’s a lot of trouble to say “I’m here.”|E Sometimes I used to call just to hear your kettle whistle.|A I recorded something for you once. I never pressed send.|P The ship takes two. One of you steers, one works the sails and the lantern. Try not to argue about which.|A I’ll steer.|E You’ll steer us into a lighthouse.", "* Lightning. A crystal that looks just like a Heart Fragment drifts off the port side.|* On the starboard side, a wave takes Emma over the rail.|* Alex lets the crystal go and dives.|E You lost the fragment!|A I wasn’t going to lose you.|* The real star forms in his hand as he pulls her back onto the deck. The crystal was the Silence’s lure, built to make him choose.|* By dawn, a phone washes up on the beach, still recording.|A That’s my old number. I thought I deleted this.|E Can we sit here a minute?" ], [ "E I’m wearing your coat. I can feel the rain on your walk home.|A And I’m at the table. I’ve been here for hours.|G Before you judge a memory, try it on from the other side.", "S Every promise you broke. Every word you swallowed. Every moment you chose silence. You created me. Both of you.|E I know that voice. That’s me.|A And me. We made the Silence out of all the things we couldn’t say.|A I’m sorry I stopped asking. That part was mine.|E I’m sorry I stopped saying. That part was mine.|* Neither of them waits for the other to go first.|* The mirrors crack from floor to ceiling. The palace begins to fall.|P I used to live inside that little box. My job was to keep the happy bits safe.|P Go. I’ll hold the ceiling.|A Pip, come with us.|P You two are terrible at relationships… but you’re pretty good at saving worlds." ], [ "* There is no familiar chirp. Six points of light turn above an empty garden.|E I keep leaving a space for him.|A Leave it. We can plant something there.|G No one can give you the last star. You have to decide what grows here.", "* The box clicks shut. Morning pours in through the apartment windows.|A I kept trying to build a future where everything was perfect.|E And I kept waiting for you to come back to the present." ] ], 
-        lo = Wp.map(n => n.map(e => e.split("|"))), co = [ [ "A New Beginning", "A Can we start again?|E Let’s start with breakfast.|* They plant mint on the windowsill. On Friday, Alex comes home early with two chipped pots." ], [ "The Beautiful Goodbye", "E I still want the coast. You still want this city.|A I love you. I think I can say goodbye, too.|* In spring they exchange photographs. The same sweet peas are flowering in two different places." ], [ "The Eternal Garden", "A Can we start again?|E Let’s start with breakfast.|P Excellent. I’ve been living on sunlight and anxiety.|* A third place appears at the table. Beyond the window, the garden is still there." ] ], 
+        Wp = [ [ "E The cake is whole. The clock is back at seven.|A Is this what would’ve happened if I’d come home?|E You’d have seen the ticket. I wanted you to ask me why.|A And the little brass box we kept our stars in…|E The garden plans are still inside.", "E You remember every deadline, Alex. When did we become something you could postpone?|A I thought I was doing all of this for us.|E Wait, the hinge—|* The brass hits the floor. A thousand tiny suns spill out. Then the floor falls away." ], [ "P Welcome, gardeners! Please keep all hands inside the sky.|A You’re a wind-up beetle.|P Firefly. Pip, keeper of seven stars. Well, former keeper. The Silence ate the map.|G A promise is a seed. Carry its seven pieces home before the dark takes root.|E Look. The trees are the ones we drew.", "* A checked blanket blows across the grass. Two younger voices laugh.|A Our first picnic. I brought six forks and no plates.|E We ate cake from the lid. I loved that day.|P Joy located! Also, I’ve accidentally sat on a very large sleeping animal." ], [ "E It’s the festival. Our first date. The paper stalls, the river, all of it.|A The words on the floating stones. They’re written on the lanterns here.|P Lanterns! Finally, a sky that agrees with me.|A You can fold a paper crane in four seconds, but you can’t fold a fitted sheet.|E Fitted sheets are a conspiracy.", "* Two younger people stand on the bridge, holding one lantern between them.|* “No silences,” says the younger Emma. “Whatever it is, we say it.”|* “Deal,” says the younger Alex. “Even the scary stuff.”|E Look how nervous you were.|A Me? You folded that lantern four times.|E We said it. Both of us. And then we stopped.|P Trust located. You laughed at the same moment. I felt that one." ], [ "G These trees keep every word you swallow. Walk softly.|E Alex, our thread’s gone thin. Something in here is pulling on it.|P Holding hands improves survival by fourteen percent.|A Did you calculate that?|P No. You two looked awkward.|E The trees are talking. That’s my voice… from weeks ago.", "* A birch speaks in Emma’s voice, weeks ago: “Alex, I got the residency… No. Alex, there’s something I need to—”|A How long have you known?|E Six weeks.|A I didn’t know that’s how you felt about any of this.|E You never asked. And I never said. I was scared that saying it out loud would make it real.|* Emma takes the letter from her bag and holds it out. Alex reads all of it, slowly.|A One flash for yes. Two if you need me to stop.|E Two. Just for a second. I want to know you’ll wait." ], [ "A 7:42. Every clock in the city. That’s when I should have walked into the gallery.|E The exact minute. Of course it is.|P Time is stuck here. I find that very relatable.|A I took another shift that night. I didn’t know how to say we couldn’t afford the trip either.|E I thought you forgot.", "* The Clock Guardian winds the gallery night back to 7:41. Alex runs for the doors again, and again, and again.|A If I could go back, I’d do things differently.|E You don’t need to go back. You need to do things differently now.|* Alex lets go of the gallery clock. He stops running and sits down beside her instead.|* For the first time all night, the clock ticks forward. 7:43.|P The minute moved. I saw it move." ], [ "P Two lighthouses. That’s a lot of trouble to say “I’m here.”|E Sometimes I used to call just to hear your kettle whistle.|A I recorded something for you once. I never pressed send.|P The ship takes two. One of you steers, one works the sails and the lantern. Try not to argue about which.|A I’ll steer.|E You’ll steer us into a lighthouse.", "* Lightning. A crystal that looks just like a Heart Fragment drifts off the port side.|* On the starboard side, a wave takes Emma over the rail.|* Alex lets the crystal go and dives.|E You lost the fragment!|A I wasn’t going to lose you.|* The real star forms in his hand as he pulls her back onto the deck. The crystal was the Silence’s lure, built to make him choose.|* By dawn, a phone washes up on the beach, still recording.|A That’s my old number. I thought I deleted this.|E Can we sit here a minute?" ], [ "E I’m wearing your coat. I can feel the rain on your walk home.|A And I’m at the table. I’ve been here for hours.|G Before you judge a memory, try it on from the other side.", "S Every promise you broke. Every word you swallowed. Every moment you chose silence. You created me. Both of you.|E I know that voice. That’s me.|A And me. We made the Silence out of all the things we couldn’t say.|A I’m sorry I stopped asking. That part was mine.|E I’m sorry I stopped saying. That part was mine.|* Neither of them waits for the other to go first.|* The mirrors crack from floor to ceiling. The palace begins to fall.|P I used to live inside that little box. My job was to keep the happy bits safe.|P Go. I’ll hold the ceiling.|A Pip, come with us.|P You two are terrible at relationships… but you’re pretty good at saving worlds." ], [ "* Beyond the clouds, pieces of every world drift past: a kite, a lantern, a clock hand, a shell.|* There is no familiar chirp. Six points of light turn above an empty garden.|E I keep leaving a space for him.|A Leave it. We can plant something there.|G No one can give you the last star. You have to decide what grows here.", "* The box clicks shut. Morning pours in through the apartment windows.|A I kept trying to build a future where everything was perfect.|E And I kept waiting for you to come back to the present." ] ], 
+        lo = Wp.map(n => n.map(e => e.split("|"))), co = [ [ "A New Beginning", "* The park. Time starts again.|A Can we start again?|E Let’s start with breakfast.|* They rebuild instead of pretending nothing happened. Emma takes the residency, and Alex goes with her for the first month instead of working remotely.|* Months later, Alex sits in the front row of her next exhibition.|* The next morning they make breakfast together. A tiny glowing flower sits on the windowsill, and somewhere, once, Pip laughs." ], [ "The Beautiful Goodbye", "* The train station, before Emma leaves for the residency. This time they have the conversation.|E I still want the coast. You still want this city.|A I love you. I think I can say goodbye, too.|* They part with forgiveness. They keep the memories instead of erasing them, and that is why LoveVerse survives.|G Keeping a promise doesn’t always mean staying.|* In spring, the same sweet peas flower in two different places." ], [ "The Eternal Garden", "* LoveVerse stays open, somewhere between the worlds.|* A small spark drifts down into the garden and blinks at them. It does not know their names.|E Hello, little light.|P Hello? Have we met? You look like two people who forget to talk to each other.|A Something like that.|G He gave all his light. It will take more than a wish to bring back his laugh.|* New quest · First laugh. Find the Gardener in Starfall." ] ],
+        honestyLines = "S You cannot erase what happened.|E We don’t have to.|A We just have to stop running from it.|E I got the residency. On the coast. I didn’t tell you because I was scared you’d tell me to go.|A I never stop working because I’m scared I’m not enough for you. If I stop, you’ll notice.|E You were always enough. You just weren’t there.|* The last fragment forms from those words, spoken out loud. The constellation lights, and LoveVerse begins to rebuild itself.|* The Gardener lowers their hood. The face shifts between an older Alex and an older Emma.|G We are who you become if you keep your promise. Whether you keep it together or apart is yours to choose.".split("|"),
+        differLines = [ "A I want to stay. We only just found each other again.|E I want to go. Not away from you. Towards the coast, and towards the person I was before I went quiet.|* They say it out loud, all of it. Then they choose again.", "E I want to stay. I don’t want to be brave somewhere without you.|A I want to let go. Not because I stopped loving you. Because I finally heard what you need.|* They say it out loud, all of it. Then they choose again." ], 
         na = [ "Our first key, cut slightly crooked|Two mugs from the station|A receipt for six forks|A birthday card signed twice|The sketch on a napkin", "A picnic tin full of crumbs|The kite we never got down|Pink petals in a pocket|A seed we thought was a stone|A crooked brass wing", "A ticket for the lantern boats|A paper crane folded in four seconds|The lantern we let go too early|A festival map with a coffee ring|A wish slip written twice", "A torch with tired batteries|Two footprints in moss|The thunder we counted|A letter carved in bark|The long way home", "A cancelled reservation|A pay slip folded into a bird|Two coffees going cold|A train at midnight|The spare minute", "An unplayed message|A postcard without a stamp|Salt on the phone screen|A paper boat in a sink|A shell that whistles", "The chair left pulled out|The apology in drafts|A mirror in a matchbox|Two identical fears|Pip’s smallest screw", "Soil under a thumbnail|A recipe for tomorrow|A star with no name|Room for a third|The first leaf" ].map(n => n.split("|")), 
         ia = [ "A note behind the fridge reads “save me the crust.”", "The rain taps out three familiar notes.", "A brass feather bears the initials A + E.", "A tortoise shell is really a map.", "The Gardener’s hat hangs from a lantern hook.", "The ferryman is a folded paper heron.", "A shadow creature curls up asleep in Emma’s light.", "Fireflies spell WAIT.", "Someone has kept the picnic warm.", "The clock skips the minute they first met.", "The tide brings back a lost house key.", "Pip has built a tiny boat for one.", "A photograph shows you looking at this photograph.", "A torn envelope still smells of mint.", "A tiny lantern has no switch.", "The stars hum in three parts.", "A sketch of the garden is signed Tomorrow.", "A seed sleeps in a broken gear.", "The moon is a white button.", "A light blinks back." ], 
         wu = {
@@ -1727,7 +1729,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         i.orders[8] === 1 && i.escort === -1 && !i.sheep.includes(o) && r(Mi[o], "Call woolling", "sheep", o);
         return i.escort !== -1 && r(gs, "Ring the home bell", "pen", 0, 4.5), n.roam && r(Ql, "Revisit the final choice", "ending"), 
         r(Ze(0, 6, -5), "Play garden arcade", "arcade"), r(Ze(0, -9.6, 6.4), "Play Mira's games", "hearth", -1, 2.6),
-        r(Ze(1, -9.6, 6.4), "Play Ivo's games", "petal", -1, 2.6), r(Ze(3, -9.6, 6.4), "Play Rowan's games", "grove", -1, 2.6), r(Ze(2, -9.6, 6.4), "Play Dot's games", "quay", -1, 2.6), r(Ze(4, -9.6, 6.4), "Play Orin's games", "clocks", -1, 2.6), r(Ze(5, -9.6, 6.4), "Play Nila's games", "bay", -1, 2.6), !n.walnut && r(Ze(5, 9, -7), "Peek into the little cave", "walnut", -1, 2.2), r(Ze(6, -9.6, 6.4), "Play Vale's games", "court", -1, 2.6), !n.screw && r(Ze(6, 8, 9), "Something glints between the tiles", "screw", -1, 2), !n.pipWing && r(Ze(1, -4.4, 3.4), "Mend Pip's brass wing", "wing", -1, 2.4),
+        r(Ze(1, -9.6, 6.4), "Play Ivo's games", "petal", -1, 2.6), r(Ze(3, -9.6, 6.4), "Play Rowan's games", "grove", -1, 2.6), r(Ze(2, -9.6, 6.4), "Play Dot's games", "quay", -1, 2.6), r(Ze(4, -9.6, 6.4), "Play Orin's games", "clocks", -1, 2.6), r(Ze(5, -9.6, 6.4), "Play Nila's games", "bay", -1, 2.6), !n.walnut && r(Ze(5, 9, -7), "Peek into the little cave", "walnut", -1, 2.2), r(Ze(6, -9.6, 6.4), "Play Vale's games", "court", -1, 2.6), r(Ze(7, -9.6, 6.4), n.restored && !n.laughed ? "First laugh · the Gardener" : "Play the Gardener's games", "starfall", -1, 2.6), !n.screw && r(Ze(6, 8, 9), "Something glints between the tiles", "screw", -1, 2), !n.pipWing && r(Ze(1, -4.4, 3.4), "Mend Pip's brass wing", "wing", -1, 2.4),
         s.sort((o, l) => o.d - l.d)[0];
     }
     function Yp(n, e) {
@@ -1774,6 +1776,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
 
           case "court":
             return "court";
+
+          case "starfall":
+            return "starfall";
 
           case "screw":
             return "screw";
@@ -2008,9 +2013,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     // Real-time missions (ids 23-28). Both players move at once on a small canvas, with keyboard,
     // touch pads or two gamepads. In single player the game plays Emma (co-op) or the rival (versus).
-    var RT_W = 540, RT_H = 250, RT_PETS = [ "Cushion the cat", "Clover the petal bunny", "Ember the paper fox", "Moss the firefly", "Tock the clockwork tortoise", "Pebble the seal pup", "Glint the mirror moth" ],
+    var RT_W = 540, RT_H = 250, RT_PETS = [ "Cushion the cat", "Clover the petal bunny", "Ember the paper fox", "Moss the firefly", "Tock the clockwork tortoise", "Pebble the seal pup", "Glint the mirror moth", "Wisp the little star" ],
     // Which pet each co-op mission unlocks (by game id), and the chapter each mission belongs to.
-    RT_UNLOCK = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 29: 5, 33: 6 }, RT_CH = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 28: 4, 29: 5, 30: 5, 31: 6, 32: 6, 33: 6 },
+    RT_UNLOCK = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 29: 5, 33: 6, 34: 7 }, RT_CH = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 28: 4, 29: 5, 30: 5, 31: 6, 32: 6, 33: 6, 34: 7, 35: 7 },
+    RT_ORB = [ [ "vines", "#7fe08a" ], [ "lantern", "#ffd36b" ], [ "rewind", "#7fc8ff" ], [ "accelerate", "#ffa05c" ], [ "mirrors", "#e8e8ff" ] ],
     // The portrait duel: Alex paints Emma (her bun on top), Emma paints Alex (his curls).
     RT_FACES = [ [ "...##...", "..####..", ".######.", "#.#..#.#", "########", "#.####.#", ".#....#.", "..####.." ], [ "#.#..#.#", "########", "##.##.##", "########", "#..##..#", ".#....#.", "..####..", "........" ] ],
     RT_FURN = [ [ 150, 70, 70, 40 ], [ 320, 150, 90, 36 ], [ 236, 14, 30, 60 ], [ 400, 86, 40, 50 ], [ 84, 120, 52, 30 ] ];
@@ -2038,6 +2044,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         if (id === 32) n.cur = [ { x: 0, y: 0 }, { x: 7, y: 0 } ], n.paint = [ 0, 1 ].map(() => Array(64).fill(0)), n.mv = [ 0, 0 ], n.limit = [ 40, 30, 22 ][dfLevel];
         if (id === 33) n.p[0].x = 220, n.p[0].y = 125, n.p[1].x = 320, n.p[1].y = 125, n.wr = [], n.spawn = .6, n.broken = 0, n.lives = [ 5, 4, 3 ][dfLevel], n.hurt = [ 0, 0 ], n.flash = [ 0, 0 ];
+        if (id === 34) n.p[0].x = 200, n.p[0].y = 125, n.p[1].x = 340, n.p[1].y = 125, n.phase = 0, n.ptime = 0, n.lives = [ 6, 5, 4 ][dfLevel], n.hurt = [ 0, 0 ],
+        n.tiles = Array(36).fill(0).map(() => ({ s: 0, t: 0 })), n.tileT = 1, n.shadows = [], n.spawn = 1, n.swept = 0, n.orbs = [], n.shards = [], n.broken = 0, n.lastAct = [ -9, -9 ], n.spoke = [ 0, 0 ];
+        if (id === 35) n.p[0].x = 180, n.p[1].x = 360, n.ball = { x: 270, y: 60, vx: 40, vy: 0 }, n.lastHit = -1, n.laughs = 0, n.limit = [ 75, 60, 50 ][dfLevel], n.wait = 1;
         if (id === 30) n.lanes = [ 0, 1 ].map(() => ({ phase: "aim", power: 0, dir: 1, x: 40, t: 0, bounces: 0, throws: 0, whistle: !1, wait: 0, total: 0 }));
         return n;
     }
@@ -2258,6 +2267,77 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             n.wr = n.wr.filter(w => !w.gone);
             (n.broken >= 12 || n.lives <= 0 || n.time >= 80) && (n.over = !0, n.won = n.broken >= 12, n.say = n.won ? "Twelve memory wraiths broken, together. The mirrors stop whispering." : "The wraiths close in. " + n.broken + " broken.");
         }
+        if (id === 34) {
+            // The Heart Constellation: Fear, Anger, Silence.
+            let P = n.p, dist = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y), hurt = (i, why) => {
+                n.hurt[i] || (n.lives--, n.hurt[i] = 1.3, n.shake = .3, pop(P[i].x, P[i].y - 20, "#ff7b7b", why));
+            }, segD = (x, y) => {
+                let ax = P[0].x, ay = P[0].y, bx = P[1].x - ax, by = P[1].y - ay, k = cl(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1), 0, 1);
+                return Math.hypot(x - ax - bx * k, y - ay - by * k);
+            }, next = () => (n.phase++, n.ptime = 0, n.shadows = [], n.shards = [], n.orbs = [], n.tiles.forEach(T => T.s = 0), n.shake = .5, pop(270, 110, "#fff", [ "", "Anger", "Silence" ][n.phase]));
+            n.ptime += dt, n.hurt = n.hurt.map(h => Math.max(0, h - dt));
+            inp.forEach((q, i) => walk(i, q, n.phase === 2 ? 80 : 170)), inp.forEach((q, i) => q.hit && (n.lastAct[i] = n.time));
+            if (n.phase === 0) {
+                // Fear: the floor falls away. Close to your partner, the tether holds you. Stretched taut, it sweeps shadows away.
+                if ((n.tileT -= dt) <= 0) {
+                    n.tileT = [ 1, .7, .5 ][dfLevel];
+                    let T = n.tiles.filter(T => !T.s);
+                    T.length && (T = T[Math.random() * T.length | 0], T.s = 1, T.t = .9);
+                }
+                for (let T of n.tiles) T.s && (T.t -= dt) <= 0 && (T.s === 1 ? (T.s = 2, T.t = 2.2) : T.s = 0);
+                P.forEach((pl, i) => n.tiles[(pl.y / 62.5 | 0) * 9 + (pl.x / 60 | 0)]?.s === 2 && dist > 115 && (hurt(i, "falling"), pl.x = P[1 - i].x + (i ? 30 : -30), pl.y = P[1 - i].y));
+                if ((n.spawn -= dt) <= 0 && n.shadows.length < 4) {
+                    n.spawn = 1.5 / sp;
+                    let e = Math.random() * 4 | 0;
+                    n.shadows.push({ x: e === 0 ? 8 : e === 1 ? RT_W - 8 : Math.random() * RT_W, y: e === 2 ? 8 : e === 3 ? RT_H - 8 : Math.random() * RT_H });
+                }
+                let taut = dist > 50 && dist < 230;
+                for (let c of n.shadows) {
+                    let tg = P.reduce((b, pl) => Math.hypot(pl.x - c.x, pl.y - c.y) < Math.hypot(b.x - c.x, b.y - c.y) ? pl : b), d = Math.hypot(tg.x - c.x, tg.y - c.y) || 1;
+                    c.x += (tg.x - c.x) / d * 36 * Math.min(sp, 1.15) * dt, c.y += (tg.y - c.y) / d * 36 * Math.min(sp, 1.15) * dt;
+                    taut && segD(c.x, c.y) < 11 && Math.hypot(c.x - P[0].x, c.y - P[0].y) > 16 && Math.hypot(c.x - P[1].x, c.y - P[1].y) > 16 ? (c.gone = 1, n.swept++, a[0] = a[1] = n.swept, pop(c.x, c.y, "#ffe7a0", "swept")) : P.forEach((pl, i) => Math.hypot(pl.x - c.x, pl.y - c.y) < 18 && (hurt(i, "−1"), c.gone = 1));
+                }
+                n.shadows = n.shadows.filter(c => !c.gone), n.swept >= 6 && next();
+            } else if (n.phase === 1) {
+                // Anger: corrupted memories break only when you both press action beside the same one.
+                if ((n.spawn -= dt) <= 0 && n.orbs.length < 3) n.spawn = 1.2, n.orbs.push({ x: 60 + Math.random() * (RT_W - 120), y: 40 + Math.random() * (RT_H - 80), k: Math.random() * 5 | 0, fire: 1.5 + Math.random(), ph: Math.random() * 6 });
+                for (let o of n.orbs) {
+                    o.ph += dt, o.x += Math.cos(o.ph * .7) * 14 * dt, o.y += Math.sin(o.ph * .9) * 10 * dt;
+                    if ((o.fire -= dt) <= 0) {
+                        o.fire = 2.6 / sp;
+                        let tg = P[Math.random() * 2 | 0], d = Math.hypot(tg.x - o.x, tg.y - o.y) || 1;
+                        n.shards.push({ x: o.x, y: o.y, vx: (tg.x - o.x) / d * 115 * Math.min(sp, 1.2), vy: (tg.y - o.y) / d * 115 * Math.min(sp, 1.2) });
+                    }
+                    let near = P.map(pl => Math.hypot(pl.x - o.x, pl.y - o.y) < 60);
+                    near[0] && near[1] && Math.abs(n.lastAct[0] - n.lastAct[1]) < .5 && n.time - Math.max(...n.lastAct) < .05 && (o.gone = 1, n.broken++, a[0] = a[1] = n.broken, n.lastAct = [ -9, -9 ], pop(o.x, o.y, RT_ORB[o.k][1], RT_ORB[o.k][0] + " · broken"));
+                }
+                inp.forEach((q, i) => q.hit && !n.orbs.some(o => !o.gone && Math.hypot(P[0].x - o.x, P[0].y - o.y) < 60 && Math.hypot(P[1].x - o.x, P[1].y - o.y) < 60) && pop(P[i].x, P[i].y - 22, Et[i], "together!"));
+                for (let h of n.shards) h.x += h.vx * dt, h.y += h.vy * dt, P.forEach((pl, i) => !h.gone && Math.hypot(pl.x - h.x, pl.y - h.y) < 14 && (h.gone = 1, hurt(i, "−1")));
+                n.orbs = n.orbs.filter(o => !o.gone), n.shards = n.shards.filter(h => !h.gone && h.x > -10 && h.x < RT_W + 10 && h.y > -10 && h.y < RT_H + 10), n.broken >= 6 && next();
+            } else {
+                // Silence: its attacks pass straight through you. All that is left is to walk to each other and speak.
+                if ((n.spawn -= dt) <= 0) n.spawn = .35, n.shards.push({ x: 270 + (Math.random() - .5) * 80, y: 50, vx: (Math.random() - .5) * 220, vy: 60 + Math.random() * 120 });
+                for (let h of n.shards) h.x += h.vx * dt, h.y += h.vy * dt;
+                n.shards = n.shards.filter(h => h.y < RT_H + 10);
+                inp.forEach((q, i) => q.hit && (dist < 36 ? n.spoke[i] || (n.spoke[i] = 1, pop(P[i].x, P[i].y - 24, Et[i], i ? "the residency" : "“I’m scared I’m not enough”")) : pop(P[i].x, P[i].y - 22, "#ffffffaa", "closer")));
+                n.spoke[0] && n.spoke[1] && (n.over = !0, n.won = !0, n.say = "You walked to each other and said the things you never said. The Silence has nothing left to hold.");
+            }
+            n.lives <= 0 && (n.over = !0, n.won = !1, n.say = "The Silence swallows the light. Try again. On Easy you have more hearts.");
+        }
+        if (id === 35) {
+            // First laugh: keep the star in the air, bouncing it from one of you to the other.
+            inp.forEach((q, i) => n.p[i].x = cl(n.p[i].x + q.x * 320 * dt, 26, RT_W - 26));
+            let B = n.ball;
+            if ((n.wait -= dt) > 0) B.x = 270, B.y = 60; else {
+                B.vy += 300 * sp * dt, B.x += B.vx * dt, B.y += B.vy * dt, (B.x < 10 || B.x > RT_W - 10) && (B.vx *= -1, B.x = cl(B.x, 10, RT_W - 10));
+                n.p.forEach((pl, i) => {
+                    B.vy > 0 && B.y > 206 && B.y < 224 && Math.abs(B.x - pl.x) < 34 && (B.vy = -(290 + Math.random() * 30) * Math.sqrt(sp), B.vx = cl((B.x - pl.x) * 7 + (Math.random() - .5) * 80, -230, 230), B.y = 205,
+                    n.lastHit >= 0 && n.lastHit !== i ? (n.laughs++, a[0] = a[1] = n.laughs, pop(270, 40, "#ffe7a0", [ "hee", "heh!", "pff", "hahaha" ][Math.random() * 4 | 0])) : pop(pl.x, 190, "#ffffff99", n.lastHit === i ? "hm." : "ready"), n.lastHit = i);
+                });
+                B.y > RT_H + 10 && (n.laughs = Math.max(0, n.laughs - 2), a[0] = a[1] = n.laughs, n.lastHit = -1, n.wait = .8, n.shake = .2, pop(270, 120, "#c9b6ff", "the spark sighs"));
+            }
+            (n.laughs >= 12 || n.time >= n.limit) && (n.over = !0, n.won = n.laughs >= 12, n.say = n.won ? "Pip laughs. A real one, from somewhere he forgot he had. “Excellent. I’ve been living on sunlight and anxiety.”" : "Pip smiles politely. Not a laugh yet. " + n.laughs + " giggles.");
+        }
     }
     // The partner or rival in single player. Returns held buttons like a real player would.
     function rtAI(n, i, dt) {
@@ -2351,6 +2431,34 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 w && (go(w.x, w.y, 26), h.act = !n.prevAct[i] && !me.cd && Math.hypot(w.x - me.x, w.y - me.y) < 50 && (i === 0 ? !w.crack : w.crack > 0));
                 break;
             }
+          case 34:
+            {
+                let d = Math.hypot(me.x - o.x, me.y - o.y);
+                if (n.phase === 0) {
+                    // Alex holds the middle and steps away from close shadows; Emma swings the tether round him like a sweeping arm.
+                    let c = n.shadows.slice().sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[0], T = n.tiles[(me.y / 62.5 | 0) * 9 + (me.x / 60 | 0)];
+                    if (T?.s && d > 105) go(o.x, o.y, 60); else if (c && Math.hypot(c.x - me.x, c.y - me.y) < 42 && Math.random() < skill + .2) go(me.x * 2 - c.x, me.y * 2 - c.y, 2);
+                    else if (i === 0) go(270, 125, 30); else {
+                        let th = n.time * (1.1 + skill * .6);
+                        go(Math.max(20, Math.min(RT_W - 20, o.x + Math.cos(th) * 100)), Math.max(20, Math.min(RT_H - 20, o.y + Math.sin(th) * 80)), 10);
+                    }
+                } else if (n.phase === 1) {
+                    let mx = (me.x + o.x) / 2, my = (me.y + o.y) / 2, b = n.orbs.slice().sort((p, q) => Math.hypot(p.x - mx, p.y - my) - Math.hypot(q.x - mx, q.y - my))[0];
+                    if (b) {
+                        go(b.x + (i ? 22 : -22), b.y, 10);
+                        let both = Math.hypot(me.x - b.x, me.y - b.y) < 56 && Math.hypot(o.x - b.x, o.y - b.y) < 56;
+                        h.act = both && !n.prevAct[i] && (n.time - n.lastAct[1 - i] < .3 || Math.random() < dt * 2 * skill);
+                    }
+                    for (let s2 of n.shards) Math.hypot(s2.x - me.x, s2.y - me.y) < 40 && Math.random() < skill && (s2.vy > 0 === s2.vx > 0 ? (h.l = !h.r, h.u = !0) : (h.r = !h.l, h.d = !0));
+                } else go(o.x, o.y, 18), h.act = d < 34 && !n.spoke[i] && !n.prevAct[i];
+                break;
+            }
+          case 35:
+            {
+                let B = n.ball, mine = n.lastHit !== i, tx = mine ? B.x + B.vx * Math.max(0, (215 - B.y) / Math.max(60, Math.abs(B.vy) + 60)) * .6 : i ? 440 : 100;
+                Math.random() < skill + .1 && (me.x < tx - 8 ? h.r = !0 : me.x > tx + 8 && (h.l = !0));
+                break;
+            }
           case 30:
             {
                 let L = n.lanes[i], d = (.45 + L.power * .35) * Math.pow(.88, L.bounces);
@@ -2364,7 +2472,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     function rtDraw(n, g) {
         let id = n.id, t = n.time, W = RT_W, H = RT_H, a = n.scores;
         g.save(), n.shake && g.translate((Math.random() - .5) * 26 * n.shake, (Math.random() - .5) * 26 * n.shake);
-        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
+        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ], 34: n.phase === 2 ? [ "#0c0c14", "#000" ] : n.phase === 1 ? [ "#3b1530", "#160812" ] : [ "#1a1740", "#07061a" ], 35: [ "#2b2f6a", "#5b3d6a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
         bg.addColorStop(0, th[0]), bg.addColorStop(1, th[1]), g.fillStyle = bg, g.fillRect(-20, -20, W + 40, H + 40);
         let dot = (x, y, r, c, glow = 0) => {
             g.beginPath(), g.arc(x, y, Math.max(.5, r), 0, Math.PI * 2), g.fillStyle = c, g.shadowColor = c, g.shadowBlur = glow, g.fill(), g.shadowBlur = 0;
@@ -2495,6 +2603,42 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             n.p.forEach((pl, i) => (n.flash[i] && dot(pl.x, pl.y, 62 * (1 - n.flash[i] / .25) + 10, Et[i] + "33"), (!n.hurt[i] || (t * 12 | 0) % 2) && hero(i, pl.x, pl.y)));
             text("♥".repeat(Math.max(0, n.lives)), 12, 18, "#ff9aa8", 16, "left"), text("Broken " + n.broken + " / 12", W - 12, 18, "#d8e6ff", 14, "right");
+        }
+        if (id === 34) {
+            let P = n.p, dist = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y);
+            for (let k = 0; k < 40; k++) dot((k * 97) % W, (k * 53) % H, 1 + k % 2, "#ffffff" + (n.phase === 2 ? "22" : "55"));
+            let cr = n.phase === 2 ? "#ffffff14" : n.phase === 1 ? "#ff6b8a33" : "#8f7fd133", eye = n.phase === 2 ? "#ffffff30" : "#fff";
+            g.fillStyle = cr, g.beginPath(), g.ellipse(270, 30 + Math.sin(t) * 4, 190, 60, 0, 0, Math.PI * 2), g.fill(), dot(230, 32, 6, eye, 10), dot(310, 32, 6, eye, 10);
+            if (n.phase === 0) {
+                n.tiles.forEach((T, k) => {
+                    let x = (k % 9) * 60, y = (k / 9 | 0) * 62.5;
+                    T.s === 2 ? (g.fillStyle = "#000000aa", g.fillRect(x + 2, y + 2, 56, 58.5)) : (g.fillStyle = T.s === 1 && (t * 8 | 0) % 2 ? "#ff9b8755" : "#ffffff0c", g.fillRect(x + 2, y + 2, 56, 58.5));
+                });
+                let taut = dist > 50 && dist < 230;
+                g.strokeStyle = taut ? "#ffe7a0" : "#ffffff33", g.lineWidth = taut ? 3 : 1, g.shadowColor = "#ffe7a0", g.shadowBlur = taut ? 10 : 0, g.beginPath(), g.moveTo(P[0].x, P[0].y), g.lineTo(P[1].x, P[1].y), g.stroke(), g.shadowBlur = 0;
+                for (let c of n.shadows) dot(c.x, c.y, 12, "#05030c", 0), dot(c.x - 4, c.y - 2, 2, "#ff9aa8"), dot(c.x + 4, c.y - 2, 2, "#ff9aa8");
+            }
+            if (n.phase === 1) for (let o of n.orbs) {
+                let near = P.filter(pl => Math.hypot(pl.x - o.x, pl.y - o.y) < 60).length;
+                g.strokeStyle = near === 2 ? "#ffffff" : "#ffffff33", g.lineWidth = 2, g.beginPath(), g.arc(o.x, o.y, 60, 0, Math.PI * 2), g.stroke(),
+                dot(o.x, o.y, 15 + Math.sin(o.ph * 4) * 2, "#5a1636", 8), dot(o.x, o.y, 9, RT_ORB[o.k][1], 14), text(RT_ORB[o.k][0], o.x, o.y + 26, RT_ORB[o.k][1], 10);
+            }
+            for (let h of n.shards) dot(h.x, h.y, 5, n.phase === 2 ? "#ffffff22" : "#ff6b8a", n.phase === 2 ? 0 : 8);
+            P.forEach((pl, i) => (!n.hurt[i] || (t * 12 | 0) % 2) && hero(i, pl.x, pl.y));
+            n.phase === 2 && dist < 36 && text("Press action to speak", (P[0].x + P[1].x) / 2, Math.min(P[0].y, P[1].y) - 30, "#fff", 12);
+            text("♥".repeat(Math.max(0, n.lives)), 12, H - 14, "#ff9aa8", 16, "left");
+            text([ "Fear · stretch the tether to sweep the shadows · " + n.swept + " / 6", "Anger · both press action beside a memory · " + n.broken + " / 6", "Silence · walk to each other, and speak" ][n.phase], W - 12, H - 14, "#ffffffcc", 12, "right");
+            n.ptime < 1.6 && text([ "Fear", "Anger", "Silence" ][n.phase], W / 2, H / 2, "#ffffff" + (n.ptime < 1 ? "" : "88"), 34);
+        }
+        if (id === 35) {
+            for (let k = 0; k < 30; k++) dot((k * 71) % W, (k * 37) % 180, 1.2, "#ffffff66");
+            g.fillStyle = "#3f7a4f", g.fillRect(0, 224, W, 30);
+            let glow = 10 + n.laughs * 1.5;
+            dot(270, 34 + Math.sin(t * 3) * 4, 9 + n.laughs * .5, "#ffe7a0", glow), dot(266, 32, 1.5, "#3a2a10"), dot(274, 32, 1.5, "#3a2a10");
+            n.p.forEach((pl, i) => (g.fillStyle = Et[i], g.fillRect(pl.x - 32, 214, 64, 7), hero(i, pl.x, 236, 10)));
+            let B = n.ball;
+            dot(B.x, B.y, 8, "#fff6c8", 14), n.lastHit >= 0 && text("next: " + Qt[1 - n.lastHit], B.x, B.y - 16, Et[1 - n.lastHit], 10);
+            text("Giggles " + n.laughs + " / 12", 12, 16, "#ffe7a0", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right");
         }
         for (let f of n.fx) text(f.txt, f.x, f.y - (1 - f.t / .8) * 24, f.c, 14);
         g.restore();
@@ -15148,6 +15292,12 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             ie(moth, 15265535, 0, .62, 0, .08, .08, .2), ie(moth, 3815994, 0, .66, .18, .06);
             for (let I of [ -1, 1 ]) ie(moth, 12575999, I * .2, .66, -.02, .2, .02, .15, !1).rotation.z = I * .3, ie(moth, 13414479, I * .2, .665, -.02, .1, .025, .07),
             Kt(moth, 3815994, [ I * .02, .7, .22 ], [ I * .09, .82, .3 ], .01);
+            let wisp = Ie(petG);
+            ie(wisp, 16771232, 0, .7, 0, .14, .14, .14, !1), ie(wisp, 3815994, -.05, .73, .12, .02), ie(wisp, 3815994, .05, .73, .12, .02);
+            for (let k = 0; k < 5; k++) {
+                let an = k / 5 * Math.PI * 2;
+                ie(wisp, 16771232, Math.sin(an) * .19, .7 + Math.cos(an) * .19, 0, .06, .06, .04, !1);
+            }
         }
         let te = ds(973), ye = Ie(i);
         for (let I = 0; I < 125; I++) {
@@ -16155,14 +16305,14 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     function Mp(n, e) {
         let t = n.id, i = Cv[t].split("|"), s = n.notes.slice(0, n.scores[0] + 3), r = t >= 12 ? Hb(n) : [ 0, 2, 11 ].includes(t) ? (t === 11 ? Qt[n.turn] + " · " : "") + i[n.target] : t === 9 ? Qt[n.turn] + '<div class="row">' + n.deck.map((a, o) => '<span style="padding:5px;border:2px solid ' + (o === n.sel[n.turn] ? Et[n.turn] : "transparent") + '">' + (n.won.includes(o) ? "✓" : n.open.includes(o) ? "☾★✿♢♥"[a] : "?") + "</span>").join("") + "</div>" : t === 10 ? s.map((a, o) => o < n.song ? "✓" : i[a]).join(" · ") : [ 3, 4, 5, 7 ].includes(t) ? ra(.61, dfBand) : t === 1 ? n.last.map(a => a < 0 ? "…" : "Ready").join(" / ") : t === 8 ? "Base → Wall → Roof" : "Left ↔ Right";
-        return '<div class="cover shade"><section class="panel">' + dt((t >= 12 ? "Mission" : "Garden arcade") + " · " + dfNames[dfLevel]) + "<h2>" + Wh[t] + "</h2><p>" + Rv[t] + '</p><div class="board">' + (n.done ? "Round complete" + (n.rt && n.say ? "<p>" + n.say + "</p>" : "") : r) + '</div><div class="grid">' + [ 0, 1 ].map(a => '<div style="color:' + Et[a] + '">' + Qt[a] + (n.rt ? "" : " · " + n.scores[a]) + '<div class="pad">' + i.map((o, l) => re("k" + (3 * a + l), o, "", n.done || e !== -1 && e !== a)).join("") + "</div></div>").join("") + "</div>" + mt(re("arcade", "All games") + re("game" + t, "Replay") + re("back", "Close")) + "</section></div>";
+        return '<div class="cover shade"><section class="panel">' + dt((t >= 12 ? "Mission" : "Garden arcade") + " · " + dfNames[dfLevel]) + "<h2>" + Wh[t] + "</h2><p>" + Rv[t] + '</p><div class="board">' + (n.done ? "Round complete" + (n.rt && n.say ? "<p>" + n.say + "</p>" : "") : r) + '</div><div class="grid">' + [ 0, 1 ].map(a => '<div style="color:' + Et[a] + '">' + Qt[a] + (n.rt ? "" : " · " + n.scores[a]) + '<div class="pad">' + i.map((o, l) => re("k" + (3 * a + l), o, "", n.done || e !== -1 && e !== a)).join("") + "</div></div>").join("") + "</div>" + mt(n.story ? n.done && n.won ? re("honesty", "Continue  ›", "primary") : re("face", "Try again") + re("back", "Close") : re("arcade", "All games") + re("game" + t, "Replay") + re("back", "Close")) + "</section></div>";
     }
     var Wh, Rv, Cv, Sp = Nt(() => {
         mo();
         wi();
-        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet" ],
-        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Versus · Crack, flip, toast. Flip only when the line is on gold. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Together · One of you holds a cushion steady on gold, the other wedges it in. Build six layers.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Together · Alex tugs the kite back to the middle with ‹ ›. Emma steps along the string on the gold beat, but only while the kite is steady. Seven steps to the keepsake.", "Versus · Move to the lane with the bloom and bounce. Bounce on gold to skip a row. First to the bottom of the slope wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Together · Emma moves the jar light with ‹ › and presses Catch once the swarm reaches it. Alex hums to draw the swarm toward the jar and echoes on gold to bring it closer. A shout scatters them.", "Versus · On your turn, add words on gold, then send your shout with ‹ or ›. A word off the beat cracks it. Most words after three rounds wins.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down." ],
-        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "Crack|Flip|Toast", "‹|Look|›", "Hold|Wedge|Hold", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Step|›", "‹|Bounce|›", "‹|Rivet|›", "‹ Hum|Echo · Catch|Shout ›", "‹|Word|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›" ];
+        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet", "The Heart Constellation", "First laugh" ],
+        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Versus · Crack, flip, toast. Flip only when the line is on gold. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Together · One of you holds a cushion steady on gold, the other wedges it in. Build six layers.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Together · Alex tugs the kite back to the middle with ‹ ›. Emma steps along the string on the gold beat, but only while the kite is steady. Seven steps to the keepsake.", "Versus · Move to the lane with the bloom and bounce. Bounce on gold to skip a row. First to the bottom of the slope wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Together · Emma moves the jar light with ‹ › and presses Catch once the swarm reaches it. Alex hums to draw the swarm toward the jar and echoes on gold to bring it closer. A shout scatters them.", "Versus · On your turn, add words on gold, then send your shout with ‹ or ›. A word off the beat cracks it. Most words after three rounds wins.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down.", "Action · Together · The final battle. Fear: the floor falls away, but you are safe while you stay close, and a stretched tether between you sweeps the shadows away. Anger: a corrupted memory breaks only when you both press action beside it at the same moment. Silence: its attacks pass straight through. Walk to each other and press action to speak.", "Action · Together · Make the little spark laugh again. Keep the star in the air by bouncing it between you. A bounce that passes from one of you to the other makes him giggle; the same person twice gets a polite “hm.” Twelve giggles before time runs out." ],
+        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "Crack|Flip|Toast", "‹|Look|›", "Hold|Wedge|Hold", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Step|›", "‹|Bounce|›", "‹|Rivet|›", "‹ Hum|Echo · Catch|Shout ›", "‹|Word|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›", "‹|Together · Speak|›", "‹|·|›" ];
     });
     function Ul() {
         window.AudioContext && (Vn || (Vn = new AudioContext, Ll = Vn.createGain(), Ll.connect(Vn.destination)), 
@@ -16248,7 +16398,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 i.lang = "en", i.pitch = n[0] === "P" ? 1.53 : n[0] === "E" ? 1.12 : .89, i.volume = Xe.vol / 100, 
                 speechSynthesis.speak(i);
             }
-            return '<div class="cover cine">' + dt(y.scene.kind === "end" ? co[y.final][0] : "Chapter " + (y.c + 1)) + "<h3>" + Si[y.c] + '</h3><div class="subtitles">' + dt(t || "✦") + '<div class="story">' + e + "</div>" + re("skip", "Skip scene", "flat") + re("next", "Continue  ›", "primary") + "</div></div>";
+            return '<div class="cover cine">' + dt(y.scene.kind === "end" ? co[y.final][0] : y.scene.kind === "epilogue" ? co[2][0] : "Chapter " + (y.c + 1)) + "<h3>" + Si[y.c] + '</h3><div class="subtitles">' + dt(t || "✦") + '<div class="story">' + e + "</div>" + re("skip", "Skip scene", "flat") + re("next", "Continue  ›", "primary") + "</div></div>";
         }
         function Dv() {
             function n(t, i, s) {
@@ -16327,6 +16477,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     let i = n.tally || [ 0, 0 ];
                     e = Wt("Mira's games", "<p>Two to play against each other, two to play together. Mira keeps score of the versus games.</p>" + dt("Mira's scoreboard · " + Qt[0] + " " + i[0] + " · " + Qt[1] + " " + i[1]) + '<div class="grid">' + [ 12, 13, 14, 15, 23 ].map(s => re("game" + s, dt(s === 23 ? "Action · Together" : s < 14 ? "Versus" : "Together") + Wh[s])).join("") + "</div>" + petsHtml(n));
                 }
+                break;
+
+              case "starfall":
+                e = Wt("The Gardener's games", "<p>The Gardener kneels by the empty space at the table. “Some battles are worth fighting twice.”</p>" + '<div class="grid">' + re("game34", dt("Action · Together") + Wh[34]) + re("game35", dt("Action · Together · " + (n.restored ? n.laughed ? "Pip laughed" : "Quest" : "After the Eternal Garden")) + Wh[35], "", !n.restored) + "</div>" + petsHtml(n));
                 break;
 
               case "court":
@@ -16417,12 +16571,21 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 e = '<div class="subtitles">' + re("forward", "Walk on  ›") + "</div>";
                 break;
 
+              case "silence":
+                e = Wt("The Heart Constellation", "<p>Beyond the clouds, among the pieces of every world, the Silence gathers itself into a giant celestial creature.</p>" + dt("Fear · Anger · Silence") + "<p>Three phases. The first two you fight together. The last one you can’t fight at all.</p>" + mt(re("face", "Face the Silence", "primary")), !1);
+                break;
+
               case "decision":
-                e = Wt("What do we grow?", "<p>Choose the future you both want. Each choice leads to its own ending.</p>" + mt(re("finish0", "Restore the garden together", "primary") + re("finish1", "Keep the memories and part as friends") + re("finish2", "Build a new world with Pip", "", !nu())) + "<p>" + (nu() ? "Pip’s song is whole." : "For Pip · 7 memories, 3 discoveries, an embrace and a shared recording.") + "</p>", !1);
+                {
+                    // A bridge of starlight. Each player chooses Stay or Let go; the game never picks for them.
+                    let pk = y.pick ||= [ -1, -1 ], solo = y.mode === "solo", said = (y.choices.includes("hug") ? "<p>Emma: “You came back for me in the woods.”</p>" : "") + (y.choices.includes("listen") ? "<p>Alex: “We listened to that recording together. I’m glad we did.”</p>" : ""),
+                    col = i => '<div style="color:' + Et[i] + '">' + Qt[i] + (pk[i] < 0 ? mt(re("pick" + i + "s", "Stay", "primary") + re("pick" + i + "l", "Let go")) : "<p>Has chosen.</p>") + "</div>";
+                    e = Wt("A bridge of starlight", "<p>The worlds are whole again. What happens next is yours.</p>" + said + (solo ? mt(re("pick2s", "Stay together", "primary") + re("pick2l", "Let go, with love")) : '<div class="grid">' + col(0) + col(1) + "</div><p>Choose without looking. If you disagree, you talk it through and choose again.</p>") + "<p>" + (nu() ? "Pip’s song is whole. The Eternal Garden will follow either ending." : "For Pip · 7 memories, 3 discoveries, an embrace and a shared recording.") + "</p>", !1);
+                }
                 break;
 
               case "creditsEnd":
-                e = Wt(co[y.final][0], dt("Seven stars · " + Math.round(y.stats.active / 60) + " active minutes") + "<p>Alex · Emma · Pip · The Gardener<br>Thank you for tending the garden.</p>" + mt(re("roam", "Free roam", "primary") + re("decision", "Choose again") + re("home", "Main menu")), !1);
+                e = Wt(co[y.final][0], dt("Seven stars · " + Math.round(y.stats.active / 60) + " active minutes") + (y.restored ? dt("The Eternal Garden") : "") + "<p>Pip’s slate · Nobody won the relationship. That was the point.</p><p>Alex · Emma · Pip · The Gardener<br>Thank you for tending the garden.</p>" + mt(re("roam", "Free roam", "primary") + re("decision", "Choose again") + re("home", "Main menu")), !1);
                 break;
             }
             if (qa.innerHTML = e, De === "atlas") {
@@ -16491,8 +16654,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         function kv() {
             let n = y.scene.kind;
             y.scene = null, window.speechSynthesis?.cancel(), n === "start" && Lt("play"), n === "close" && (y.c === 5 ? Lt("beach") : zl()), 
-            n === "voice" && zl(), n === "end" && Lt("creditsEnd"), n === "last" && (y.ends.push(y.final), 
-            y.stats.finished.push(y.stats.active), y.restored = y.final === 2, Za("end", co[y.final][1].split("|")));
+            n === "voice" && zl(), n === "end" && (nu() ? (y.restored = !0, y.ends.includes(2) || y.ends.push(2), Za("epilogue", co[2][1].split("|"))) : Lt("creditsEnd")),
+            n === "epilogue" && Lt("creditsEnd"), n === "honesty" && Lt("decision"), n === "differ" && Lt("decision"), n === "last" && (y.ends.push(y.final),
+            y.stats.finished.push(y.stats.active), Za("end", co[y.final][1].split("|")));
         }
         function Fv() {
             let n = Wn();
@@ -16503,7 +16667,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             y.c && !y.gems.includes(y.c) && y.c !== 7 && y.gems.push(y.c), y.pose = "", $h = 0;
             let [e, t] = on(y) ? [ Ln(y.c, y.step - 1).x, Ln(y.c, y.step - 1).z ] : Vr(y.c, y.step - 1, 0);
-            y.players = [ Pt(e - .62, t), Pt(e + .62, t) ], y.c === 7 ? Lt("decision") : Za("close", lo[y.c][1]);
+            y.players = [ Pt(e - .62, t), Pt(e + .62, t) ], y.c === 7 ? Lt("silence") : Za("close", lo[y.c][1]);
         }
         var Vl = () => .5 - .5 * Math.cos(Gs * 3.34);
         function ou(n) {
@@ -16530,6 +16694,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                         dfLevel === 2 && !s.golds.includes(zs.id) && (s.golds.push(zs.id), Mt("Very hard cleared · a gold star for " + Wh[zs.id] + "."));
                         y.started && s !== y || (y.pet = s.pet), jl(Hn, s);
                     }
+                    s && zs.id === 35 && zs.won && !s.laughed && (s.laughed = !0, jl(Hn, s), y.started && s !== y || (y.laughed = !0), Mt("Pip laughs for the first time. He still doesn’t remember you. He likes you anyway."));
                     s && zs.id === 22 && !s.waited && (s.waited = !0, jl(Hn, s), Mt("You waited. Rowan, from everywhere: “There… you… are.”"));
                 }
                 zs.rt && !zs.done || vn();
@@ -16613,7 +16778,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 }
                 let r = Au(y, s, n);
                 _n(s.key === "bell" ? [ 0, 4, 7 ][s.id] : 9), r === "ok" ? $t() : r === "ending" ? (y.roam = !1, 
-                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "hearth" ? Qe || (ss = "play", kt("hearth")) : r === "petal" ? Qe || (ss = "play", kt("petal")) : r === "grove" ? Qe || (ss = "play", kt("grove")) : r === "quay" ? Qe || (ss = "play", kt("quay")) : r === "clocks" ? Qe || (ss = "play", kt("clocks")) : r === "bay" ? Qe || (ss = "play", kt("bay")) : r === "court" ? Qe || (ss = "play", kt("court")) : r === "screw" ? (y.screw = !0, $t(),
+                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "hearth" ? Qe || (ss = "play", kt("hearth")) : r === "petal" ? Qe || (ss = "play", kt("petal")) : r === "grove" ? Qe || (ss = "play", kt("grove")) : r === "quay" ? Qe || (ss = "play", kt("quay")) : r === "clocks" ? Qe || (ss = "play", kt("clocks")) : r === "bay" ? Qe || (ss = "play", kt("bay")) : r === "court" ? Qe || (ss = "play", kt("court")) : r === "starfall" ? Qe || (ss = "play", kt("starfall")) : r === "screw" ? (y.screw = !0, $t(),
                 Mt("Pip’s smallest screw. Emma pockets it. “Just in case,” she says.")) : r === "walnut" ? (y.walnut = !0, $t(),
                 Mt("A walnut-shell boat with a matchstick mast and one seat. Pip: “Nothing! Hobby. Model boats. Very relaxing. Please don’t look at it.”")) : r === "wing" ? Qe || (ss = "play",
                 zs = vp(19), zs.tally = y.tally || [ 0, 0 ], kt("mini")) : r === "atlas" ? (!Qe || Qe === "host") && hn("atlas") : (r === "angling" && (Gs = 0), 
@@ -16680,10 +16845,20 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     zs = vp(+n.slice(4)), zs.tally = (y.started ? y : Xn(Hn))?.tally || [ 0, 0 ], kt("mini");
                     return;
                 }
-                if (/^finish/.test(n) && De === "decision") {
-                    let t = +n[6];
-                    if (t === 2 && !nu()) return;
-                    y.final = t, y.gems.includes(7) || y.gems.push(7), zl();
+                if (/^pick[012][sl]$/.test(n) && De === "decision") {
+                    let pk = y.pick ||= [ -1, -1 ], c = +(n[5] === "l");
+                    n[4] === "2" ? pk[0] = pk[1] = c : pk[+n[4]] = c;
+                    if (pk[0] < 0 || pk[1] < 0) return vn(), $t(), void 0;
+                    if (pk[0] !== pk[1]) return Za("differ", differLines[pk[0]].split("|")), y.pick = [ -1, -1 ], void 0;
+                    y.final = pk[0], y.pick = [ -1, -1 ], y.gems.includes(7) || y.gems.push(7), zl();
+                    return;
+                }
+                if (n === "face") {
+                    zs = vp(34), zs.story = !0, zs.tally = y.tally || [ 0, 0 ], ss = "silence", kt("mini");
+                    return;
+                }
+                if (n === "honesty") {
+                    Za("honesty", honestyLines);
                     return;
                 }
                 if (n === "listen" || n === "speak") {
@@ -16815,7 +16990,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     break;
 
                   case "decision":
-                    y.pose = "", Lt("decision");
+                    y.pose = "", y.pick = [ -1, -1 ], Lt("decision");
                     break;
 
                   case "roam":
