@@ -2046,9 +2046,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     // Which pet each co-op mission unlocks (by game id), and the chapter each mission belongs to.
     RT_UNLOCK = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 29: 5, 33: 6, 34: 7 }, RT_CH = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 28: 4, 29: 5, 30: 5, 31: 6, 32: 6, 33: 6, 34: 7, 35: 7 },
     // Ten older games rebuilt on the real-time engine, each with a mechanic no other game uses.
-    RT_REMADE = [ 3, 4, 5, 7, 12, 14, 17, 18, 20, 21, 36, 37, 38, 39, 40, 41, 42, 43 ],
+    RT_REMADE = [ 3, 4, 5, 7, 12, 14, 17, 18, 20, 21, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65 ],
     // Story steps that play as real-time co-op games instead of re-skinned puzzles. Online play keeps the original puzzle.
-    STORY_RT = { "The Windmill": 37, "The Stone Tortoise": 38, "The Stolen Song": 39, "The Paper Bridge": 40, "The Lantern Stalls": 41, "The Lantern-Boat Race": 42, "The Paper Dragon": 43 },
+    STORY_RT = { "The Windmill": 37, "The Stone Tortoise": 38, "The Stolen Song": 39, "The Paper Bridge": 40, "The Lantern Stalls": 41, "The Lantern-Boat Race": 42, "The Paper Dragon": 43, "The Whispering Trees": 44, "The Shadow Theatre": 45, "The Sleeping Giant": 46, "The Hollow Stag": 47, "The Broken Highway": 48, "The Time Elevator": 49, "The Forgotten Café": 50, "The Clock Tower": 51, "The Timekeeper": 52, "The Broken Sailboat": 53, "The Storm Navigator": 54, "Underwater Temple": 55, "The Two Lighthouses": 56, "The Deep Guardian": 57, "The Two Versions": 58, "The Unsent Letters": 59, "The Rotating Apartment": 60, "The Broken Promise": 61, "The Silence": 62, "The Constellation": 63, "The Last Bridge": 64, "The Final Melody": 65 },
     RT_PITCH = [ 0, 2, 4, 7, 9 ], RT_NOTE_C = [ "#ff8a8a", "#ffc36b", "#fff08a", "#8ae0a0", "#8ac8ff" ], rtId = id => id >= 23 || RT_REMADE.includes(id),
     RT_STATIONS = [ { x: 90, y: 70, n: "Eggs" }, { x: 270, y: 70, n: "Pan" }, { x: 450, y: 70, n: "Toast" }, { x: 270, y: 215, n: "Serve" } ],
     RT_ORB = [ [ "vines", "#7fe08a" ], [ "lantern", "#ffd36b" ], [ "rewind", "#7fc8ff" ], [ "accelerate", "#ffa05c" ], [ "mirrors", "#e8e8ff" ] ],
@@ -2085,6 +2085,117 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     function rvLit(n, x, y) {
         let B = n.boat, f = (192 - y) / 192;
         return Math.hypot(x - B.x, y - 200) < 45 || y < 192 && Math.abs(x - (B.x + (n.beam - B.x) * f)) < 55 * f + 6;
+    }
+    // Distance from a point to a segment (the whisper between Alex and Emma).
+    function segD(px, py, ax, ay, bx, by) {
+        let dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(px - ax - u * dx, py - ay - u * dy);
+    }
+    function wtLeaf(n) {
+        for (let k = 0; k < 40; k++) {
+            let x = 90 + Math.random() * 360, y = 50 + Math.random() * 150;
+            if (!n.trunks.some(T => Math.hypot(T.x - x, T.y - y) < T.r + 16)) return { x, y, t: 9 };
+        }
+        return { x: 270, y: 125, t: 9 };
+    }
+    // The Hollow Stag's antlers: root, three junctions, four tips. Beetles crawl from a tip down to the root.
+    const HS_NODES = { root: [ 270, 215 ], j: [ [ 270, 150 ], [ 170, 95 ], [ 370, 95 ] ], t: [ [ 110, 40 ], [ 215, 35 ], [ 325, 35 ], [ 430, 40 ] ] };
+    function hsTip(n) {
+        return n.sw[0] === 0 ? n.sw[1] : 2 + n.sw[2];
+    }
+    function hsPts(B) {
+        return [ HS_NODES.t[B.k], HS_NODES.j[B.k < 2 ? 1 : 2], HS_NODES.j[0], HS_NODES.root ];
+    }
+    function hsLen(B) {
+        let P = hsPts(B), a = P[B.seg], b = P[B.seg + 1];
+        return Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    }
+    function hsPos(B) {
+        let P = hsPts(B), k = Math.min(B.seg, 2), a = P[k], b = P[k + 1];
+        return [ a[0] + (b[0] - a[0]) * B.u, a[1] + (b[1] - a[1]) * B.u ];
+    }
+    function hsBlocks(n, B, tip) {
+        return B.seg === 2 || B.seg === 1 && B.k < 2 === tip < 2 || B.seg === 0 && B.k === tip;
+    }
+    function uwGlyph(n) {
+        return { x: 30 + Math.random() * 480, y: 100 + Math.random() * (n.hose - 85) };
+    }
+    function cl2(v, a, b) {
+        return Math.max(a, Math.min(b, v));
+    }
+    // The Two Versions: one pair of matching moments per round, with look-alike distractors on each side.
+    const TV_PAIRS = [ [ "Cold tea", "Extra shift" ], [ "Rain", "Last bus" ], [ "Empty seat", "Long walk" ], [ "Missed call", "Phone died" ], [ "Quiet dinner", "Bad news" ], [ "Late text", "Drafting it" ], [ "Lonely walk", "Lost my way" ], [ "Closed door", "Couldn't say" ] ];
+    function tvRound(n) {
+        let P = TV_PAIRS[n.k % 8], pal = [ "#ff8a8a", "#ffc36b", "#8ae0a0", "#8ac8ff", "#c98bff", "#ffb3d9" ].sort(() => Math.random() - .5), it = (side, ok, label, col) => ({ side, ok, label, col, x: side ? 300 + Math.random() * 210 : 30 + Math.random() * 210, y: 40 + Math.random() * 170, vx: (Math.random() - .5) * 70, vy: (Math.random() - .5) * 70, got: 0 });
+        n.items = [ it(0, 1, P[0], pal[0]), it(1, 1, P[1], pal[0]) ];
+        for (let k = 0; k < [ 1, 2, 2 ][dfLevel]; k++) {
+            let Q = TV_PAIRS[(n.k + 1 + k) % 8];
+            n.items.push(it(0, 0, Q[0], pal[1 + k]), it(1, 0, Q[1], pal[3 + k]));
+        }
+    }
+    // The Unsent Letters: each word is a wavier dotted line to trace.
+    function ulPath(k) {
+        let A = Math.min(70, 28 + k * 9), f = 1 + k * .4, B = k > 1 ? 18 : 0, ph = Math.random() * 6;
+        return Array.from({ length: 90 }, (_, j) => {
+            let s = j / 89;
+            return [ 40 + 460 * s, Math.max(40, Math.min(215, 125 + A * Math.sin(Math.PI * 2 * f * s + ph) + B * Math.sin(Math.PI * 2 * 3.1 * s))) ];
+        });
+    }
+    // The Rotating Apartment: four rooms in the box's own frame (y down), walls, spikes, the door and where you start.
+    const RA_ROOMS = [ { w: [ [ -90, -10, 20, 0 ] ], g: [ 60, 66 ], st: [ [ -60, -60 ], [ -30, -60 ] ] }, { w: [ [ -20, -90, -10, 40 ], [ 10, -40, 20, 90 ] ], g: [ 66, -66 ], st: [ [ -70, 70 ], [ -50, 70 ] ] }, { w: [ [ -90, 20, 30, 30 ], [ -30, -30, 90, -20 ] ], s: [ [ -90, 80, -40, 90 ] ], g: [ -66, -66 ], st: [ [ 70, 70 ], [ 50, 70 ] ] }, { w: [ [ -10, -90, 0, -20 ], [ -10, 20, 0, 90 ], [ -60, -5, -20, 5 ], [ 20, -5, 60, 5 ] ], s: [ [ 80, -30, 90, 30 ] ], g: [ 66, 66 ], st: [ [ -70, -70 ], [ -50, -70 ] ] } ];
+    function raNear(B, R) {
+        let qx = Math.max(R[0], Math.min(R[2], B.x)), qy = Math.max(R[1], Math.min(R[3], B.y));
+        return [ qx, qy, Math.hypot(B.x - qx, B.y - qy) ];
+    }
+    function raHit(B, R) {
+        return raNear(B, R)[2] < 8;
+    }
+    function raPush(B, R) {
+        let [ qx, qy, d ] = raNear(B, R);
+        if (d >= 8) return;
+        let nx = d ? (B.x - qx) / d : 0, ny = d ? (B.y - qy) / d : -1;
+        B.x = qx + nx * 8, B.y = qy + ny * 8;
+        let vn = B.vx * nx + B.vy * ny;
+        vn < 0 && (B.vx -= vn * nx * 1.2, B.vy -= vn * ny * 1.2);
+    }
+    // The Broken Promise: a fresh round of cups, two keepsakes underneath.
+    function bpRound(n) {
+        let k = [ 4, 4, 5 ][dfLevel], a2 = Math.random() * k | 0, b2 = (a2 + 1 + Math.random() * (k - 1) | 0) % k;
+        n.cups = Array.from({ length: k }, (_, s) => ({ s, it: s === a2 ? 1 : s === b2 ? 2 : 0 })), n.ph = "show", n.ph_t = 1.4, n.swN = [ 4, 5, 6 ][dfLevel] + n.k, n.swap = null, n.px = [ 0, 0 ];
+    }
+    // The Constellation: one comet step, shared by the game and the planner.
+    function csStep(n, c, dt, wx, wy, on) {
+        if (on) {
+            let dx = wx - c.x, dy = wy - c.y, r2 = dx * dx + dy * dy, d = Math.sqrt(r2) || 1, acc = Math.min(300, 24e5 / (r2 + 3e3));
+            c.vx += dx / d * acc * dt, c.vy += dy / d * acc * dt;
+        }
+        c.x += c.vx * dt, c.y += c.vy * dt, c.t += dt;
+        if (n.clouds.some(Cd => Math.hypot(c.x - Cd[0], c.y - Cd[1]) < Cd[2])) return "cloud";
+        let S = n.stars[n.si];
+        if (S && Math.hypot(c.x - S[0], c.y - S[1]) < 16) return "star";
+        return c.x < -10 || c.x > 550 || c.y < -10 || c.y > 260 || c.t > 4 ? "gone" : null;
+    }
+    function csSim(n, ang, wx, wy, on = !0) {
+        let r = ang * Math.PI / 180, c = { x: 270, y: 236, vx: Math.sin(r) * 200, vy: -Math.cos(r) * 200, t: 0 };
+        for (let k = 0; k < 300; k++) {
+            let q = csStep(n, c, 1 / 60, wx, wy, on);
+            if (q) return q === "star";
+        }
+        return !1;
+    }
+    // The Final Melody: the duet's notes. Pip's three notes open and close it.
+    function fmNotes() {
+        let beat = [ .55, .5, .45 ][dfLevel], MEL = [ 0, 4, 7, 4, 5, 9, 7, 5, 4, 2, 0, 2, 4, 4, 2, 2 ], N = [], t = 2, L = [ 32, 40, 48 ][dfLevel];
+        [ 0, 4, 7 ].forEach(m => (N.push({ t, l: 2, m, h: [ 0, 0 ], done: 0 }), t += beat * 1.5));
+        for (let b = 0; b < L; b++) {
+            if (b % 8 !== 7) {
+                let ph = Math.floor(b / 4) % 4, l = ph === 0 ? 0 : ph === 1 ? 1 : ph === 2 ? b % 2 : b % 2 ? 2 : b % 4 ? 0 : 1;
+                N.push({ t, l, m: MEL[b % 16], h: [ 0, 0 ], done: 0 });
+            }
+            t += beat;
+        }
+        t += beat, [ 7, 4, 0 ].forEach(m => (N.push({ t, l: 2, m, h: [ 0, 0 ], done: 0 }), t += beat * 1.5));
+        return N;
     }
     function rtInit(n) {
         let id = n.id;
@@ -2127,6 +2238,32 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         if (id === 37) n.p[0].x = 120, n.p[0].y = 150, n.mill = { x: 380, y: 110 }, n.pitch = 0, n.spin = 0, n.rot = 0, n.lift = 0, n.breath = 1, n.shift = 0, n.shiftT = 2, n.eff = 0, n.sweet = 0, n.mark = 25, n.limit = [ 75, 65, 58 ][dfLevel];
         if (id === 38) n.p[0].x = 200, n.p[0].y = 215, n.p[1].x = 340, n.p[1].y = 215, n.tort = { x: 270, y: 110, dir: 1, open: 0, stompT: 2.5, wind: 0 }, n.legs = [ [ 34, -24 ], [ 34, 26 ], [ -34, -24 ], [ -34, 26 ] ].map(([ ox, oy ]) => ({ ox, oy, b: 0, hold: 0 })), n.rings = [], n.plates = 0, n.lives = [ 6, 5, 4 ][dfLevel], n.hurt = [ 0, 0 ], n.limit = 100;
         if (id === 39) n.p[0].x = 120, n.p[0].y = 125, n.p[1].x = 200, n.p[1].y = 125, n.song = [ 0, 2, 4, 2, 3, 4, 2, 0, 4, 3, 4, 2 ].slice(0, [ 8, 10, 12 ][dfLevel]), n.k = 0, n.lan = [], n.spawn = .3, n.shade = { x: 420, y: 125, tx: 300, ty: 125, t: 1, r: [ 26, 32, 38 ][dfLevel] }, n.sour = 0, n.maxSour = [ 7, 5, 4 ][dfLevel], n.hurt = [ 0, 0 ], n.limit = 90;
+        if (id === 58) n.p[0].x = 400, n.p[0].y = 125, n.p[1].x = 140, n.p[1].y = 125, n.k = 0, n.mis = 0, n.need = [ 6, 7, 8 ][dfLevel], n.maxS = [ 5, 4, 3 ][dfLevel], n.limit = 90, tvRound(n);
+        if (id === 59) n.k = 0, n.blots = 0, n.ink = 0, n.pi = 0, n.path = ulPath(0), n.pen = { x: n.path[0][0], y: n.path[0][1] }, n.trail = [], n.words = [ "I said", "“fine.”", "I was", "afraid.", "I hid", "the truth." ], n.need = [ 4, 5, 6 ][dfLevel], n.maxS = [ 5, 4, 3 ][dfLevel], n.limit = 100;
+        if (id === 60) n.room = 0, n.th = 0, n.k = 0, n.b = RA_ROOMS[0].st.map(([ x, y ]) => ({ x, y, vx: 0, vy: 0 })), n.limit = [ 130, 120, 110 ][dfLevel];
+        if (id === 61) n.k = 0, n.miss = 0, n.need = [ 5, 6, 7 ][dfLevel], n.maxS = [ 3, 3, 2 ][dfLevel], n.limit = 150, n.cur = [ 0, 0 ], n.lock = [ -1, -1 ], bpRound(n);
+        if (id === 62) n.p[0].x = 250, n.p[0].y = 125, n.p[1].x = 290, n.p[1].y = 125, n.k = 0, n.need = [ 6, 7, 8 ][dfLevel], n.lives = [ 5, 4, 3 ][dfLevel], n.pulses = [], n.S = { x: 40, y: 30, tx: 40, ty: 30, hunt: 0 }, n.voices = Array.from({ length: n.need + 1 }, () => {
+            let x, y;
+            do x = 30 + Math.random() * 480, y = 25 + Math.random() * 200; while (Math.hypot(x - 270, y - 125) < 90);
+            return { x, y };
+        }), n.limit = 110;
+        if (id === 63) n.p[1].x = 470, n.p[1].y = 200, n.ang = 0, n.well = !1, n.cd = 0, n.com = null, n.si = 0, n.lit = [], n.cl = [ 14, 12, 11 ][dfLevel], n.stars = [ [ 90, 60 ], [ 180, 40 ], [ 270, 70 ], [ 360, 42 ], [ 450, 62 ], [ 300, 28 ] ], n.names = [ "Joy", "Wonder", "Trust", "Forgiveness", "Second chances", "Commitment" ], n.clouds = [ [ 180, 150, 26 ], [ 360, 150, 26 ], [ 270, 125, 20 ] ].slice(0, [ 2, 3, 3 ][dfLevel]), n.limit = 120;
+        if (id === 64) n.p[0].x = 60, n.p[0].y = 125, n.p[1].x = 25, n.p[1].y = 125, n.tiles = Array.from({ length: 5 }, () => Array(12).fill(0)), n.energy = 1, n.home = 0, n.coy = .25, n.k = 0, n.need = [ 3, 3, 4 ][dfLevel], n.lives = [ 4, 3, 3 ][dfLevel], n.limit = 110;
+        if (id === 65) n.notes = fmNotes(), n.hits = 0, n.miss = 0, n.need = [ .7, .75, .8 ][dfLevel];
+        if (id === 53) n.p[0].x = 200, n.p[0].y = 215, n.p[1].x = 340, n.p[1].y = 215, n.w = 0, n.holes = [], n.spawn = 1.5, n.bucket = !1, n.k = 0, n.need = [ 8, 10, 12 ][dfLevel], n.limit = 100;
+        if (id === 54) n.hd = 0, n.hw = 0, n.d = 0, n.needD = [ 1400, 1600, 1800 ][dfLevel], n.waves = [], n.spawn = 2, n.hull = [ 5, 5, 4 ][dfLevel], n.reef = !1;
+        if (id === 55) n.p[1].x = 270, n.p[1].y = 28, n.dv = { x: 270, y: 80, vx: 0, vy: 0, inv: 0 }, n.hose = [ 200, 180, 160 ][dfLevel], n.air = 1, n.lastPump = 0, n.k = 0, n.need = [ 8, 9, 10 ][dfLevel], n.glyphs = [ 0, 1 ].map(() => uwGlyph(n)), n.eels = Array.from({ length: [ 2, 3, 4 ][dfLevel] }, (_, k) => ({ x: k * 200, y: 120 + k * 45, v: (k % 2 ? -1 : 1) * (60 + k * 10) })), n.limit = 100;
+        if (id === 56) n.a0 = 30, n.a1 = -30, n.ships = [], n.spawn = .5, n.fog = Array.from({ length: [ 1, 2, 2 ][dfLevel] }, (_, k) => ({ x: 100 + k * 300, y: 70 + k * 60, r: 28, v: 18 * (k ? -1 : 1) })), n.k = 0, n.wrecks = 0, n.need = [ 8, 10, 12 ][dfLevel], n.maxS = [ 4, 3, 3 ][dfLevel], n.limit = 120;
+        if (id === 57) n.p[0].x = 230, n.p[0].y = 225, n.p[1].x = 310, n.p[1].y = 225, n.bub = { x: 270, y: 230, vx: 0, vy: 0 }, n.locks = [ [ 90, 30 ], [ 210, 30 ], [ 330, 30 ], [ 450, 30 ] ], n.broken = [ 0, 0, 0, 0 ], n.lk = 1, n.urch = [ [ 160, 150 ], [ 380, 150 ], [ 110, 90 ], [ 430, 90 ], [ 270, 100 ], [ 330, 60 ] ].slice(0, [ 3, 4, 5 ][dfLevel]), n.curT = 6, n.curD = 1, n.k = 0, n.pops = 0, n.maxS = [ 6, 5, 4 ][dfLevel], n.limit = [ 150, 140, 130 ][dfLevel];
+        if (id === 48) n.p[0].x = 150, n.p[0].y = 180, n.p[1].x = 300, n.p[1].y = 180, n.sec = Array(12).fill(0), n.fix = Array(12).fill(0), n.car = { x: 20, lap: 0, hurt: 0 }, n.energy = 1, n.frz = !1, n.crackT = 1.5, n.lives = [ 4, 3, 3 ][dfLevel], n.limit = [ 100, 95, 90 ][dfLevel];
+        if (id === 49) n.cab = { y: 220, v: 0, load: [], open: 0 }, n.era = [ "#ff8a8a", "#ffc36b", "#8ae0a0", "#8ac8ff", "#c98bff", "#ffb3d9" ], n.wait = [ [], [], [], [], [], [] ], n.spawn = .5, n.k = 0, n.strikes = 0, n.need = [ 10, 12, 14 ][dfLevel], n.maxS = [ 5, 4, 3 ][dfLevel], n.limit = 110;
+        if (id === 50) n.tray = { x: 70, v: 0, hA: 100, hE: 100 }, n.cups = [], n.fill = 0, n.joltT = 4, n.tables = [ 180, 280, 380, 460 ].map(x => ({ x, h: 70 + Math.random() * 50 })), n.want = 1, n.k = 0, n.spills = 0, n.need = [ 8, 9, 10 ][dfLevel], n.maxS = [ 6, 5, 4 ][dfLevel], n.limit = 110;
+        if (id === 51) n.ang = [ 0, 0 ], n.w = [ 0, 0 ], n.mk = { a: 180, t: 9 }, n.chime = 12, n.k = 0, n.miss = 0, n.need = [ 7, 8, 9 ][dfLevel], n.maxS = [ 4, 3, 3 ][dfLevel], n.limit = 100;
+        if (id === 52) n.p[0].x = 150, n.p[0].y = 200, n.p[1].x = 390, n.p[1].y = 200, n.sa = 0, n.bells = [ [ 60, 40 ], [ 480, 40 ], [ 60, 210 ], [ 480, 210 ] ], n.lit = [ 2, 3 ], n.rung = {}, n.k = 0, n.need = [ 5, 6, 7 ][dfLevel], n.lives = [ 6, 5, 4 ][dfLevel], n.limit = 110;
+        if (id === 44) n.p[0].x = 200, n.p[0].y = 200, n.p[1].x = 340, n.p[1].y = 200, n.trunks = [ { x: 180, y: 95, r: 22 }, { x: 365, y: 160, r: 24 }, { x: 290, y: 55, r: 16 }, { x: 105, y: 185, r: 18 }, { x: 450, y: 75, r: 18 } ].slice(0, 3 + dfLevel), n.leaf = wtLeaf(n), n.wisp = { x: 270, y: 20, tx: 270, ty: 20, t: 3 }, n.k = 0, n.hold = 0, n.stun = 0, n.need = [ 8, 10, 12 ][dfLevel], n.words = [ "No", "silences.", "Whatever", "it", "is,", "we", "say", "it.", "Always", "together.", "I", "promise." ], n.limit = [ 95, 90, 85 ][dfLevel];
+        if (id === 45) n.lamp = { x: 270, y: 220 }, n.pup = { x: 270, y: 130 }, n.tgt = { x: 200, s: 30, vx: [ 8, 14, 20 ][dfLevel] }, n.k = 0, n.hold = 0, n.limit = [ 90, 80, 70 ][dfLevel];
+        if (id === 46) n.p[0].x = 60, n.p[0].y = 225, n.p[1].x = 480, n.p[1].y = 225, n.giant = { ph: 0, t: 2.5 }, n.noise = 0, n.seen = [ 0, 0 ], n.k = 0, n.need = [ 10, 12, 14 ][dfLevel], n.flies = Array.from({ length: n.need + 2 }, () => ({ x: 60 + Math.random() * 420, y: 95 + Math.random() * 130 })), n.limit = [ 100, 90, 80 ][dfLevel];
+        if (id === 47) n.p[0].x = 240, n.p[0].y = 200, n.p[1].x = 300, n.p[1].y = 200, n.sw = [ 0, 0, 0 ], n.hp = [ 0, 0, 0, 0 ], n.bugs = [], n.spawn = 3, n.flow = !0, n.limit = [ 110, 100, 90 ][dfLevel];
         if (id === 40) n.p[0].x = 150, n.p[0].y = 190, n.p[1].x = 63, n.p[1].y = 110, n.ps = Array(10).fill(0), n.pt = Array(10).fill(0), n.pc = Array(10).fill(0), n.cure = -1, n.done2 = 0, n.limit = [ 95, 85, 75 ][dfLevel];
         if (id === 41) n.p[0].x = 250, n.p[0].y = 130, n.p[1].x = 290, n.p[1].y = 130, n.stalls = [ [ 80, 60 ], [ 200, 50 ], [ 340, 50 ], [ 460, 60 ], [ 80, 200 ], [ 200, 210 ], [ 340, 210 ], [ 460, 200 ] ].map(([ x, y ]) => ({ x, y, s: 0, f: 0 })), n.flame = 1, n.moths = Array.from({ length: [ 1, 2, 3 ][dfLevel] }, (_, k) => ({ x: -10, y: 60 + k * 60, tg: -1, away: 6 + k * 3, ph: k * 2 })), n.limit = [ 100, 90, 80 ][dfLevel];
         if (id === 42) n.boat = { x: 270, v: 120, hurt: 0 }, n.beam = 270, n.d = 0, n.rival = 0, n.rocks = [], n.next = 300, n.bankT = 0;
@@ -2166,7 +2303,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         n.time += dt, n.shake = Math.max(0, n.shake - dt), n.fx = n.fx.filter(f => (f.t -= dt) > 0);
         let id = n.id, sp = n.sp, a = n.scores, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pop = (x, y, c, txt) => {
             // Every pop is also a feedback event: hit, soft (a miss or a nudge) or score.
-            let soft = [ "miss", "missed", "not yet", "closer", "together!", "needs Alex", "hm.", "frozen", "the spark sighs", "ready", "too early!", "too far", "taken!", "wrong station", "got away", "needs both", "swap!", "stolen", "snapped", "it stands", "sour", "tore", "too soon", "no flame", "snuffed", "bank", "folding…" ].includes(txt), k = soft ? "soft" : c === "#ff7b7b" ? "hit" : "score";
+            let soft = [ "miss", "missed", "not yet", "closer", "together!", "needs Alex", "hm.", "frozen", "the spark sighs", "ready", "too early!", "too far", "taken!", "wrong station", "got away", "needs both", "swap!", "stolen", "snapped", "it stands", "sour", "tore", "too soon", "no flame", "snuffed", "bank", "folding…", "faded", "squish", "crumbled", "between floors", "too fast", "cup", "no cups", "not this table", "level it", "match the table", "the café flickers", "CHIME", "not yet", "dong", "out of sync", "to the rail", "splash", "rode it", "rode the giant", "current ‹", "current ›", "missed the lock", "sees the way", "too far apart", "lost in the cloud", "no light left", "off beat", "a voice" ].includes(txt), k = soft ? "soft" : c === "#ff7b7b" ? "hit" : "score";
             k === "hit" && (n.freeze = .07, n.hitFlash = .18), n.sfx.push({ k, x }), n.fx.push({ x, y, c, txt, t: .8 });
         }, walk = (i, q, v, top = 12, bottom = RT_H - 12) => {
             let pl = n.p[i], m = Math.hypot(q.x, q.y) || 1;
@@ -2731,6 +2868,406 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             a[0] = a[1] = Math.floor(n.time), (n.time >= n.limit || n.dr >= 1) && (n.over = !0, n.won = n.dr < 1, n.say = n.won ? "You leap the last roof. The dragon's paper catches the dawn light, and the music comes flooding back into it." : "The paper dragon swallows the rooftops. Try again.");
         }
+        if (id === 44) {
+            // The Whispering Trees: the whisper is a thread of light between you. Thread it through each word-leaf; trunks block it, the hush breaks it.
+            inp.forEach((q, i) => walk(i, q, 160));
+            let A = n.p[0], E = n.p[1], Lf = n.leaf, W2 = n.wisp;
+            n.blocked = n.trunks.some(T => segD(T.x, T.y, A.x, A.y, E.x, E.y) < T.r);
+            W2.t -= dt, W2.t <= 0 && (W2.tx = 40 + Math.random() * 460, W2.ty = 30 + Math.random() * 190, W2.t = 2.2);
+            W2.x += (W2.tx - W2.x) * .8 * sp * dt, W2.y += (W2.ty - W2.y) * .8 * sp * dt;
+            n.stun = Math.max(0, n.stun - dt);
+            !n.stun && !n.blocked && segD(W2.x, W2.y, A.x, A.y, E.x, E.y) < 12 && (n.stun = 1.2, n.hold = 0, pop(W2.x, W2.y - 16, "#ff7b7b", "hushed"));
+            Lf.t -= dt;
+            if (!n.stun && !n.blocked && segD(Lf.x, Lf.y, A.x, A.y, E.x, E.y) < 14) {
+                if ((n.hold += dt) >= .7) n.k++, a[0] = a[1] = n.k, pop(Lf.x, Lf.y - 18, "#ffe7a0", n.words[(n.k - 1) % n.words.length]), n.leaf = wtLeaf(n), n.hold = 0;
+            } else n.hold = Math.max(0, n.hold - dt);
+            Lf.t <= 0 && n.leaf === Lf && (pop(Lf.x, Lf.y - 18, "#ffffffaa", "faded"), n.leaf = wtLeaf(n), n.hold = 0);
+            (n.k >= n.need || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "“No silences. Whatever it is, we say it.” The trees finish the promise in both your voices." : "The whisper frays. " + n.k + " of " + n.need + " words.");
+        }
+        if (id === 45) {
+            // The Shadow Theatre: Alex moves the lantern, Emma the stag puppet. Match the shadow on the wall to the drifting silhouette, in place and in size.
+            let L = n.lamp, P = n.pup, T = n.tgt;
+            L.x = cl(L.x + inp[0].x * 170 * dt, 30, 510), L.y = cl(L.y + inp[0].y * 120 * dt, 190, 238);
+            P.x = cl(P.x + inp[1].x * 150 * dt, 20, 520), P.y = cl(P.y + inp[1].y * 110 * dt, 70, 175);
+            T.x += T.vx * sp * dt, (T.x < 90 || T.x > 450) && (T.vx *= -1, T.x = cl(T.x, 90, 450));
+            let r = (L.y - 30) / Math.max(8, L.y - P.y), sx = L.x + (P.x - L.x) * r, sz = 16 * r;
+            n.sh = { x: sx, s: sz }, n.match = Math.abs(sx - T.x) < [ 16, 12, 9 ][dfLevel] && Math.abs(sz - T.s) < [ 8, 6, 4.5 ][dfLevel];
+            n.match ? (n.hold += dt, n.hold >= 1.6 && (n.k++, a[0] = a[1] = n.k, pop(T.x, 56, "#ffe7a0", [ "the stag", "the moon", "two figures", "the gallery", "a promise" ][(n.k - 1) % 5]), n.tgt = { x: 100 + Math.random() * 340, s: 22 + Math.random() * 34, vx: (Math.random() < .5 ? -1 : 1) * [ 8, 14, 20 ][dfLevel] }, n.hold = 0)) : n.hold = Math.max(0, n.hold - 2 * dt);
+            (n.k >= 5 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= 5, n.say = n.won ? "The last shadow is the two of you, hand in hand on the back wall of the forest." : "The lantern gutters. " + n.k + " of 5 scenes.");
+        }
+        if (id === 46) {
+            // The Sleeping Giant: every step makes noise; hold action to tiptoe. Freeze when its eye opens. Gather the fireflies from its beard without waking it.
+            let G = n.giant;
+            G.t -= dt, G.t <= 0 && (G.ph = (G.ph + 1) % 3, G.t = G.ph === 0 ? 2.5 + Math.random() * 2 : G.ph === 1 ? [ 1, .8, .6 ][dfLevel] : 1.8, G.ph === 2 && (n.seen = [ 0, 0 ]), G.ph === 1 && n.sfx.push({ k: "tick", x: 270 }));
+            let snore = Math.sin(n.time * 1.3) > .4;
+            inp.forEach((q, i) => {
+                let moving = q.x || q.y, tip = q.act;
+                walk(i, q, tip ? 60 : 150);
+                moving && (n.noise += (tip ? .025 : .16) * (snore ? .5 : 1) * dt * sp), n.still = n.still || [ 0, 0 ], n.still[i] = moving ? 0 : n.still[i] + dt;
+                G.ph === 2 && moving && !n.seen[i] && (n.seen[i] = 1, n.noise += .45, pop(n.p[i].x, n.p[i].y - 20, "#ff7b7b", "seen!"));
+            });
+            n.noise = Math.max(0, n.noise - .04 * dt);
+            for (let F of n.flies) !F.got && (n.p.some((pl, i) => Math.hypot(pl.x - F.x, pl.y - F.y) < 18 && n.still[i] > 0) ? (F.c = (F.c || 0) + dt) >= .7 && (F.got = 1, n.k++, a[0] = a[1] = n.k, pop(F.x, F.y - 14, "#f3ff9a", "memory")) : F.c = 0);
+            (n.k >= n.need || n.noise >= 1 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need && n.noise < 1, n.say = n.won ? "The giant sighs in its sleep and smiles. The last firefly settles in Emma's hand." : n.noise >= 1 ? "The giant's eyes open. You run, and the fireflies scatter." : "Dawn comes before you finish. " + n.k + " memories.");
+        }
+        if (id === 47) {
+            // The Hollow Stag: switch the three junctions to route healing light up the antlers, and stomp the beetles that crawl down to block it. All four tips in bloom at once.
+            inp.forEach((q, i) => walk(i, q, 165));
+            let N2 = HS_NODES, tip = hsTip(n);
+            inp.forEach((q, i) => {
+                if (!q.hit) return;
+                let j = [ 0, 1, 2 ].find(j => Math.hypot(n.p[i].x - N2.j[j][0], n.p[i].y - N2.j[j][1]) < 24);
+                j !== void 0 && (n.sw[j] ^= 1, n.sfx.push({ k: "tick", x: N2.j[j][0] }));
+            });
+            n.flow = !n.bugs.some(B => hsBlocks(n, B, tip));
+            n.hp = n.hp.map((h, k) => Math.max(0, Math.min(1, h + (k === tip && n.flow ? .4 : h >= 1 ? 0 : -.03) * dt)));
+            (n.spawn -= dt) <= 0 && (n.spawn = [ 4, 3.2, 2.5 ][dfLevel] / sp, n.bugs.push({ k: Math.random() * 4 | 0, seg: 0, u: 0 }));
+            for (let B of n.bugs) {
+                if ((B.u += 22 * sp * dt / hsLen(B)) >= 1 && (B.u = 0, ++B.seg >= 3)) { B.gone = 1, n.hp = n.hp.map(h => Math.max(0, h - .25)), pop(270, 215, "#ff7b7b", "the root shudders"); continue; }
+                let [ x, y ] = hsPos(B);
+                n.p.some(pl => Math.hypot(pl.x - x, pl.y - y) < 16) && (B.gone = 1, pop(x, y - 12, "#ffffff", "squish"));
+            }
+            n.bugs = n.bugs.filter(B => !B.gone);
+            let bloom = n.hp.filter(h => h >= 1).length;
+            a[0] = a[1] = bloom, (bloom >= 4 || n.time >= n.limit) && (n.over = !0, n.won = bloom >= 4, n.say = n.won ? "All four antlers flower at once. The Hollow Stag lowers its head to you, and the forest path opens." : "The antlers wither back to bark. " + bloom + " of 4 in bloom.");
+        }
+        if (id === 48) {
+            // The Broken Highway: sections ahead of the memory taxi crack and crumble. Alex mends (hold action), Emma braces a section by standing on it, or holds action to freeze time.
+            let sx = k => 50 + k * 40, C = n.car, on = (pl, k) => Math.abs(pl.x - sx(k)) < 20 && Math.abs(pl.y - 125) < 24;
+            inp.forEach((q, i) => walk(i, q, i ? 150 : 170));
+            n.frz = inp[1].act && n.energy > 0, n.energy = cl(n.energy + (n.frz ? -.3 : .1) * dt, 0, 1);
+            let tm = n.frz ? 0 : dt * sp;
+            C.x += 34 * tm, C.hurt = Math.max(0, C.hurt - dt);
+            let ck = Math.floor((C.x + 10 - 30) / 40);
+            ck >= 0 && ck < 12 && n.sec[ck] === -1 && (n.lives--, C.x = 20, C.hurt = 1, pop(sx(ck), 100, "#ff7b7b", "the road gives way!"));
+            C.x > 510 && (C.lap++, C.x = 20, a[0] = a[1] = C.lap, pop(270, 90, "#ffe7a0", "lap " + C.lap));
+            if ((n.crackT -= tm) <= 0) {
+                n.crackT = [ 2.4, 2, 1.6 ][dfLevel];
+                let ok = [ ...Array(12).keys() ].filter(k => n.sec[k] === 0 && sx(k) > C.x + 30), k = ok[Math.random() * ok.length | 0];
+                k !== void 0 && (n.sec[k] = [ 4, 3.5, 3 ][dfLevel]);
+            }
+            for (let k = 0; k < 12; k++) {
+                n.sec[k] > 0 && !on(n.p[1], k) && (n.sec[k] -= tm) <= 0 && (n.sec[k] = -1, pop(sx(k), 100, "#ffffffaa", "crumbled"));
+                if (n.sec[k] !== 0 && inp[0].act && on(n.p[0], k)) n.fix[k] += dt, n.fix[k] >= (n.sec[k] === -1 ? 1.4 : .7) && (n.sec[k] = 0, n.fix[k] = 0, pop(sx(k), 100, "#ffd36b", "mended"));
+                else n.fix[k] = Math.max(0, n.fix[k] - dt);
+            }
+            (C.lap >= 3 || n.lives <= 0 || n.time >= n.limit) && (n.over = !0, n.won = C.lap >= 3, n.say = n.won ? "The flyover stands whole from the past into the future. The taxi hums across it one last time." : "The highway falls back into the years. " + C.lap + " of 3 crossings.");
+        }
+        if (id === 49) {
+            // The Time Elevator: Alex drives the cab (it glides), Emma opens the doors, only when it is level with a floor and slow. Carry each memory to its era.
+            let Cb = n.cab, fy = f => 30 + f * 38;
+            Cb.open = Math.max(0, Cb.open - dt);
+            Cb.open || (Cb.v = cl((Cb.v + inp[0].y * 300 * dt) * (1 - 1.6 * dt), -160, 160), Cb.y += Cb.v * dt, (Cb.y < 30 || Cb.y > 220) && (Cb.y = cl(Cb.y, 30, 220), Cb.v = 0));
+            if (inp[1].hit && !Cb.open) {
+                let f = [ 0, 1, 2, 3, 4, 5 ].find(f => Math.abs(Cb.y - fy(f)) < 7);
+                if (f === void 0) pop(300, Cb.y, "#ffffffaa", "between floors");
+                else if (Math.abs(Cb.v) > 45) pop(300, Cb.y, "#ffffffaa", "too fast");
+                else {
+                    Cb.y = fy(f), Cb.v = 0, Cb.open = .6;
+                    let got = Cb.load.filter(d => d === f).length;
+                    got && (Cb.load = Cb.load.filter(d => d !== f), n.k += got, a[0] = a[1] = n.k, pop(300, fy(f) - 14, n.era[f], got > 1 ? "home ×" + got : "home"));
+                    for (; Cb.load.length < 4 && n.wait[f].length; ) Cb.load.push(n.wait[f].shift().d);
+                    n.sfx.push({ k: "tick", x: 270 });
+                }
+            }
+            (n.spawn -= dt) <= 0 && (n.spawn = [ 2.8, 2.3, 1.9 ][dfLevel] / sp, (() => {
+                let f = Math.random() * 6 | 0, d = (f + 1 + Math.random() * 5 | 0) % 6;
+                n.wait[f].length < 3 && n.wait[f].push({ d, p: [ 24, 20, 16 ][dfLevel] });
+            })());
+            n.wait.forEach((Q, f) => {
+                for (let P of Q) (P.p -= dt) <= 0 && (P.gone = 1, n.strikes++, pop(150, fy(f), "#ff7b7b", "gave up"));
+                n.wait[f] = Q.filter(P => !P.gone);
+            });
+            (n.k >= n.need || n.strikes >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Every memory reaches its own year. The lift chimes once, softly, like a door you're glad you opened." : "Too many memories gave up waiting. " + n.k + " of " + n.need + " carried home.");
+        }
+        if (id === 50) {
+            // The Forgotten Café: you carry one long tray between you. Each of you lifts your own end; tilt slides the cups. Serve each glowing table at its height, level, without spilling.
+            let T = n.tray, ov = T.v;
+            T.v = (inp[0].x + inp[1].x) * 70, T.x = cl(T.x + T.v * dt, 60, 480);
+            T.x <= 60 || T.x >= 480 ? T.v = 0 : 0;
+            T.hA = cl(T.hA - inp[0].y * 90 * dt, 60, 140), T.hE = cl(T.hE - inp[1].y * 90 * dt, 60, 140);
+            (n.joltT -= dt) <= 0 && (n.joltT = [ 3.5, 3, 2.5 ][dfLevel] + Math.random(), Math.random() < .5 ? T.hA = cl(T.hA - 22, 60, 140) : T.hE = cl(T.hE - 22, 60, 140), pop(T.x, 70, "#ffffffaa", "the café flickers"));
+            let tilt = (T.hA - T.hE) / 100;
+            for (let c of n.cups) c.v += (260 * tilt - (T.v - ov) * .6) * dt, c.v *= 1 - .8 * dt, c.u += c.v * dt, Math.abs(c.u) > 52 && (c.gone = 1, n.spills++, pop(T.x + c.u, 215 - (T.hA + T.hE) / 2, "#ff7b7b", "spilled!"));
+            n.cups = n.cups.filter(c => !c.gone);
+            T.x < 90 && n.cups.length < 3 && Math.abs(T.v) < 1 && (n.fill += dt) > .8 && (n.fill = 0, n.cups.push({ u: (Math.random() - .5) * 20, v: 0 }), pop(T.x, 60, "#ffffffaa", "cup"));
+            let Tb = n.tables[n.want];
+            if (inp[0].hit || inp[1].hit) {
+                let h2 = (T.hA + T.hE) / 2;
+                if (!n.cups.length) n.time > (n.hintT || 0) && (n.hintT = n.time + .8, pop(T.x, 60, "#ffffffaa", "no cups"));
+                else if (Math.abs(T.x - Tb.x) > 22 || Math.abs(h2 - Tb.h) > 12 || Math.abs(tilt) > .08) n.time > (n.hintT || 0) && (n.hintT = n.time + .8, pop(T.x, 60, "#ffffffaa", Math.abs(T.x - Tb.x) > 22 ? "not this table" : Math.abs(tilt) > .08 ? "level it" : "match the table"));
+                else {
+                    let c = n.cups.sort((p, q) => Math.abs(p.u) - Math.abs(q.u))[0];
+                    n.cups = n.cups.filter(q => q !== c), n.k++, a[0] = a[1] = n.k, pop(Tb.x, 215 - Tb.h - 20, "#ffe7a0", [ "the old bookshop", "the bakery", "the record store", "the tram stop", "the florist" ][n.k % 5]);
+                    let w = n.want;
+                    for (; n.want === w; ) n.want = Math.random() * 4 | 0;
+                    n.tables[n.want].h = 70 + Math.random() * 50;
+                }
+            }
+            (n.k >= n.need || n.spills >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Every table remembers what it was. The café smells of that first winter again." : "The tray tips one time too many. " + n.k + " of " + n.need + " tables.");
+        }
+        if (id === 51) {
+            // The Clock Tower: Alex swings the heavy minute hand, Emma the heavier hour hand. Meet on each lit hour together and strike. The chime knocks both hands on.
+            let acc = [ 520, 280 ], mx = [ 210, 115 ];
+            for (let i = 0; i < 2; i++) n.w[i] = cl((n.w[i] + inp[i].x * acc[i] * dt) * (1 - 1.6 * dt), -mx[i], mx[i]), n.ang[i] = ((n.ang[i] + n.w[i] * dt) % 360 + 360) % 360;
+            let df = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180), tol = [ 10, 8, 7 ][dfLevel], M = n.mk;
+            (n.chime -= dt) <= 0 && (n.chime = 12, n.ang = n.ang.map(x => (x + 30) % 360), pop(270, 125, "#ffffffaa", "CHIME"), n.sfx.push({ k: "score", x: 270 }));
+            M.t -= dt * sp;
+            let newMk = () => {
+                let a2;
+                for (let k = 0; k < 20 && (a2 === void 0 || df(a2, n.ang[0]) < 90 && df(a2, n.ang[1]) < 90); k++) a2 = (Math.random() * 12 | 0) * 30;
+                n.mk = { a: a2, t: [ 9, 8, 7 ][dfLevel] };
+            };
+            if (inp[0].hit || inp[1].hit) df(n.ang[0], M.a) < tol && df(n.ang[1], M.a) < tol ? (n.k++, a[0] = a[1] = n.k, pop(270, 40, "#ffe7a0", [ "the first date", "the airport", "the bad year", "the phone call", "the proposal", "the move", "the quiet morning", "tomorrow", "now" ][(n.k - 1) % 9]), newMk()) : n.time > (n.hintT || 0) && (n.hintT = n.time + .8, pop(270, 40, "#ffffffaa", "not yet"));
+            n.mk.t <= 0 && (n.miss++, pop(270, 40, "#ff7b7b", "missed"), newMk());
+            (n.k >= n.need || n.miss >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "The tower strikes the right hour at last. Every clock in the city agrees with it." : "The hours slip past the two of you. " + n.k + " of " + n.need + ".");
+        }
+        if (id === 52) {
+            // The Timekeeper: its hand sweeps the whole room. Hop over it (action) or freeze. Two bells light at once: ring them together, within a heartbeat.
+            let sa = n.sa, B = n.bells;
+            n.sa = (sa + [ 55, 65, 75 ][dfLevel] * (1 + n.k * .12) * dt * sp) % 360;
+            n.p.forEach((pl, i) => {
+                pl.frz = Math.max(0, (pl.frz || 0) - dt), pl.air = Math.max(0, (pl.air || 0) - dt), pl.cd = Math.max(0, (pl.cd || 0) - dt), pl.inv = Math.max(0, (pl.inv || 0) - dt);
+                pl.frz || walk(i, inp[i], 160);
+                let dx = pl.x - 270, dy = pl.y - 125, r = Math.hypot(dx, dy) || 1;
+                r < 36 && (pl.x = 270 + dx / r * 36, pl.y = 125 + dy / r * 36);
+                let pa = (Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360, bell = n.lit.find(b => Math.hypot(pl.x - B[b][0], pl.y - B[b][1]) < 24);
+                if (inp[i].hit && !pl.frz) bell !== void 0 ? n.rung[bell] === void 0 && (n.rung[bell] = n.time, pop(B[bell][0], B[bell][1] - 22, "#ffe7a0", "dong")) : pl.cd || (pl.air = .45, pl.cd = 1);
+                let d2 = Math.abs(((pa - n.sa) % 360 + 540) % 360 - 180);
+                d2 < 5 && !pl.air && !pl.frz && !pl.inv && (pl.frz = 1.6, pl.inv = 2.6, n.lives--, pop(pl.x, pl.y - 20, "#ff7b7b", "frozen in time"));
+            });
+            let r2 = n.lit.map(b => n.rung[b]);
+            r2.every(x => x !== void 0) ? (n.k++, a[0] = a[1] = n.k, pop(270, 70, "#ffe7a0", "in sync!"), n.rung = {}, n.lit = [ 0, 1, 2, 3 ].sort(() => Math.random() - .5).slice(0, 2)) : r2.some(x => x !== void 0 && n.time - x > 1.2) && (n.rung = {}, pop(270, 70, "#ffffffaa", "out of sync"));
+            (n.k >= n.need || n.lives <= 0 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "The bells ring as one. The Timekeeper's hand stops, and for a moment the two of you are outside time together." : "The Timekeeper's hand catches you one last time. " + n.k + " of " + n.need + " rings.");
+        }
+        if (id === 53) {
+            // The Broken Sailboat: holes spring in the hull while the boat rocks. Alex patches (hold action; underwater takes longer). Emma scoops water and tips it over the rail.
+            let tilt = Math.sin(n.time * .9) * [ .2, .28, .35 ][dfLevel], wy = 225 - n.w * 130;
+            inp.forEach((q, i) => (walk(i, { x: q.x, y: 0 }, i ? 150 : 160), n.p[i].x = cl(n.p[i].x + tilt * 70 * dt, 70, 470)));
+            (n.spawn -= dt) <= 0 && n.holes.length < 5 && (n.spawn = [ 3.2, 2.7, 2.2 ][dfLevel] / sp, n.holes.push((d2 => ({ x: 80 + Math.random() * 380, dep: d2, y: 150 + d2 * 75, f: 0 }))(Math.random())), pop(n.holes[n.holes.length - 1].x, 140, "#ff7b7b", "leak!"));
+            for (let Ho of n.holes) {
+                n.w += .011 * (.5 + Ho.dep) * dt * sp;
+                let need = Ho.y > wy ? 1.6 : 1;
+                inp[0].act && Math.abs(n.p[0].x - Ho.x) < 18 ? (Ho.f += dt, Ho.f >= need && (Ho.done = 1, n.k++, a[0] = a[1] = n.k, pop(Ho.x, Ho.y - 16, "#ffd36b", "patched"))) : Ho.f = Math.max(0, Ho.f - dt);
+            }
+            n.holes = n.holes.filter(Ho => !Ho.done);
+            let E = n.p[1];
+            inp[1].hit && (n.bucket ? E.x < 95 || E.x > 445 ? (n.bucket = !1, n.w = Math.max(0, n.w - .07), pop(E.x, 150, "#8ac8ff", "splash")) : n.time > (n.hintT || 0) && (n.hintT = n.time + .8, pop(E.x, 150, "#ffffffaa", "to the rail")) : n.w > .04 ? (n.bucket = !0, n.sfx.push({ k: "tick", x: E.x })) : 0);
+            (n.k >= n.need || n.w >= 1 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "The last patch holds. The little boat rides high again, and the sea lets you go." : n.w >= 1 ? "The boat fills and settles under the waves. Try again." : "Night falls before the hull is whole. " + n.k + " of " + n.need + " patched.");
+        }
+        if (id === 54) {
+            // The Storm Navigator: waves roll in from every side. Alex turns the bow into each one; Emma reefs the sail for the big ones, but a reefed boat turns and sails slowly.
+            let reef = inp[1].act, acc = reef ? 130 : 260, mx = reef ? 55 : 120;
+            n.hw = cl((n.hw + inp[0].x * acc * dt) * (1 - 2 * dt), -mx, mx), n.hd = ((n.hd + n.hw * dt) % 360 + 360) % 360, n.reef = reef;
+            n.d += (reef ? 8 : 28) * dt, a[0] = a[1] = Math.floor(n.d / 100);
+            (n.spawn -= dt) <= 0 && (n.spawn = [ 3.2, 3, 2.8 ][dfLevel] / sp, n.waves.push({ dir: (Math.random() * 4 | 0) * 90, r: 230, big: Math.random() < .35 }));
+            for (let Wv of n.waves) {
+                Wv.r -= 70 * sp * dt;
+                if (Wv.r > 26) continue;
+                Wv.gone = 1;
+                let face = Math.abs(((n.hd - Wv.dir) % 360 + 540) % 360 - 180) < [ 34, 30, 26 ][dfLevel];
+                !face ? (n.hull--, n.hurt = .8, pop(270, 90, "#ff7b7b", "broadside!")) : Wv.big && !reef ? (n.hull--, n.hurt = .8, pop(270, 90, "#ff7b7b", "too much sail!")) : pop(270, 90, "#bfe2ff", Wv.big ? "rode the giant" : "rode it");
+            }
+            n.waves = n.waves.filter(Wv => !Wv.gone), n.hurt = Math.max(0, (n.hurt || 0) - dt);
+            (n.d >= n.needD || n.hull <= 0) && (n.over = !0, n.won = n.hull > 0, n.say = n.won ? "The harbour lights open up ahead. Behind you the storm breaks into rain, then into stars." : "The storm rolls the boat. Try again.");
+        }
+        if (id === 55) {
+            // Underwater Temple: Alex dives on the air hose for the temple glyphs. Emma walks the surface to keep the hose in reach and taps action to pump air.
+            let E = n.p[1], D = n.dv;
+            walk(1, { x: inp[1].x, y: 0 }, 150), E.y = 28;
+            D.vx = (D.vx + inp[0].x * 240 * dt) * (1 - 1.5 * dt), D.vy = (D.vy + (inp[0].y * 240 + 10) * dt) * (1 - 1.5 * dt);
+            D.x = cl(D.x + D.vx * dt, 20, 520), D.y = cl(D.y + D.vy * dt, 45, 235), D.inv = Math.max(0, D.inv - dt);
+            let L = n.hose, dx = D.x - E.x, dy = D.y - E.y, dd = Math.hypot(dx, dy);
+            dd > L && (D.x = E.x + dx / dd * L, D.y = E.y + dy / dd * L, D.vx *= .5, D.vy *= .5, n.taut = .3);
+            n.taut = Math.max(0, (n.taut || 0) - dt), n.p[0].x = D.x, n.p[0].y = D.y;
+            n.air -= [ .055, .065, .075 ][dfLevel] * dt;
+            inp[1].hit && n.time - n.lastPump >= .12 && (n.lastPump = n.time, n.air = Math.min(1, n.air + .035), n.sfx.push({ k: "tick", x: E.x }));
+            n.glyphs = n.glyphs.map(Gy => Math.hypot(D.x - Gy.x, D.y - Gy.y) < 16 ? (n.k++, a[0] = a[1] = n.k, pop(Gy.x, Gy.y - 14, "#8ae0d0", "glyph"), uwGlyph(n)) : Gy);
+            for (let El of n.eels) El.x += El.v * sp * dt, El.x < -40 && (El.x = 580), El.x > 580 && (El.x = -40), !D.inv && Math.abs(El.x - D.x) < 26 && Math.abs(El.y - D.y) < 12 && (D.inv = 1.5, n.air -= .15, D.vy = -120, pop(D.x, D.y - 18, "#ff7b7b", "eel!"));
+            (n.k >= n.need || n.air <= 0 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "The last glyph lights. The temple doors grind open, and old air bubbles up from inside like laughter." : n.air <= 0 ? "Out of air. Emma hauls Alex up the hose, coughing. Try again." : "The tide turns before the doors open. " + n.k + " of " + n.need + " glyphs.");
+        }
+        if (id === 56) {
+            // The Two Lighthouses: each of you swings one beam. A ship lit long enough sees the way home; both beams at once guide it twice as fast. Fog swallows the light.
+            n.a0 = cl(n.a0 + inp[0].x * 70 * dt, -10, 85), n.a1 = cl(n.a1 + inp[1].x * 70 * dt, -85, 10);
+            let LH = [ [ 40, 230, n.a0 ], [ 500, 230, n.a1 ] ], lit = (x, y) => LH.map(([ lx, ly, an ]) => {
+                if (n.fog.some(F => Math.hypot((x - F.x) / 1.8, y - F.y) < F.r)) return 0;
+                let ang = Math.atan2(x - lx, -(y - ly)) * 180 / Math.PI;
+                return Math.abs(ang - an) < 7 && Math.hypot(x - lx, y - ly) < 430 ? 1 : 0;
+            });
+            for (let F of n.fog) F.x += F.v * dt, F.x < -80 && (F.v = Math.abs(F.v)), F.x > 620 && (F.v = -Math.abs(F.v));
+            (n.spawn -= dt) <= 0 && (n.spawn = [ 3.4, 2.9, 2.5 ][dfLevel] / sp, n.ships.push({ x: 90 + Math.random() * 360, y: -10, c: 0, safe: 0 }));
+            for (let Sh of n.ships) {
+                if (Sh.safe) {
+                    let dx = 270 - Sh.x, dy = 255 - Sh.y, d2 = Math.hypot(dx, dy) || 1;
+                    Sh.x += dx / d2 * 40 * dt, Sh.y += dy / d2 * 40 * dt, d2 < 12 && (Sh.gone = 1, n.k++, a[0] = a[1] = n.k, pop(270, 225, "#ffe7a0", "home"));
+                    continue;
+                }
+                let L2 = lit(Sh.x, Sh.y), m = L2[0] + L2[1];
+                Sh.lit = m, Sh.c += m * dt, Sh.c >= 1.2 && (Sh.safe = 1, pop(Sh.x, Sh.y - 14, "#ffe7a0", "sees the way"));
+                Sh.y += 16 * sp * dt, Sh.y >= 200 && (Sh.gone = 1, n.wrecks++, pop(Sh.x, 190, "#ff7b7b", "wrecked"));
+            }
+            n.ships = n.ships.filter(Sh => !Sh.gone);
+            (n.k >= n.need || n.wrecks >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Two beams cross over the harbour, and every boat comes home under them." : "Too many boats find the rocks. " + n.k + " of " + n.need + " home.");
+        }
+        if (id === 57) {
+            // The Deep Guardian: nudge rising air bubbles past the urchins to the glowing lock on the guardian's chains. Its thrashing sends currents through the deep.
+            let Bb = n.bub, cur = n.curT < 2 ? n.curD : 0;
+            (n.curT -= dt) <= 0 && (n.curT = 6, n.curD = Math.random() < .5 ? -1 : 1, pop(270, 120, "#ffffffaa", n.curD < 0 ? "current ‹" : "current ›"));
+            inp.forEach((q, i) => (walk(i, q, 160), n.p[i].x = cl(n.p[i].x + cur * 40 * dt, 15, 525)));
+            Bb.vy += -14 * dt, Bb.vx += cur * 50 * dt, Bb.vx *= 1 - 2 * dt, Bb.vy *= 1 - 1.2 * dt, Bb.vy = Math.max(Bb.vy, -32);
+            n.p.forEach(pl => {
+                let dx = Bb.x - pl.x, dy = Bb.y - pl.y, d2 = Math.hypot(dx, dy) || 1;
+                d2 < 27 && (Bb.x = pl.x + dx / d2 * 27, Bb.y = pl.y + dy / d2 * 27, Bb.vx += dx / d2 * 30, Bb.vy += dy / d2 * 12);
+            });
+            Bb.vx = cl(Bb.vx, -90, 90), Bb.vy = cl(Bb.vy, -90, 90), Bb.x += Bb.vx * dt, Bb.y += Bb.vy * dt;
+            (Bb.x < 16 || Bb.x > 524) && (Bb.vx *= -.6, Bb.x = cl(Bb.x, 16, 524)), Bb.y > 235 && (Bb.y = 235, Bb.vy = 0);
+            let Lk = n.locks[n.lk], burst = why => (n.bub = { x: 270, y: 230, vx: 0, vy: 0 }, why && (n.pops++, pop(Bb.x, Bb.y - 16, "#ff7b7b", why)));
+            if (Math.abs(Bb.x - Lk[0]) < 36 && Bb.y < 50) n.k++, a[0] = a[1] = n.k, pop(Lk[0], 48, "#ffe7a0", "a chain breaks!"), n.broken[n.lk] = 1, n.lk = (r => r.length ? r[Math.random() * r.length | 0] : n.lk)([ 0, 1, 2, 3 ].filter(j => !n.broken[j])), burst();
+            else if (n.urch.some(U => Math.hypot(Bb.x - U[0], Bb.y - U[1]) < 20)) burst("popped!");
+            else Bb.y < 24 && (burst(), pop(Bb.x, 30, "#ffffffaa", "missed the lock"));
+            (n.k >= 4 || n.pops >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= 4, n.say = n.won ? "The last chain falls. The Deep Guardian rises, wraps the two of you in its light, and carries you to the surface." : "The guardian sinks back into the dark. " + n.k + " of 4 chains broken.");
+        }
+        if (id === 58) {
+            // The Two Versions: speak for each other. Alex's controls move Emma (left, her night) and Emma's move Alex (right, his). Touch the matching pair within a breath of each other.
+            walk(1, inp[0], 150), walk(0, inp[1], 150);
+            n.p[1].x = cl(n.p[1].x, 15, 255), n.p[0].x = cl(n.p[0].x, 285, 525);
+            for (let It of n.items) It.x += It.vx * sp * dt, It.y += It.vy * sp * dt, (It.x < (It.side ? 295 : 25) || It.x > (It.side ? 515 : 245)) && (It.vx *= -1), (It.y < 30 || It.y > 220) && (It.vy *= -1);
+            n.items.forEach(It => {
+                let pl = n.p[It.side ? 0 : 1];
+                if (It.got || Math.hypot(pl.x - It.x, pl.y - It.y) > 20) return;
+                It.ok ? (It.got = 1, It.t = n.time, pop(It.x, It.y - 16, "#ffe7a0", It.label)) : (n.mis++, It.x = It.side ? 300 + Math.random() * 210 : 30 + Math.random() * 210, pop(pl.x, pl.y - 18, "#ff7b7b", "misunderstood"));
+            });
+            let ok = n.items.filter(It => It.ok), got = ok.filter(It => It.got);
+            got.length === 2 ? (n.k++, a[0] = a[1] = n.k, pop(270, 40, "#ffe7a0", "now I understand"), tvRound(n)) : got.length === 1 && n.time - got[0].t > 1.5 && (got[0].got = 0, pop(270, 40, "#ffffffaa", "too far apart"));
+            (n.k >= n.need || n.mis >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Cold tea and an extra shift. Rain and the last bus. Both versions were true, and now you both know it." : "The two stories drift apart again. " + n.k + " of " + n.need + ".");
+        }
+        if (id === 59) {
+            // The Unsent Letters: write the apology together. Alex moves the pen across, Emma moves it up and down. Stay on the dotted line or the ink blots.
+            let P = n.pen, pts = n.path;
+            P.x = cl(P.x + inp[0].x * 110 * dt, 20, 520), P.y = cl(P.y + inp[1].y * 110 * dt, 20, 230);
+            let best = 1e9, bj = n.pi;
+            for (let j = Math.max(0, n.pi - 3); j < Math.min(pts.length, n.pi + 9); j++) {
+                let d2 = Math.hypot(P.x - pts[j][0], P.y - pts[j][1]);
+                d2 < best && (best = d2, bj = j);
+            }
+            best < 14 ? (n.pi = Math.max(n.pi, bj), n.ink = Math.max(0, n.ink - .5 * dt)) : (n.ink += [ .8, 1, 1.2 ][dfLevel] * dt, n.ink >= 1 && (n.blots++, n.ink = 0, P.x = pts[n.pi][0], P.y = pts[n.pi][1], pop(P.x, P.y - 16, "#ff7b7b", "ink blot")));
+            n.pi >= pts.length - 1 && (n.k++, a[0] = a[1] = n.k, pop(270, 34, "#ffe7a0", n.words[(n.k - 1) % 6]), n.path = ulPath(n.k), n.pi = 0, n.pen = { x: n.path[0][0], y: n.path[0][1] }, n.trail = []);
+            (n.trail ||= []).push([ P.x, P.y ]), n.trail.length > 400 && n.trail.shift();
+            (n.k >= n.need || n.blots >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "“I said fine. I was afraid. I hid the truth.” One letter, in both your hands." : "The page is more blot than letter. " + n.k + " of " + n.need + " words.");
+        }
+        if (id === 60) {
+            // The Rotating Apartment: Alex turns the whole flat and gravity follows. Emma holds action to grip where she is. Bring both of you to the glowing door.
+            let R = RA_ROOMS[n.room];
+            n.th += inp[0].x * 100 * dt;
+            let th = n.th * Math.PI / 180, gx = Math.sin(th) * 260, gy = Math.cos(th) * 260;
+            n.b.forEach((B, i) => {
+                if (i === 1 && inp[1].act) return B.vx = B.vy = 0, void 0;
+                B.vx = (B.vx + gx * dt) * (1 - .6 * dt), B.vy = (B.vy + gy * dt) * (1 - .6 * dt), B.x += B.vx * dt, B.y += B.vy * dt;
+                Math.abs(B.x) > 82 && (B.x = Math.sign(B.x) * 82, B.vx *= -.2), Math.abs(B.y) > 82 && (B.y = Math.sign(B.y) * 82, B.vy *= -.2);
+                for (let Wl of R.w) raPush(B, Wl);
+                (R.s || []).some(Sp => raHit(B, Sp)) && (B.x = R.st[i][0], B.y = R.st[i][1], B.vx = B.vy = 0, pop(270, 40, "#ff7b7b", "ouch!"));
+            });
+            n.b.every(B => Math.hypot(B.x - R.g[0], B.y - R.g[1]) < 16) && (n.k++, a[0] = a[1] = n.k, pop(270, 40, "#ffe7a0", [ "the hallway", "the kitchen", "the bedroom", "home" ][n.room]), n.room < 3 && (n.room++, n.b = RA_ROOMS[n.room].st.map(([ x, y ]) => ({ x, y, vx: 0, vy: 0 }))));
+            (n.k >= 4 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= 4, n.say = n.won ? "The rooms settle the right way up. The bed is where it always was, and so are you." : "The apartment keeps turning without you. " + n.k + " of 4 rooms.");
+        }
+        if (id === 61) {
+            // The Broken Promise: two keepsakes hide under the cups and the Silence shuffles them. Alex follows the blue one, Emma the pink one, and you both pick.
+            let C = n.cups;
+            n.ph_t -= dt;
+            if (n.ph === "show" && n.ph_t <= 0) n.ph = "shuffle", n.sw = 0, n.ph_t = 0, n.swap = null;
+            if (n.ph === "shuffle") {
+                if (!n.swap) {
+                    if (n.sw >= n.swN) n.ph = "pick", n.cur = [ 0, C.length - 1 ], n.lock = [ -1, -1 ];
+                    else {
+                        let a2 = Math.random() * C.length | 0, b2 = (a2 + 1 + Math.random() * (C.length - 1) | 0) % C.length;
+                        n.swap = { a: a2, b: b2, t: 0, d: Math.max(.22, [ .55, .45, .38 ][dfLevel] - n.k * .03) / sp }, n.sfx.push({ k: "tick", x: 270 });
+                    }
+                } else if ((n.swap.t += dt) >= n.swap.d) {
+                    let ca = C.find(c => c.s === n.swap.a), cb = C.find(c => c.s === n.swap.b);
+                    ca.s = n.swap.b, cb.s = n.swap.a, n.swap = null, n.sw++;
+                }
+            }
+            if (n.ph === "pick") {
+                for (let i = 0; i < 2; i++) {
+                    let dx = inp[i].x;
+                    n.lock[i] < 0 && dx && !n.px[i] && (n.cur[i] = cl(n.cur[i] + dx, 0, C.length - 1)), n.px[i] = dx;
+                    n.lock[i] < 0 && inp[i].hit && (n.lock[i] = n.cur[i], n.sfx.push({ k: "tick", x: 100 + n.cur[i] * 85 }));
+                }
+                if (n.lock.every(l => l >= 0)) {
+                    let okA = C.find(c => c.s === n.lock[0]).it === 1, okE = C.find(c => c.s === n.lock[1]).it === 2;
+                    okA && okE ? (n.k++, a[0] = a[1] = n.k, pop(270, 40, "#ffe7a0", [ "the shell", "the lantern", "the receipt", "the antler", "the petal", "the letter", "the promise" ][(n.k - 1) % 7])) : (n.miss++, pop(270, 40, "#ff7b7b", okA ? "Emma lost hers" : okE ? "Alex lost his" : "both lost"));
+                    n.ph = "reveal", n.ph_t = 1.3;
+                }
+            }
+            n.ph === "reveal" && n.ph_t <= 0 && (bpRound(n));
+            (n.k >= n.need || n.miss >= n.maxS || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Every keepsake is back in its place, in the order you found them. The promise mends where it broke." : "The Silence keeps the keepsakes. " + n.k + " of " + n.need + ".");
+        }
+        if (id === 62) {
+            // The Silence: the room is dark. Press action to send out a pulse that shows the voices, but the Silence hunts every pulse. Carry the voices back to the light.
+            n.p.forEach((pl, i) => {
+                pl.inv = Math.max(0, (pl.inv || 0) - dt), pl.cd = Math.max(0, (pl.cd || 0) - dt), walk(i, inp[i], 150);
+                inp[i].hit && !pl.cd && (pl.cd = 1.2, n.pulses.push({ x: pl.x, y: pl.y, t: 0 }), n.S.tx = pl.x, n.S.ty = pl.y, n.S.hunt = 4, n.sfx.push({ k: "tick", x: pl.x }));
+                pl.c === void 0 && (pl.c = -1);
+                if (pl.c < 0) {
+                    let v = n.voices.findIndex(V => !V.got && !V.held && Math.hypot(V.x - pl.x, V.y - pl.y) < 16);
+                    v >= 0 && (pl.c = v, n.voices[v].held = 1, pop(pl.x, pl.y - 18, "#d9d0ff", "a voice"));
+                } else Math.hypot(pl.x - 270, pl.y - 125) < 34 && (n.voices[pl.c].got = 1, pl.c = -1, n.k++, a[0] = a[1] = n.k, pop(270, 90, "#ffe7a0", "“I'm here.”"));
+            });
+            n.pulses.forEach(Pu => Pu.t += dt), n.pulses = n.pulses.filter(Pu => Pu.t < 1.4);
+            let S = n.S;
+            S.hunt = Math.max(0, S.hunt - dt), !S.hunt && Math.hypot(S.tx - S.x, S.ty - S.y) < 10 && (S.tx = 30 + Math.random() * 480, S.ty = 20 + Math.random() * 210);
+            let dx = S.tx - S.x, dy = S.ty - S.y, d2 = Math.hypot(dx, dy) || 1, v = [ 45, 55, 65 ][dfLevel] * sp * (S.hunt ? 1.5 : 1);
+            S.x += dx / d2 * v * dt, S.y += dy / d2 * v * dt;
+            let cr = Math.hypot(S.x - 270, S.y - 125);
+            cr < 60 && (S.x = 270 + (S.x - 270) / cr * 60, S.y = 125 + (S.y - 125) / cr * 60);
+            n.p.forEach(pl => {
+                !pl.inv && Math.hypot(pl.x - S.x, pl.y - S.y) < 22 && Math.hypot(pl.x - 270, pl.y - 125) > 34 && (pl.inv = 2, n.lives--, pl.c >= 0 && (n.voices[pl.c].held = 0, pl.c = -1), pop(pl.x, pl.y - 18, "#ff7b7b", "hushed"));
+            });
+            (n.k >= n.need || n.lives <= 0 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Both voices come back out of the dark, saying each other's names. The Silence has nothing left to hold." : "The dark goes quiet. " + n.k + " of " + n.need + " voices found.");
+        }
+        if (id === 63) {
+            // The Constellation: Alex aims and launches comets; Emma places a gravity well (hold action) to bend them around the dark clouds. Light the stars in the order they were born.
+            n.ang = cl(n.ang + inp[0].x * 60 * dt, -70, 70), n.well = inp[1].act, n.cd = Math.max(0, n.cd - dt);
+            if (inp[0].hit && !n.com && !n.cd && n.cl > 0) {
+                let r = n.ang * Math.PI / 180;
+                n.com = { x: 270, y: 236, vx: Math.sin(r) * 200, vy: -Math.cos(r) * 200, t: 0 }, n.cl--, n.cd = .4, n.sfx.push({ k: "score", x: 270 });
+            }
+            if (n.com) {
+                let r2 = csStep(n, n.com, dt, n.p[1].x, n.p[1].y, n.well);
+                r2 === "star" ? (n.com = null, n.lit.push(n.si), pop(n.stars[n.si][0], n.stars[n.si][1] - 18, "#ffe7a0", n.names[n.si]), n.si++, a[0] = a[1] = n.si) : r2 === "cloud" ? (n.com = null, pop(270, 60, "#ffffffaa", "lost in the cloud")) : r2 === "gone" && (n.com = null, pop(270, 60, "#ffffffaa", "missed"));
+            }
+            walk(1, inp[1], 150);
+            (n.si >= 6 || !n.com && n.cl <= 0 || n.time >= n.limit) && (n.over = !0, n.won = n.si >= 6, n.say = n.won ? "Joy, wonder, trust, forgiveness, second chances, commitment. The six stars join, and the sky looks like the two of you." : "The comets run out before the sky is whole. " + n.si + " of 6 stars.");
+        }
+        if (id === 64) {
+            // The Last Bridge: Emma walks the chasm. Alex lays light tiles under her feet (action), and each one fades. Cross back and forth.
+            let cx = c => 60 + c * 38, cy = r => 50 + r * 38, E = n.p[1];
+            walk(0, inp[0], 180), walk(1, inp[1], 105), n.energy = Math.min(1, n.energy + .35 * dt);
+            n.tiles.forEach((row, r) => row.forEach((v, c) => row[c] = Math.max(0, v - dt)));
+            if (inp[0].hit) {
+                let c = Math.round((n.p[0].x - 60) / 38), r = Math.round((n.p[0].y - 50) / 38);
+                c >= 0 && c < 12 && r >= 0 && r < 5 && (n.energy >= .12 ? (n.energy -= .12, n.tiles[r][c] = [ 3, 2.6, 2.2 ][dfLevel], n.sfx.push({ k: "tick", x: cx(c) })) : n.time > (n.hintT || 0) && (n.hintT = n.time + .8, pop(n.p[0].x, n.p[0].y - 18, "#ffffffaa", "no light left")));
+            }
+            E.y = cl(E.y, 40, 212);
+            if (E.x > 41 && E.x < 499) {
+                let c = cl(Math.round((E.x - 60) / 38), 0, 11), r = cl(Math.round((E.y - 50) / 38), 0, 4);
+                n.tiles[r][c] > 0 ? n.coy = .25 : (n.coy -= dt) <= 0 && (n.lives--, E.x = n.home ? 515 : 25, E.y = 125, n.coy = .25, pop(cx(c), cy(r) - 18, "#ff7b7b", "falls into the light"));
+            } else n.coy = .25, (n.home ? E.x <= 41 : E.x >= 499) && (n.k++, n.home ^= 1, a[0] = a[1] = n.k, pop(E.x, 100, "#ffe7a0", "across!"));
+            (n.k >= n.need || n.lives <= 0 || n.time >= n.limit) && (n.over = !0, n.won = n.k >= n.need, n.say = n.won ? "Every step Emma takes, the bridge is already there. You built it under each other, the whole way." : "The bridge fades before the crossing ends. " + n.k + " of " + n.need + ".");
+        }
+        if (id === 65) {
+            // The Final Melody: a duet. Notes fall in Alex's lane, Emma's lane and the middle lane, where you both play at once. Pip's three notes open and close the song.
+            let win = .14;
+            for (let i = 0; i < 2; i++) {
+                if (!inp[i].hit) continue;
+                let N = n.notes.find(N => !N.done && (N.l === i || N.l === 2 && !N.h[i]) && Math.abs(N.t - n.time) < win);
+                N ? N.l === 2 ? (N.h[i] = 1, N.h[0] && N.h[1] && (N.done = 1, n.hits++, n.sfx.push({ k: "note", x: 270, m: N.m }), n.sfx.push({ k: "note", x: 270, m: N.m + 4 }), pop(270, 180, "#ffe7a0", "together"))) : (N.done = 1, n.hits++, n.sfx.push({ k: "note", x: i ? 330 : 210, m: N.m })) : n.time > (n.hintT || 0) && (n.hintT = n.time + .5, pop(i ? 330 : 210, 190, "#ffffffaa", "off beat"));
+            }
+            for (let N of n.notes) !N.done && n.time - N.t > win && (N.done = 1, n.miss++, pop(N.l === 2 ? 270 : N.l ? 330 : 210, 190, "#ff7b7b", "missed"));
+            let tot = n.notes.length, left = n.notes.filter(N => !N.done).length;
+            a[0] = a[1] = Math.round(n.hits / tot * 100);
+            (!left || n.miss > tot * (1 - n.need)) && (n.over = !0, n.won = n.hits >= tot * n.need, n.say = n.won ? "The music box plays the duet through to Pip's last three notes. The song was always meant for two." : "The melody falls apart. " + Math.round(n.hits / tot * 100) + "% of the notes, " + Math.round(n.need * 100) + "% needed.");
+        }
         n.over && !n.endSfx && (n.endSfx = 1, n.sfx.push({ k: n.won ? "win" : "lose", x: 270 }));
     }
     // The partner or rival in single player. Returns held buttons like a real player would.
@@ -2987,6 +3524,294 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 i === 1 && n.dr > .4 && n.craneCd <= 0 && (h.act = !n.prevAct[i]);
                 break;
             }
+          case 44:
+            {
+                let Lf = n.leaf;
+                if (n.aiLeaf !== Lf) {
+                    n.aiLeaf = Lf, n.aiAng = null;
+                    for (let k = 0; k < 24 && n.aiAng === null; k++) {
+                        let th = k * Math.PI / 12, ax = Lf.x + Math.cos(th) * 80, ay = Lf.y + Math.sin(th) * 80, ex = Lf.x - Math.cos(th) * 80, ey = Lf.y - Math.sin(th) * 80;
+                        ax > 15 && ax < 525 && ex > 15 && ex < 525 && ay > 15 && ay < 235 && ey > 15 && ey < 235 && !n.trunks.some(T => segD(T.x, T.y, ax, ay, ex, ey) < T.r + 4) && (n.aiAng = th);
+                    }
+                    n.aiAng ??= 0;
+                }
+                let s2 = i ? -1 : 1;
+                go(Lf.x + Math.cos(n.aiAng) * 80 * s2, Lf.y + Math.sin(n.aiAng) * 80 * s2, 5);
+                break;
+            }
+          case 45:
+            {
+                let L = n.lamp, T = n.tgt;
+                if (i === 0) Math.abs(L.x - T.x) > 6 && (L.x < T.x ? h.r = !0 : h.l = !0), L.y < 220 && (h.d = !0);
+                else {
+                    let r = T.s / 16, py = Math.max(70, Math.min(175, L.y - (L.y - 30) / r)), rr = (L.y - 30) / Math.max(8, L.y - py), px = L.x + (T.x - L.x) / rr;
+                    let P = n.pup;
+                    Math.abs(P.x - px) > 2 && (P.x < px ? h.r = !0 : h.l = !0), Math.abs(P.y - py) > 2 && (P.y < py ? h.d = !0 : h.u = !0);
+                }
+                break;
+            }
+          case 46:
+            {
+                let G = n.giant;
+                if (G.ph !== 0) break;
+                let F = n.flies.filter(F => !F.got).sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[i ? 1 : 0] || n.flies.find(F => !F.got);
+                F && (Math.hypot(F.x - me.x, F.y - me.y) > 12 && go(F.x, F.y, 4), h.act = n.noise > .3 - .15 * (1 - skill) || G.t < .6);
+                break;
+            }
+          case 47:
+            {
+                if (i === 0) {
+                    let B = n.bugs.map(B => ({ B, p: hsPos(B) })).sort((p, q) => q.B.seg - p.B.seg || q.B.u - p.B.u)[0];
+                    B ? go(B.p[0], B.p[1], 3) : go(270, 190, 10);
+                } else {
+                    let want = n.hp.indexOf(Math.min(...n.hp.map((h, k) => h >= .97 ? 9 : h))), need = [ want < 2 ? 0 : 1, want % 2, want % 2 ], j = need[0] !== n.sw[0] ? 0 : want < 2 ? need[1] !== n.sw[1] ? 1 : -1 : need[2] !== n.sw[2] ? 2 : -1;
+                    if (j < 0) {
+                        go(HS_NODES.j[0][0], HS_NODES.j[0][1] + 30, 10);
+                        break;
+                    }
+                    let [ jx, jy ] = HS_NODES.j[j];
+                    go(jx, jy, 4), h.act = Math.hypot(jx - me.x, jy - me.y) < 18 && !n.prevAct[i];
+                }
+                break;
+            }
+          case 48:
+            {
+                let sx = k => 50 + k * 40, C = n.car, urg = k => {
+                    let eta = (sx(k) - C.x) / 34;
+                    eta < -.3 && (eta += 14);
+                    return n.sec[k] === -1 ? eta - 1.4 : Math.min(n.sec[k], eta) - .7;
+                }, ks = [ ...Array(12).keys() ].filter(k => n.sec[k] !== 0).sort((p, q) => urg(p) - urg(q));
+                if (i === 0) {
+                    let k = ks[0];
+                    n.aiK = k;
+                    if (k === void 0) {
+                        go(Math.min(490, C.x + 120), 125, 10);
+                        break;
+                    }
+                    go(sx(k), 125, 5), h.act = Math.abs(me.x - sx(k)) < 18 && Math.abs(me.y - 125) < 20;
+                } else {
+                    let k = ks.find(k => k !== n.aiK && n.sec[k] > 0);
+                    k === void 0 ? go(Math.min(490, C.x + 200), 125, 10) : go(sx(k), 125, 5);
+                    let danger = ks.some(k => n.sec[k] === -1 && sx(k) - C.x > 0 && sx(k) - C.x < 55 + 40 * (1 - skill));
+                    h.act = danger && n.energy > .05;
+                }
+                break;
+            }
+          case 49:
+            {
+                let Cb = n.cab, fy = f => 30 + f * 38, tf;
+                if (Cb.load.length) tf = Cb.load.reduce((b, d) => Math.abs(fy(d) - Cb.y) < Math.abs(fy(b) - Cb.y) ? d : b, Cb.load[0]);
+                else {
+                    let best = 1e9;
+                    n.wait.forEach((Q, f) => Q.length && Math.min(...Q.map(P => P.p)) + Math.abs(fy(f) - Cb.y) / 120 < best && (best = Math.min(...Q.map(P => P.p)) + Math.abs(fy(f) - Cb.y) / 120, tf = f));
+                }
+                if (i === 0) {
+                    if (tf === void 0) break;
+                    let want = cl2((fy(tf) - Cb.y) * 2.6, -160, 160);
+                    Cb.v < want - 8 ? h.d = !0 : Cb.v > want + 8 && (h.u = !0);
+                } else tf !== void 0 && Math.abs(Cb.y - fy(tf)) < 5 * skill + 1 && Math.abs(Cb.v) < 40 && (h.act = !n.prevAct[i]);
+                break;
+            }
+          case 50:
+            {
+                let T = n.tray, Tb = n.tables[n.want], tx = n.cups.length ? Tb.x : 60, dx = tx - T.x, mu = n.cups.length ? n.cups.reduce((s, c) => s + c.u + c.v * .4, 0) / n.cups.length : 0, base = n.cups.length && Math.abs(dx) < 60 ? Tb.h : 100;
+                Math.abs(dx) > 6 && Math.abs(mu) < 25 && (dx > 0 ? h.r = !0 : h.l = !0);
+                let mine = i ? T.hE : T.hA, want = base + (i ? 1 : -1) * mu * .7;
+                mine < want - 3 ? h.u = !0 : mine > want + 3 && (h.d = !0);
+                i === 0 && n.cups.length && Math.abs(dx) < 18 && Math.abs((T.hA + T.hE) / 2 - Tb.h) < 9 && Math.abs(T.hA - T.hE) < 6 && (h.act = !n.prevAct[i]);
+                break;
+            }
+          case 51:
+            {
+                let mx = [ 210, 115 ][i], d = ((n.mk.a - n.ang[i]) % 360 + 540) % 360 - 180, want = cl2(d * 2.4, -mx, mx);
+                n.w[i] < want - 6 ? h.r = !0 : n.w[i] > want + 6 && (h.l = !0);
+                let df = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180), tol = [ 10, 8, 7 ][dfLevel] * .7;
+                i === 0 && df(n.ang[0], n.mk.a) < tol && df(n.ang[1], n.mk.a) < tol && (h.act = !n.prevAct[i]);
+                break;
+            }
+          case 52:
+            {
+                let B = n.bells, b = n.lit[i], tx = B[b][0], ty = B[b][1], pa = (Math.atan2(me.y - 125, me.x - 270) * 180 / Math.PI + 450) % 360, ahead = ((pa - n.sa) % 360 + 360) % 360;
+                go(tx, ty, 6);
+                let near = Math.hypot(me.x - tx, me.y - ty) < 20, otherNear = Math.hypot(o.x - B[n.lit[1 - i]][0], o.y - B[n.lit[1 - i]][1]) < 26;
+                if (ahead < 9 + (1 - skill) * 6 * Math.random() && !me.cd && !near) h.act = !n.prevAct[i];
+                else if (near && (otherNear || n.rung[n.lit[1 - i]] !== void 0) && n.rung[b] === void 0) h.act = !n.prevAct[i];
+                break;
+            }
+          case 53:
+            if (i === 0) {
+                let Ho = n.holes.slice().sort((p, q) => Math.abs(p.x - me.x) / 160 - p.dep * 2 - (Math.abs(q.x - me.x) / 160 - q.dep * 2))[0];
+                Ho && (go(Ho.x, me.y, 6), h.act = Math.abs(me.x - Ho.x) < 14);
+            } else if (!n.bucket) n.w > .06 ? h.act = !n.prevAct[i] : go(270, me.y, 20);
+            else {
+                let rx = me.x < 270 ? 82 : 458;
+                go(rx, me.y, 6), h.act = (me.x < 92 || me.x > 448) && !n.prevAct[i];
+            }
+            break;
+          case 54:
+            if (i === 0) {
+                let Wv = n.waves.slice().sort((p, q) => p.r - q.r)[0], tgt = Wv ? Wv.dir : n.hd, d = ((tgt - n.hd) % 360 + 540) % 360 - 180, mx = n.reef ? 55 : 120, want = cl2(d * 2.5, -mx, mx);
+                n.hw < want - 6 ? h.r = !0 : n.hw > want + 6 && (h.l = !0);
+            } else {
+                let Wv = n.waves.slice().sort((p, q) => p.r - q.r)[0];
+                h.act = !!(Wv && Wv.big && Wv.r < 110);
+            }
+            break;
+          case 55:
+            if (i === 0) {
+                let D = n.dv, Gy = n.glyphs.filter(Gy => !Gy.got).sort((p, q) => Math.hypot(p.x - D.x, p.y - D.y) - Math.hypot(q.x - D.x, q.y - D.y))[0];
+                if (!Gy) break;
+                let tx = Gy.x, ty = Gy.y, El = n.eels.find(El => Math.abs(El.y - D.y) < 30 && (El.x - D.x) * Math.sign(El.v) < 0 && Math.abs(El.x - D.x) < 80);
+                El && (ty = El.y + (D.y > El.y ? 50 : -50));
+                let wx = cl2((tx - D.x) * 2, -90, 90), wy = cl2((ty - D.y) * 2, -90, 90);
+                D.vx < wx - 8 ? h.r = !0 : D.vx > wx + 8 && (h.l = !0), D.vy < wy - 8 ? h.d = !0 : D.vy > wy + 8 && (h.u = !0);
+            } else go(n.dv.x, me.y, 20), h.act = n.air < .97 && !n.prevAct[i] && Math.random() < .5 + skill * .5;
+            break;
+          case 56:
+            {
+                let order = n.ships.filter(Sh => !Sh.safe).sort((p, q) => q.y - p.y), Sh = order[i] || order[0];
+                if (!Sh) break;
+                let lx = i ? 500 : 40, tgt = Math.atan2(Sh.x - lx, -(Sh.y + 16 * .3 - 230)) * 180 / Math.PI, an = i ? n.a1 : n.a0;
+                Math.abs(tgt - an) > 2 && (tgt > an ? h.r = !0 : h.l = !0);
+                break;
+            }
+          case 57:
+            {
+                let Bb = n.bub, Lk = n.locks[n.lk], tx = Lk[0], U = n.urch.filter(U => U[1] < Bb.y && Bb.y - U[1] < 90 && Math.abs(U[0] - Bb.x) < 30)[0];
+                U && (tx = U[0] + (Bb.x < U[0] ? -60 : 60));
+                let side = Bb.x < tx - 6 ? -1 : Bb.x > tx + 6 ? 1 : 0;
+                if (i === 0) side ? Math.sign(me.x - Bb.x) !== side ? go(Bb.x + side * 34, Bb.y + 40, 4) : go(Bb.x + side * 28, Bb.y + 2, 3) : go(Bb.x + (me.x < Bb.x ? -44 : 44), Bb.y + 24, 6);
+                else Math.abs(Bb.x - tx) < 24 && side ? go(Bb.x - side * 34, Bb.y - 4, 4) : go(Bb.x + (me.x < Bb.x ? -30 : 30), Bb.y + 44, 6);
+                break;
+            }
+          case 58:
+            {
+                let av = n.p[1 - i], side = i === 0 ? 0 : 1, It = n.items.find(It => It.ok && It.side === side && !It.got);
+                if (!It) break;
+                let other = n.items.find(It => It.ok && It.side !== side), wait = other && !other.got && Math.hypot(n.p[i].x - other.x, n.p[i].y - other.y) > 60;
+                let tx = It.x, ty = It.y, bad = n.items.find(B => !B.ok && B.side === side && Math.hypot(B.x - av.x, B.y - av.y) < 40);
+                bad && (tx = av.x + (av.x - bad.x) * 2, ty = av.y + (av.y - bad.y) * 2);
+                wait && Math.hypot(tx - av.x, ty - av.y) < 45 && !bad || (tx < av.x - 5 && (h.l = !0), tx > av.x + 5 && (h.r = !0), ty < av.y - 5 && (h.u = !0), ty > av.y + 5 && (h.d = !0));
+                break;
+            }
+          case 59:
+            {
+                let T = n.path[Math.min(n.path.length - 1, n.pi + 4)], P = n.pen;
+                i === 0 ? T[0] > P.x + 2 ? h.r = !0 : T[0] < P.x - 2 && (h.l = !0) : T[1] > P.y + 3 ? h.d = !0 : T[1] < P.y - 3 && (h.u = !0);
+                break;
+            }
+          case 60:
+            {
+                let R = RA_ROOMS[n.room], inG = B => Math.hypot(B.x - R.g[0], B.y - R.g[1]) < 16;
+                if (i === 1) {
+                    h.act = inG(n.b[1]) && !inG(n.b[0]);
+                    break;
+                }
+                let B = inG(n.b[0]) ? n.b[1] : n.b[0], want = Math.atan2(R.g[0] - B.x, R.g[1] - B.y) * 180 / Math.PI;
+                n.raStuck = Math.hypot(B.vx, B.vy) < 15 ? (n.raStuck || 0) + 1 / 60 : 0;
+                n.raStuck > 1.2 && (n.raOff = (Math.random() < .5 ? -1 : 1) * 70, n.raStuck = 0, n.raOffT = 1.2);
+                (n.raOffT = Math.max(0, (n.raOffT || 0) - 1 / 60)) > 0 && (want += n.raOff);
+                let d = ((want - n.th) % 360 + 540) % 360 - 180;
+                d > 4 ? h.r = !0 : d < -4 && (h.l = !0);
+                break;
+            }
+          case 61:
+            if (n.ph === "pick" && n.lock[i] < 0) {
+                n.aiPick ||= [ -1, -1 ];
+                if (n.aiPick[i] < 0) {
+                    let real = n.cups.find(c => c.it === i + 1).s;
+                    n.aiPick[i] = Math.random() < (1 - skill) * .06 * n.swN ? (real + 1) % n.cups.length : real;
+                }
+                let pk = n.aiPick[i], beat = Math.floor(n.time * 6) % 2 === 0;
+                n.cur[i] < pk ? h.r = beat : n.cur[i] > pk ? h.l = beat : h.act = !n.prevAct[i];
+            } else n.ph !== "pick" && (n.aiPick = null);
+            break;
+          case 62:
+            {
+                let S = n.S, nearS = Math.hypot(me.x - S.x, me.y - S.y) < 75;
+                if (nearS && me.c < 0) {
+                    go(me.x + (me.x - S.x), me.y + (me.y - S.y), 4);
+                    break;
+                }
+                if (me.c >= 0) {
+                    nearS ? go(270 + (270 - S.x) * .3, 125 + (125 - S.y) * .3, 4) : go(270, 125, 4);
+                    break;
+                }
+                let V = n.voices.filter(V => !V.got && !V.held).sort((p, q) => Math.hypot(p.x - me.x, p.y - me.y) - Math.hypot(q.x - me.x, q.y - me.y))[i ? 1 : 0] || n.voices.find(V => !V.got && !V.held);
+                V && go(V.x, V.y, 4), h.act = !me.cd && Math.random() < .01;
+                break;
+            }
+          case 63:
+            {
+                if (n.com) {
+                    i === 1 && (h.act = !!n.aiWell);
+                    break;
+                }
+                let S = n.stars[n.si];
+                if (!S) break;
+                let key = n.si + ":" + n.cl;
+                if (n.aiKey !== key) {
+                    n.aiKey = key, n.aiPlan = null;
+                    let direct = [];
+                    for (let an = -70; an <= 70; an += 1) csSim(n, an, 0, 0, !1) && direct.push(an);
+                    if (direct.length) n.aiPlan = { on: !1, ang: direct[direct.length >> 1] };
+                    else for (let wy = 40; wy <= 220 && !n.aiPlan; wy += 30) for (let wx = 40; wx <= 500 && !n.aiPlan; wx += 40) for (let an = -70; an <= 70; an += 2) if (csSim(n, an, wx, wy)) {
+                        n.aiPlan = { on: !0, wx, wy, ang: an };
+                        break;
+                    }
+                    n.aiPlan ||= { on: !1, ang: (Math.random() - .5) * 100 };
+                }
+                let P = n.aiPlan;
+                if (i === 1) {
+                    if (n.aiNudge > 0) {
+                        n.aiNudge--, h[n.aiDir] = !0, n.aiWell = !1;
+                        break;
+                    }
+                    P.on ? (P.got || go(P.wx, P.wy, 3), Math.hypot(me.x - P.wx, me.y - P.wy) < 6 && (P.got = 1), n.aiWell = !!P.got, h.act = n.aiWell) : (n.aiWell = !1, go(500, 225, 10));
+                    break;
+                }
+                if (P.on && !n.aiWell) break;
+                let pos = P.on ? (o.x | 0) + "," + (o.y | 0) : "-";
+                if (P.pos !== pos) {
+                    P.pos = pos, P.fine = null;
+                    for (let an = -70; an <= 70 && P.fine === null; an++) csSim(n, an, o.x, o.y, P.on) && (P.fine = an);
+                    P.fine === null && P.on && (n.aiNudge = 3, n.aiDir = "lrud"[Math.random() * 4 | 0], n.aiDir = { l: "l", r: "r", u: "u", d: "d" }[n.aiDir], P.got = 0, P.wx = o.x + (Math.random() - .5) * 20, P.wy = o.y + (Math.random() - .5) * 20);
+                }
+                let tg = P.fine ?? P.ang, ia = Math.round(n.ang);
+                if (P.fine !== null && csSim(n, n.ang, o.x, o.y, P.on) || P.fine === null && !P.on && Math.abs(tg - n.ang) < 1.2) {
+                    h.act = !n.prevAct[i] && !n.cd;
+                    break;
+                }
+                tg > ia ? h.r = !0 : tg < ia && (h.l = !0);
+                break;
+            }
+          case 64:
+            {
+                let cx = c => 60 + c * 38, cy = r => 50 + r * 38, E = n.p[1], dir = n.home ? -1 : 1, ec = Math.round((E.x - 60) / 38), er = cl2(Math.round((E.y - 50) / 38), 0, 4), nc = ec + dir;
+                if (i === 1) {
+                    let onBank = E.x <= 41 || E.x >= 499, next = nc >= 0 && nc < 12 ? n.tiles[er][nc] : 9;
+                    E.y > cy(2) + 4 ? h.u = !0 : E.y < cy(2) - 4 && (h.d = !0);
+                    let ready = next > .9 || onBank && (nc < 0 || nc > 11);
+                    onBank && !(n.home ? nc <= 11 && n.tiles[er][11] > .9 : nc >= 0 && n.tiles[er][0] > .9) && (ready = !1);
+                    let edge = onBank ? n.home ? 515 : 25 : cx(cl2(ec, 0, 11));
+                    ready ? dir > 0 ? h.r = !0 : h.l = !0 : Math.abs(E.x - edge) > 4 && (E.x < edge ? h.r = !0 : h.l = !0);
+                    break;
+                }
+                let onBank = E.x <= 41 || E.x >= 499, cur = onBank ? -1 : cl2(ec, 0, 11), nxt = onBank ? n.home ? 11 : 0 : nc, tc, need = 9;
+                cur >= 0 && n.tiles[er][cur] < 1.1 ? (tc = cur, need = 1.1) : nxt >= 0 && nxt < 12 && n.tiles[er][nxt] < 1.6 && (tc = nxt, need = 1.6);
+                if (tc === void 0) {
+                    go(cx(cl2(nxt, 0, 11)), cy(er), 6);
+                    break;
+                }
+                go(cx(tc), cy(er), 4), h.act = Math.abs(me.x - cx(tc)) < 12 && Math.abs(me.y - cy(er)) < 12 && !n.prevAct[i];
+                break;
+            }
+          case 65:
+            {
+                let N = n.notes.find(N => !N.done && (N.l === i || N.l === 2 && !N.h[i]) && Math.abs(N.t - n.time) < .14);
+                N && (N.aiOff ??= (Math.random() - .5) * .2 * (1 - skill), Math.abs(N.t + N.aiOff - n.time) < .025 && Math.random() < skill + .3 && (h.act = !n.prevAct[i]));
+                break;
+            }
           case 36:
             if (i === n.sw) {
                 if (n.fly) break;
@@ -3040,7 +3865,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     function rtDraw(n, g) {
         let id = n.id, t = n.time, W = RT_W, H = RT_H, a = n.scores;
         g.save(), n.shake && g.translate((Math.random() - .5) * 26 * n.shake, (Math.random() - .5) * 26 * n.shake);
-        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ], 37: [ "#bfe6ff", "#ffd9ea" ], 40: [ "#14223f", "#0a1224" ], 41: [ "#22183a", "#0e0a1c" ], 42: [ "#0c1a2c", "#060d18" ], 43: [ "#1f1838", "#120d24" ], 38: [ "#5e7a55", "#2b3a26" ], 39: [ "#1a1740", "#07061a" ], 36: [ "#9fd7f2", "#4a8fb8" ], 3: [ "#5b2b4f", "#2a1426" ], 4: [ "#3a2d5c", "#1b1530" ], 5: [ "#7ec8e8", "#1b4f7a" ], 7: [ "#4f8fb0", "#1d4058" ], 12: [ "#7a5038", "#3d271b" ], 14: [ "#5a3d58", "#2c1d2b" ], 17: [ "#8fc7ef", "#e8c7a8" ], 18: [ "#f2dbe6", "#c7a3c2" ], 20: [ "#14241c", "#060c09" ], 21: [ "#a0603c", "#4a2a1a" ], 34: n.phase === 2 ? [ "#0c0c14", "#000" ] : n.phase === 1 ? [ "#3b1530", "#160812" ] : [ "#1a1740", "#07061a" ], 35: [ "#2b2f6a", "#5b3d6a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
+        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ], 37: [ "#bfe6ff", "#ffd9ea" ], 40: [ "#14223f", "#0a1224" ], 41: [ "#22183a", "#0e0a1c" ], 42: [ "#0c1a2c", "#060d18" ], 43: [ "#1f1838", "#120d24" ], 44: [ "#16301f", "#0a1810" ], 45: [ "#2a1f2e", "#140e18" ], 46: [ "#1b2a22", "#0c1610" ], 47: [ "#1e2a1a", "#0e160c" ], 48: [ "#1c2036", "#0c0e1c" ], 49: [ "#241a3a", "#100a1c" ], 50: [ "#4a3428", "#24160e" ], 51: [ "#2a2236", "#120e1a" ], 52: [ "#1e1830", "#0c0a18" ], 53: [ "#1a3a5a", "#0c1e30" ], 54: [ "#1c2a3a", "#0a141e" ], 55: [ "#0e3a4a", "#041a24" ], 56: [ "#141a2e", "#080c18" ], 57: [ "#0a2a3a", "#04121c" ], 58: [ "#241f38", "#100c1c" ], 59: [ "#3a3040", "#1a1420" ], 60: [ "#1c1628", "#0c0a14" ], 61: [ "#2a1e2e", "#140e18" ], 62: [ "#06040c", "#020104" ], 63: [ "#0c0a20", "#04030c" ], 64: [ "#0a0818", "#04030a" ], 65: [ "#1e1830", "#0c0a18" ], 38: [ "#5e7a55", "#2b3a26" ], 39: [ "#1a1740", "#07061a" ], 36: [ "#9fd7f2", "#4a8fb8" ], 3: [ "#5b2b4f", "#2a1426" ], 4: [ "#3a2d5c", "#1b1530" ], 5: [ "#7ec8e8", "#1b4f7a" ], 7: [ "#4f8fb0", "#1d4058" ], 12: [ "#7a5038", "#3d271b" ], 14: [ "#5a3d58", "#2c1d2b" ], 17: [ "#8fc7ef", "#e8c7a8" ], 18: [ "#f2dbe6", "#c7a3c2" ], 20: [ "#14241c", "#060c09" ], 21: [ "#a0603c", "#4a2a1a" ], 34: n.phase === 2 ? [ "#0c0c14", "#000" ] : n.phase === 1 ? [ "#3b1530", "#160812" ] : [ "#1a1740", "#07061a" ], 35: [ "#2b2f6a", "#5b3d6a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
         bg.addColorStop(0, th[0]), bg.addColorStop(1, th[1]), g.fillStyle = bg, g.fillRect(-20, -20, W + 40, H + 40);
         let dot = (x, y, r, c, glow = 0) => {
             g.beginPath(), g.arc(x, y, Math.max(.5, r), 0, Math.PI * 2), g.fillStyle = c, g.shadowColor = c, g.shadowBlur = glow, g.fill(), g.shadowBlur = 0;
@@ -3353,6 +4178,292 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             for (let C of n.cranes) g.fillStyle = "#fff", g.beginPath(), g.moveTo(C.x - 8, C.y), g.lineTo(C.x + 6, C.y - 6), g.lineTo(C.x + 6, C.y + 6), g.fill();
             n.run.forEach((P, i) => (!P.hurt || (t * 12 | 0) % 2) && hero(i, P.x, P.y, 11));
             bar(12, 30, 140, n.dr, n.dr > .7 ? "#ff7b7b" : "#ffb341"), text("dragon", 82, 44, "#ffffffaa", 10), text(Math.max(0, Math.ceil(n.limit - t)) + "s to the last roof", W - 12, 16, "#fff", 13, "right"), text("Jump: Alex action/up · Emma up · Emma's action throws a crane", W / 2, H - 6, "#ffffffcc", 11);
+        }
+        if (id === 44) {
+            let A = n.p[0], E = n.p[1], Lf = n.leaf;
+            for (let T of n.trunks) dot(T.x, T.y, T.r, "#3b2a22"), dot(T.x - 4, T.y - 4, T.r * .4, "#4e3a2e");
+            dot(Lf.x, Lf.y, 9, "#9be37f", 14), text(n.words[n.k % n.words.length], Lf.x, Lf.y - 16, "#d8ffcc", 11), bar(Lf.x - 14, Lf.y + 14, 28, Lf.t / 9, "#9be37f88");
+            n.hold > 0 && (g.strokeStyle = "#ffe7a0", g.lineWidth = 3, g.beginPath(), g.arc(Lf.x, Lf.y, 13, -Math.PI / 2, -Math.PI / 2 + n.hold / .7 * Math.PI * 2), g.stroke());
+            g.strokeStyle = n.stun ? "#ff7b7b55" : n.blocked ? "#ffffff22" : "#ffe7a0", g.lineWidth = n.blocked || n.stun ? 1 : 2.5, g.shadowColor = "#ffd36b", g.shadowBlur = n.blocked || n.stun ? 0 : 10, g.setLineDash(n.blocked ? [ 4, 6 ] : []), g.beginPath(), g.moveTo(A.x, A.y), g.lineTo(E.x, E.y), g.stroke(), g.setLineDash([]), g.shadowBlur = 0;
+            dot(n.wisp.x, n.wisp.y, 10, "#000000aa", 16), dot(n.wisp.x, n.wisp.y, 5, "#1a1028");
+            hero(0, A.x, A.y), hero(1, E.x, E.y);
+            text("Words " + n.k + " / " + n.need, 12, 16, "#d8ffcc", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right"), text("Move together so the whisper between you crosses the leaf", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 45) {
+            let L = n.lamp, P = n.pup, T = n.tgt, S2 = n.sh || { x: 0, s: 0 };
+            g.fillStyle = "#e8dcc4", g.fillRect(0, 0, W, 34);
+            let stag = (x, s, c, dash) => {
+                g.strokeStyle = c, g.fillStyle = c, g.lineWidth = Math.max(1.5, s / 10), g.setLineDash(dash ? [ 3, 3 ] : []);
+                g.beginPath(), g.ellipse(x, 22, s * .6, s * .28, 0, 0, Math.PI * 2), dash ? g.stroke() : g.fill();
+                g.beginPath(), g.moveTo(x + s * .4, 18), g.lineTo(x + s * .55, 18 - s * .45), g.moveTo(x + s * .5, 16), g.lineTo(x + s * .75, 14 - s * .35), g.stroke(), g.setLineDash([]);
+            };
+            stag(T.x, T.s, "#7a5a8a", !0), stag(S2.x, S2.s, n.match ? "#3a2050" : "#2a2030cc", !1);
+            n.hold > 0 && bar(T.x - 20, 36, 40, n.hold / 1.6, "#ffd36b");
+            g.strokeStyle = "#ffe7a022", g.lineWidth = 1, g.beginPath(), g.moveTo(L.x, L.y), g.lineTo(S2.x, 30), g.stroke();
+            g.fillStyle = "#c9a27e", g.beginPath(), g.ellipse(P.x, P.y, 10, 5, 0, 0, Math.PI * 2), g.fill(), g.fillRect(P.x - 1, P.y, 2, 14);
+            dot(L.x, L.y, 10, "#ffb341", 22), dot(L.x, L.y, 4, "#fff3c4"), hero(0, L.x - 22, L.y + 4, 9), hero(1, P.x + 20, P.y + 10, 9);
+            text("Scenes " + n.k + " / 5", 12, 50, "#fff", 13, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 50, "#fff", 13, "right"), text("Alex moves the lantern · Emma moves the puppet · match place and size", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 46) {
+            let G = n.giant;
+            g.fillStyle = "#3a4a3a", g.beginPath(), g.ellipse(270, 20, 230, 70 + Math.sin(n.time * 1.3) * 4, 0, 0, Math.PI), g.fill();
+            g.fillStyle = "#5d6b55", g.beginPath(), g.ellipse(270, 70, 170, 90, 0, 0, Math.PI), g.fill();
+            [ 200, 340 ].forEach(x => G.ph === 0 ? (g.strokeStyle = "#1a2418", g.lineWidth = 3, g.beginPath(), g.arc(x, 40, 12, .2, Math.PI - .2), g.stroke()) : dot(x, 40, 11, G.ph === 1 ? "#ffb341" : "#ffef9a", G.ph === 2 ? 20 : 8));
+            G.ph === 2 && (g.fillStyle = "#ffef9a14", g.beginPath(), g.moveTo(200, 40), g.lineTo(-40, 260), g.lineTo(580, 260), g.lineTo(340, 40), g.fill());
+            Math.sin(n.time * 1.3) > .4 && G.ph === 0 && text("z z z", 400 + Math.sin(n.time) * 10, 24, "#ffffff66", 14);
+            for (let F of n.flies) F.got || (dot(F.x, F.y + Math.sin(n.time * 3 + F.x) * 3, 3.5, "#f3ff9a", 10), F.c > 0 && bar(F.x - 10, F.y + 10, 20, F.c / .7, "#f3ff9a"));
+            n.p.forEach((pl, i) => (n.prevAct[i] && dot(pl.x, pl.y, 17, "#ffffff22"), hero(i, pl.x, pl.y)));
+            bar(12, 30, 140, n.noise, n.noise > .7 ? "#ff7b7b" : "#9be3a7"), text("noise", 82, 44, "#ffffffaa", 10), text("Memories " + n.k + " / " + n.need, 12, 16, "#f3ff9a", 14, "left"), text(G.ph === 2 ? "FREEZE" : G.ph === 1 ? "its eye flickers…" : "", W - 12, 16, G.ph === 2 ? "#ffef9a" : "#ffb341", 13, "right");
+            text("Hold action to tiptoe · stand still to cup a firefly · freeze when its eye opens", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 47) {
+            let N2 = HS_NODES, tip = hsTip(n), on = (a2, b2, act) => (g.strokeStyle = act ? n.flow ? "#ffe7a0" : "#ff9b5c" : "#6b5440", g.lineWidth = act ? 5 : 4, g.shadowColor = "#ffd36b", g.shadowBlur = act && n.flow ? 12 : 0, g.beginPath(), g.moveTo(a2[0], a2[1]), g.lineTo(b2[0], b2[1]), g.stroke(), g.shadowBlur = 0);
+            on(N2.root, N2.j[0], 1), on(N2.j[0], N2.j[1], n.sw[0] === 0), on(N2.j[0], N2.j[2], n.sw[0] === 1);
+            for (let k = 0; k < 4; k++) on(N2.j[k < 2 ? 1 : 2], N2.t[k], tip === k);
+            N2.j.forEach(([ x, y ], j) => (dot(x, y, 11, "#2a2030"), g.strokeStyle = "#fff", g.lineWidth = 2, g.beginPath(), g.moveTo(x, y), g.lineTo(x + (n.sw[j] ? 8 : -8), y - 8), g.stroke()));
+            N2.t.forEach(([ x, y ], k) => (dot(x, y, 12, "#3b2a22"), dot(x, y, 11 * n.hp[k], n.hp[k] >= 1 ? "#ffb3d9" : "#9be37f", n.hp[k] >= 1 ? 14 : 0)));
+            dot(N2.root[0], N2.root[1], 14, "#6b5440");
+            for (let B of n.bugs) {
+                let [ x, y ] = hsPos(B);
+                dot(x, y, 6, "#1a1028"), dot(x, y - 3, 3, "#5a3a7a");
+            }
+            hero(0, n.p[0].x, n.p[0].y), hero(1, n.p[1].x, n.p[1].y);
+            text("Bloom " + a[0] + " / 4", 12, 16, "#ffb3d9", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right"), text("Press action on a junction to switch it · walk into beetles", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 48) {
+            let sx = k => 50 + k * 40, C = n.car;
+            for (let k = 0; k < 9; k++) g.fillStyle = "#2a2f48", g.fillRect(k * 64 + 6, 40 + (k * 37) % 50, 46, 120);
+            g.fillStyle = "#3a3f58", g.fillRect(26, 140, 8, 110), g.fillRect(506, 140, 8, 110);
+            for (let k = 0; k < 12; k++) {
+                let x = sx(k), s2 = n.sec[k];
+                s2 === -1 ? (g.strokeStyle = "#ffffff33", g.setLineDash([ 3, 4 ]), g.strokeRect(x - 19, 112, 38, 26), g.setLineDash([])) : (g.fillStyle = s2 > 0 ? (t * (6 - s2) | 0) % 2 ? "#8a7060" : "#6a6f80" : "#6a6f80", g.fillRect(x - 19, 112, 38, 26), s2 > 0 && (g.strokeStyle = "#20202a", g.lineWidth = 1.5, g.beginPath(), g.moveTo(x - 10, 113), g.lineTo(x + 2, 125), g.lineTo(x - 4, 137), g.stroke()));
+                n.fix[k] > 0 && bar(x - 16, 104, 32, n.fix[k] / (s2 === -1 ? 1.4 : .7), "#ffd36b");
+            }
+            (!C.hurt || (t * 12 | 0) % 2) && (g.fillStyle = "#ffd23f", g.fillRect(C.x - 14, 115, 28, 14), dot(C.x - 8, 131, 4, "#222"), dot(C.x + 8, 131, 4, "#222"));
+            hero(0, n.p[0].x, n.p[0].y), hero(1, n.p[1].x, n.p[1].y);
+            n.frz && (g.fillStyle = "#8ac8ff22", g.fillRect(0, 0, W, H), text("time frozen", W / 2, 34, "#bfe2ff", 13));
+            text("Crossings " + C.lap + " / 3   " + "♥".repeat(Math.max(0, n.lives)), 12, 16, "#fff", 14, "left"), bar(W - 112, 10, 100, n.energy, "#8ac8ff"), text("freeze", W - 62, 28, "#ffffffaa", 10);
+            text("Alex holds action to mend · Emma stands on cracks to brace, holds action to freeze time", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 49) {
+            let Cb = n.cab, fy = f => 30 + f * 38;
+            g.fillStyle = "#151026", g.fillRect(250, 10, 40, 230);
+            for (let f = 0; f < 6; f++) {
+                g.fillStyle = n.era[f], g.fillRect(60, fy(f) + 10, 180, 3), g.fillRect(300, fy(f) + 10, 180, 3), text([ "1990s", "2005", "2012", "2018", "now", "tomorrow" ][f], 470, fy(f) + 4, n.era[f], 10, "right");
+                n.wait[f].forEach((P, k) => (dot(230 - k * 22, fy(f), 8, n.era[P.d]), bar(222 - k * 22, fy(f) - 14, 16, P.p / 24, "#ffffff88")));
+            }
+            g.fillStyle = Cb.open ? "#ffe7a0" : "#c9b8e8", g.fillRect(252, Cb.y - 14, 36, 26);
+            Cb.load.forEach((d, k) => dot(259 + k * 7, Cb.y - 2, 3.5, n.era[d]));
+            hero(0, 320, 200, 12), hero(1, 320, 160, 12);
+            text("Home " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("✕".repeat(n.strikes) + "·".repeat(Math.max(0, n.maxS - n.strikes)), W - 12, 16, "#ff9b9b", 14, "right");
+            text("Alex drives the lift (up/down) · Emma opens the doors (action) when level and slow", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 50) {
+            let T = n.tray, Ax = T.x - 50, Ex = T.x + 50, yA = 215 - T.hA, yE = 215 - T.hE;
+            g.fillStyle = "#3a2a24", g.fillRect(0, 215, W, 35), g.fillStyle = "#6b4a3a", g.fillRect(10, 150, 60, 65), text("counter", 40, 145, "#ffffffaa", 10);
+            n.tables.forEach((Tb, k) => (g.fillStyle = k === n.want ? "#ffd36b" : "#8a6a54", g.fillRect(Tb.x - 22, 215 - Tb.h, 44, 5), g.fillRect(Tb.x - 2, 215 - Tb.h, 4, Tb.h), k === n.want && dot(Tb.x, 215 - Tb.h - 10, 5, "#ffe7a0", 14)));
+            g.strokeStyle = "#e8d8c0", g.lineWidth = 5, g.beginPath(), g.moveTo(Ax, yA), g.lineTo(Ex, yE), g.stroke();
+            for (let c of n.cups) {
+                let f = (c.u + 50) / 100, cx = Ax + (Ex - Ax) * f, cy = yA + (yE - yA) * f;
+                g.fillStyle = "#fff", g.fillRect(cx - 5, cy - 12, 10, 10), dot(cx, cy - 13, 3, "#8a5a3a");
+            }
+            hero(0, Ax, 200, 12), hero(1, Ex, 200, 12), g.strokeStyle = "#ffffff55", g.lineWidth = 2, g.beginPath(), g.moveTo(Ax, 190), g.lineTo(Ax, yA), g.moveTo(Ex, 190), g.lineTo(Ex, yE), g.stroke();
+            text("Served " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("spills " + n.spills + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right");
+            text("Both push ‹ › to walk · up/down lifts your end · action serves the glowing table", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 51) {
+            let cx = 270, cy = 125, R = 100, rad = d => (d - 90) * Math.PI / 180;
+            dot(cx, cy, R + 8, "#2a2236"), dot(cx, cy, R, "#efe4cc");
+            for (let k = 0; k < 12; k++) dot(cx + Math.cos(rad(k * 30)) * (R - 12), cy + Math.sin(rad(k * 30)) * (R - 12), 3, "#5a4a3a");
+            let mk = n.mk, life = mk.t / [ 9, 8, 7 ][dfLevel];
+            dot(cx + Math.cos(rad(mk.a)) * (R - 12), cy + Math.sin(rad(mk.a)) * (R - 12), 9, "#ffb341", 16), g.strokeStyle = "#ffb341", g.lineWidth = 3, g.beginPath(), g.arc(cx + Math.cos(rad(mk.a)) * (R - 12), cy + Math.sin(rad(mk.a)) * (R - 12), 13, -Math.PI / 2, -Math.PI / 2 + life * Math.PI * 2), g.stroke();
+            [ [ 1, 62, 6, Et[1] ], [ 0, 88, 4, Et[0] ] ].forEach(([ i, L, w, c ]) => (g.strokeStyle = c, g.lineWidth = w, g.lineCap = "round", g.beginPath(), g.moveTo(cx, cy), g.lineTo(cx + Math.cos(rad(n.ang[i])) * L, cy + Math.sin(rad(n.ang[i])) * L), g.stroke()));
+            dot(cx, cy, 6, "#3a2a24");
+            text("Struck " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("missed " + n.miss + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right"), text("chime in " + Math.ceil(n.chime), W - 12, 34, "#ffffffaa", 11, "right");
+            text("Alex ‹ › swings the minute hand · Emma ‹ › the hour hand · action strikes", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 52) {
+            let rad = (n.sa - 90) * Math.PI / 180;
+            n.bells.forEach(([ x, y ], b) => {
+                let lit = n.lit.includes(b), rung = n.rung[b] !== void 0;
+                dot(x, y, 14, rung ? "#ffe7a0" : lit ? "#ffb341" : "#4a3f5a", lit ? 16 : 0), g.fillStyle = "#2a2236", g.fillRect(x - 3, y + 10, 6, 6);
+            });
+            g.fillStyle = "#c8b8ff26", g.beginPath(), g.moveTo(270, 125), g.arc(270, 125, 320, rad - .09, rad), g.fill();
+            g.strokeStyle = "#e8e0ff", g.lineWidth = 3, g.beginPath(), g.moveTo(270, 125), g.lineTo(270 + Math.cos(rad) * 320, 125 + Math.sin(rad) * 320), g.stroke();
+            dot(270, 125, 28, "#3a2a50"), dot(270, 125, 20, "#efe4cc"), dot(270, 125, 4, "#3a2a24");
+            n.p.forEach((pl, i) => (pl.air && dot(pl.x, pl.y + 8, 9, "#00000055"), (!pl.inv || (t * 12 | 0) % 2 || pl.frz) && hero(i, pl.x, pl.y - (pl.air ? 10 : 0)), pl.frz && dot(pl.x, pl.y, 16, "#8ac8ff55")));
+            text("In sync " + n.k + " / " + n.need + "   " + "♥".repeat(Math.max(0, n.lives)), 12, 16, "#fff", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right");
+            text("Action hops the hand · at a lit bell, action rings it · ring both together", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 53) {
+            let tilt = Math.sin(t * .9) * [ .2, .28, .35 ][dfLevel], wy = 225 - n.w * 130;
+            g.save(), g.translate(270, 180), g.rotate(tilt * .25), g.translate(-270, -180);
+            g.fillStyle = "#6b4a3a", g.beginPath(), g.moveTo(50, 140), g.lineTo(490, 140), g.lineTo(460, 232), g.lineTo(80, 232), g.fill();
+            g.fillStyle = "#3a8ac855", g.fillRect(66, wy, 408, 232 - wy);
+            for (let Ho of n.holes) dot(Ho.x, Ho.y, 6, "#0a1a2a"), dot(Ho.x, Ho.y - 6 - (t * 30 + Ho.x) % 10, 2, "#8ac8ff"), Ho.f > 0 && bar(Ho.x - 14, Ho.y - 18, 28, Ho.f / (Ho.y > wy ? 1.6 : 1), "#ffd36b");
+            g.fillStyle = "#a0603c", g.fillRect(50, 136, 30, 6), g.fillRect(460, 136, 30, 6);
+            g.restore();
+            hero(0, n.p[0].x, n.p[0].y), hero(1, n.p[1].x, n.p[1].y), n.bucket && dot(n.p[1].x + 12, n.p[1].y - 6, 6, "#8ac8ff");
+            text("Patched " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), bar(W - 112, 10, 100, n.w, n.w > .7 ? "#ff7b7b" : "#8ac8ff"), text("water", W - 62, 28, "#ffffffaa", 10);
+            text("Alex holds action on a leak · Emma scoops (action) and tips it over the rail", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 54) {
+            for (let k = 0; k < 30; k++) dot((k * 71 + t * 10) % W, (k * 43 + t * 25) % H, 1, "#bfe2ff55");
+            for (let Wv of n.waves) {
+                g.strokeStyle = Wv.big ? "#ffffff" : "#bfe2ffaa", g.lineWidth = Wv.big ? 7 : 3;
+                let r = Wv.r + 12, d = Wv.dir;
+                g.beginPath(), d === 0 ? (g.moveTo(170, 125 - r), g.lineTo(370, 125 - r)) : d === 180 ? (g.moveTo(170, 125 + r), g.lineTo(370, 125 + r)) : d === 90 ? (g.moveTo(270 + r, 25), g.lineTo(270 + r, 225)) : (g.moveTo(270 - r, 25), g.lineTo(270 - r, 225)), g.stroke();
+            }
+            g.save(), g.translate(270, 125), g.rotate(n.hd * Math.PI / 180);
+            (!n.hurt || (t * 12 | 0) % 2) && (g.fillStyle = "#c9a27e", g.beginPath(), g.moveTo(0, -22), g.lineTo(11, 14), g.lineTo(-11, 14), g.fill(), g.fillStyle = "#f4efe6", g.fillRect(-2, -10, n.reef ? 6 : 14, n.reef ? 6 : 18));
+            g.restore();
+            text("Harbour " + Math.floor(n.d / n.needD * 100) + "%   " + "♥".repeat(Math.max(0, n.hull)), 12, 16, "#fff", 14, "left"), n.reef && text("sail reefed", W - 12, 16, Et[1], 12, "right");
+            text("Alex ‹ › turns the bow into each wave · Emma holds action to reef for the big ones", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 55) {
+            let E = n.p[1], D = n.dv;
+            g.fillStyle = "#8ac8ff", g.fillRect(0, 34, W, 2);
+            for (let k = 0; k < 7; k++) g.fillStyle = "#2a4a5a", g.fillRect(30 + k * 75, 150, 18, 90);
+            for (let Gy of n.glyphs) Gy.got || dot(Gy.x, Gy.y, 6, "#8ae0d0", 12);
+            for (let El of n.eels) g.fillStyle = "#3a6a3a", g.fillRect(El.x - 22, El.y - 4, 44, 8), dot(El.x + Math.sign(El.v) * 22, El.y, 5, "#4a8a4a");
+            g.strokeStyle = n.taut ? "#ffb341" : "#ffffff88", g.lineWidth = 2, g.beginPath(), g.moveTo(E.x, E.y + 8), g.quadraticCurveTo((E.x + D.x) / 2, (E.y + D.y) / 2 + (n.taut ? 0 : 30), D.x, D.y), g.stroke();
+            (!D.inv || (t * 12 | 0) % 2) && hero(0, D.x, D.y), hero(1, E.x, E.y), dot(D.x + 8, D.y - 14 - (t * 40) % 20, 2, "#ffffffaa");
+            text("Glyphs " + n.k + " / " + n.need, 12, 16, "#8ae0d0", 14, "left"), bar(W - 112, 10, 100, n.air, n.air < .3 ? "#ff7b7b" : "#bfe2ff"), text("air", W - 62, 26, "#ffffffaa", 10);
+            text("Alex swims for glyphs · Emma walks the surface and taps action to pump air", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 56) {
+            for (let k = 0; k < 25; k++) dot((k * 61) % W, (k * 29) % 120, 1, "#ffffff55");
+            g.fillStyle = "#3a3a44";
+            for (let x = 0; x < W; x += 24) Math.abs(x + 12 - 270) > 40 && (g.beginPath(), g.moveTo(x, 250), g.lineTo(x + 12, 205 + (x * 7) % 12), g.lineTo(x + 24, 250), g.fill());
+            [ [ 40, 230, n.a0 ], [ 500, 230, n.a1 ] ].forEach(([ lx, ly, an ], i) => {
+                let r1 = (an - 7 - 90) * Math.PI / 180, r2 = (an + 7 - 90) * Math.PI / 180;
+                g.fillStyle = Et[i] + "30", g.beginPath(), g.moveTo(lx, ly), g.lineTo(lx + Math.cos(r1) * 430, ly + Math.sin(r1) * 430), g.lineTo(lx + Math.cos(r2) * 430, ly + Math.sin(r2) * 430), g.fill();
+                g.fillStyle = "#e8e0d0", g.fillRect(lx - 7, ly - 30, 14, 40), dot(lx, ly - 32, 6, Et[i], 14);
+            });
+            for (let F of n.fog) g.fillStyle = "#c8c8d855", g.beginPath(), g.ellipse(F.x, F.y, F.r * 1.8, F.r, 0, 0, Math.PI * 2), g.fill();
+            for (let Sh of n.ships) g.fillStyle = Sh.safe ? "#ffe7a0" : Sh.lit ? "#fff" : "#9a9aaa", g.beginPath(), g.moveTo(Sh.x, Sh.y + 9), g.lineTo(Sh.x + 7, Sh.y - 6), g.lineTo(Sh.x - 7, Sh.y - 6), g.fill(), !Sh.safe && Sh.c > 0 && bar(Sh.x - 10, Sh.y - 14, 20, Sh.c / 1.2, "#ffe7a0");
+            text("Home " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("wrecks " + n.wrecks + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right");
+            text("Alex ‹ › swings the left beam · Emma ‹ › the right · light each boat until it sees the way", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 57) {
+            let Bb = n.bub;
+            n.locks.forEach(([ x, y ], j) => (g.strokeStyle = n.broken[j] ? "#ffffff22" : "#8a8f9c", g.lineWidth = 4, g.beginPath(), g.moveTo(x, 0), g.lineTo(x, y), g.stroke(), n.broken[j] || dot(x, y, 10, j === n.lk ? "#ffb341" : "#5a5f6c", j === n.lk ? 16 : 0)));
+            dot(270, 245, 14, "#3a4a5a");
+            for (let U of n.urch) {
+                dot(U[0], U[1], 10, "#5a2a4a");
+                for (let k = 0; k < 8; k++) g.strokeStyle = "#8a4a7a", g.lineWidth = 2, g.beginPath(), g.moveTo(U[0], U[1]), g.lineTo(U[0] + Math.cos(k * .785) * 15, U[1] + Math.sin(k * .785) * 15), g.stroke();
+            }
+            n.curT < 2 && text(n.curD < 0 ? "‹ ‹ ‹" : "› › ›", 270, 140, "#ffffff44", 30);
+            dot(Bb.x, Bb.y, 16, "#bfe8ff55"), g.strokeStyle = "#e8f8ff", g.lineWidth = 2, g.beginPath(), g.arc(Bb.x, Bb.y, 16, 0, Math.PI * 2), g.stroke(), dot(Bb.x - 5, Bb.y - 5, 3, "#fff");
+            hero(0, n.p[0].x, n.p[0].y), hero(1, n.p[1].x, n.p[1].y);
+            text("Chains " + n.k + " / 4", 12, 16, "#fff", 14, "left"), text("popped " + n.pops + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right");
+            text("Walk into the bubble to nudge it up to the glowing lock · urchins pop it", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 58) {
+            g.fillStyle = "#2a2440", g.fillRect(0, 0, 270, H), g.fillStyle = "#1e2a3a", g.fillRect(270, 0, 270, H), g.fillStyle = "#ffffff22", g.fillRect(269, 0, 2, H);
+            text("Emma's night", 135, 34, "#ffb3c899", 11), text("Alex's night", 405, 34, "#8ae0ff99", 11);
+            for (let It of n.items) dot(It.x, It.y, 10, It.got ? "#ffe7a0" : It.col, It.ok ? 14 : 0), text(It.label, It.x, It.y - 15, "#ffffffcc", 10);
+            hero(0, n.p[0].x, n.p[0].y), hero(1, n.p[1].x, n.p[1].y);
+            text("Understood " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("misunderstood " + n.mis + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right");
+            text("Alex's keys move Emma · Emma's keys move Alex · touch the glowing pair together", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 59) {
+            g.fillStyle = "#f4ecdc", g.fillRect(10, 10, W - 20, H - 26);
+            for (let y = 40; y < H - 20; y += 24) g.fillStyle = "#c8d8f0", g.fillRect(20, y, W - 40, 1);
+            n.path.forEach(([ x, y ], j) => j % 3 || dot(x, y, 2, j <= n.pi ? "#3a5aa0" : "#c0a0b0"));
+            g.strokeStyle = "#2a3a7a", g.lineWidth = 2.5, g.beginPath(), (n.trail || []).forEach(([ x, y ], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)), g.stroke();
+            dot(n.pen.x, n.pen.y, 5, "#1a1a3a"), n.ink > 0 && dot(n.pen.x, n.pen.y, 5 + n.ink * 12, "#1a1a3a44");
+            text(n.words[n.k % 6], 270, 30, "#7a5a6a", 13);
+            text("Words " + n.k + " / " + n.need, 22, 30, "#3a3a5a", 13, "left"), text("blots " + n.blots + " / " + n.maxS, W - 22, 30, "#a04a4a", 12, "right");
+            text("Alex moves the pen ‹ › · Emma moves it up and down · stay on the dots", W / 2, H - 4, "#ffffffcc", 11);
+        }
+        if (id === 60) {
+            let R = RA_ROOMS[n.room];
+            g.save(), g.translate(270, 125), g.rotate(n.th * Math.PI / 180);
+            g.fillStyle = "#3a2f4a", g.fillRect(-90, -90, 180, 180), g.strokeStyle = "#c9b8e8", g.lineWidth = 3, g.strokeRect(-90, -90, 180, 180);
+            g.fillStyle = "#c9b8e8";
+            for (let Wl of R.w) g.fillRect(Wl[0], Wl[1], Wl[2] - Wl[0], Wl[3] - Wl[1]);
+            g.fillStyle = "#ff6b8a";
+            for (let Sp of R.s || []) g.fillRect(Sp[0], Sp[1], Sp[2] - Sp[0], Sp[3] - Sp[1]);
+            dot(R.g[0], R.g[1], 16, "#ffe7a055", 14), dot(R.g[0], R.g[1], 9, "#ffe7a0");
+            n.b.forEach((B, i) => hero(i, B.x, B.y, 9));
+            g.restore();
+            text("Rooms " + n.k + " / 4", 12, 16, "#fff", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right"), n.prevAct[1] && text("Emma grips", W - 12, 34, Et[1], 12, "right");
+            text("Alex ‹ › turns the apartment · Emma holds action to grip · both reach the door", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 61) {
+            let C = n.cups, sx = s => 270 + (s - (C.length - 1) / 2) * 85, sw = n.swap;
+            g.fillStyle = "#3a2a3a", g.fillRect(40, 168, W - 80, 10);
+            C.forEach(c => {
+                let x = sx(c.s), y = 150;
+                if (sw && (c.s === sw.a || c.s === sw.b)) {
+                    let f = sw.t / sw.d, to = c.s === sw.a ? sw.b : sw.a;
+                    x = sx(c.s) + (sx(to) - sx(c.s)) * f, y = 150 - Math.sin(f * Math.PI) * 26 * (c.s === sw.a ? 1 : -1);
+                }
+                let up = n.ph === "show" || n.ph === "reveal";
+                up && c.it && dot(x, 160, 9, c.it === 1 ? Et[0] : Et[1], 12);
+                g.fillStyle = "#b07a5a", g.beginPath(), g.moveTo(x - 24, y + 16 - (up ? 34 : 0)), g.lineTo(x + 24, y + 16 - (up ? 34 : 0)), g.lineTo(x + 16, y - 18 - (up ? 34 : 0)), g.lineTo(x - 16, y - 18 - (up ? 34 : 0)), g.fill();
+            });
+            n.ph === "pick" && [ 0, 1 ].forEach(i => (g.strokeStyle = Et[i], g.lineWidth = n.lock[i] >= 0 ? 4 : 2, g.strokeRect(sx(n.cur[i]) - 30 + i * 4, 112 + i * 4, 60 - i * 8, 66 - i * 8), hero(i, sx(n.cur[i]), 200 + i * 16, 9)));
+            text({ show: "Watch: Alex follows blue, Emma follows pink", shuffle: "…", pick: "Pick your cup ‹ › and press action", reveal: "" }[n.ph], 270, 40, "#ffffffcc", 13);
+            text("Keepsakes " + n.k + " / " + n.need, 12, 16, "#fff", 14, "left"), text("lost " + n.miss + " / " + n.maxS, W - 12, 16, "#ff9b9b", 13, "right");
+        }
+        if (id === 62) {
+            g.fillStyle = "#06040c", g.fillRect(0, 0, W, H);
+            dot(270, 125, 34, "#ffe7a0", 30), dot(270, 125, 26, "#fff3c4");
+            for (let Pu of n.pulses) {
+                let r = Math.min(120, Pu.t / .5 * 120), al = Math.max(0, 1 - Pu.t / 1.4);
+                g.fillStyle = "rgba(200,190,255," + (.12 * al) + ")", g.beginPath(), g.arc(Pu.x, Pu.y, r, 0, Math.PI * 2), g.fill(), g.strokeStyle = "rgba(220,210,255," + (.5 * al) + ")", g.lineWidth = 2, g.stroke();
+            }
+            let seen = (x, y, r0 = 40) => n.pulses.some(Pu => Math.hypot(x - Pu.x, y - Pu.y) < Math.min(120, Pu.t / .5 * 120)) || n.p.some(pl => Math.hypot(x - pl.x, y - pl.y) < r0);
+            for (let V of n.voices) !V.got && !V.held && seen(V.x, V.y) && dot(V.x, V.y, 6, "#d9d0ff", 14);
+            let S = n.S;
+            dot(S.x, S.y, 18, seen(S.x, S.y, 70) ? "#000000" : "#00000066", 0), dot(S.x - 5, S.y - 3, 2.5, "#c8b8ff"), dot(S.x + 5, S.y - 3, 2.5, "#c8b8ff");
+            n.p.forEach((pl, i) => ((!pl.inv || (t * 12 | 0) % 2) && hero(i, pl.x, pl.y), pl.c >= 0 && dot(pl.x + 10, pl.y - 12, 4, "#d9d0ff", 10)));
+            text("Voices " + n.k + " / " + n.need + "   " + "♥".repeat(Math.max(0, n.lives)), 12, 16, "#fff", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right");
+            text("Action sends a pulse (the Silence hears it) · carry voices to the light", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 63) {
+            for (let k = 0; k < 40; k++) dot((k * 97) % W, (k * 53) % H, .8, "#ffffff44");
+            for (let Cd of n.clouds) dot(Cd[0], Cd[1], Cd[2], "#2a1a3a"), dot(Cd[0] - 6, Cd[1] - 4, Cd[2] * .7, "#3a2a4a");
+            for (let k = 1; k < n.lit.length; k++) g.strokeStyle = "#ffe7a0aa", g.lineWidth = 2, g.beginPath(), g.moveTo(...n.stars[n.lit[k - 1]]), g.lineTo(...n.stars[n.lit[k]]), g.stroke();
+            n.stars.forEach(([ x, y ], j) => (dot(x, y, j < n.si ? 7 : 5, j < n.si ? "#ffe7a0" : j === n.si ? "#ffffff" : "#8a8aa0", j <= n.si ? 14 : 0), text(j + 1 + "", x, y - 11, "#ffffff88", 9)));
+            n.well && dot(n.p[1].x, n.p[1].y, 30 + Math.sin(t * 10) * 3, "#8ac8ff33", 20);
+            n.com && dot(n.com.x, n.com.y, 5, "#fff", 16);
+            let r = n.ang * Math.PI / 180;
+            g.strokeStyle = "#ffffff44", g.setLineDash([ 4, 5 ]), g.beginPath(), g.moveTo(270, 236), g.lineTo(270 + Math.sin(r) * 70, 236 - Math.cos(r) * 70), g.stroke(), g.setLineDash([]);
+            if (!n.com) {
+                let c = { x: 270, y: 236, vx: Math.sin(r) * 200, vy: -Math.cos(r) * 200, t: 0 };
+                for (let k = 0; k < 36; k++) if (csStep(n, c, 1 / 60, n.p[1].x, n.p[1].y, n.well), k % 4 === 3) dot(c.x, c.y, 1.6, "#ffffff77");
+            }
+            hero(0, 270, 236, 11), hero(1, n.p[1].x, n.p[1].y);
+            text("Stars " + n.si + " / 6", 12, 16, "#ffe7a0", 14, "left"), text("comets " + n.cl, W - 12, 16, "#fff", 13, "right");
+            text("Alex ‹ › aims, action launches · Emma moves and holds action for a gravity well", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 64) {
+            let cx = c => 60 + c * 38, cy = r => 50 + r * 38;
+            g.fillStyle = "#0a0818", g.fillRect(41, 0, 458, H), g.fillStyle = "#3a4a3a", g.fillRect(0, 0, 41, H), g.fillRect(499, 0, 41, H);
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) {
+                let v = n.tiles[r][c];
+                v > 0 ? (g.fillStyle = "rgba(255,231,160," + Math.min(1, v / 1.5) + ")", g.fillRect(cx(c) - 17, cy(r) - 17, 34, 34)) : (g.strokeStyle = "#ffffff10", g.strokeRect(cx(c) - 17, cy(r) - 17, 34, 34));
+            }
+            hero(1, n.p[1].x, n.p[1].y), dot(n.p[0].x, n.p[0].y, 13, "#8ae0ff33", 16), hero(0, n.p[0].x, n.p[0].y, 10);
+            text("Crossings " + n.k + " / " + n.need + "   " + "♥".repeat(Math.max(0, n.lives)), 12, 16, "#fff", 14, "left"), bar(W - 112, 10, 100, n.energy, "#ffe7a0"), text("light", W - 62, 28, "#ffffffaa", 10);
+            text("Alex lays light tiles (action) under Emma's feet · tiles fade · Emma crosses", W / 2, H - 8, "#ffffffcc", 11);
+        }
+        if (id === 65) {
+            [ [ 210, Et[0] ], [ 270, "#ffe7a0" ], [ 330, Et[1] ] ].forEach(([ x, c ]) => (g.fillStyle = "#ffffff0c", g.fillRect(x - 24, 0, 48, H), dot(x, 200, 18, c + "44")));
+            g.fillStyle = "#ffffff44", g.fillRect(180, 199, 180, 2);
+            for (let N of n.notes) {
+                if (N.done && !N.h) continue;
+                let y = 200 - (N.t - n.time) * 160;
+                if (y < -10 || y > 230 || N.done) continue;
+                let x = [ 210, 330, 270 ][N.l];
+                dot(x, y, N.l === 2 ? 12 : 9, N.l === 2 ? "#ffe7a0" : Et[N.l], 10), N.l === 2 && N.h[0] + N.h[1] === 1 && dot(x, y, 5, "#fff");
+            }
+            hero(0, 210, 228, 10), hero(1, 330, 228, 10);
+            text("Pip", 270, 232, "#ffe7a0aa", 10), text(a[0] + "%  (" + Math.round(n.need * 100) + "% needed)", 12, 16, "#fff", 14, "left");
+            text("Press action as your notes reach the line · middle notes: both together", W / 2, H - 4, "#ffffffcc", 11);
         }
         if (id === 36) {
             let I = n.isl, L = 110, A = 1 - n.sw;
@@ -17076,9 +18187,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     var Wh, Rv, Cv, Sp = Nt(() => {
         mo();
         wi();
-        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet", "The Heart Constellation", "First laugh", "Tether swing", "The Windmill", "The Stone Tortoise", "The Stolen Song", "The Paper Bridge", "The Lantern Stalls", "The Lantern-Boat Race", "The Paper Dragon" ],
-        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Action · Together · Alex slides the claw left and right, Emma moves it near and far. It only drops when you both press within a moment of each other. Gold prizes score three. Ten drops.", "Action · Versus · Wander while the music plays. When it stops, a chair appears: reach it and press action first. Press while the music plays and you freeze. First to five.", "Action · Together · Hold action to dive deep, let go and the sea throws you up. The deeper the dive, the higher the leap. Leap through the hoops together before the minute is up.", "Switch between left and right fins. No repeating a stroke.", "Action · Together · Alex holds action to reel. Emma keeps the rod over the fish. Keep the line's tension in the gold: too tight and it snaps, too slack and the fish runs. Land three.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Action · Versus · Each of you has your own order of kitchen stations. Run to the next one and press action. Using a station takes a moment, and while your rival is cooking there it's taken. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Action · Together · A cushion slides above the fort. Emma drops it, and whatever hangs over the edge falls away. Alex holds action to slow the slide for a moment. Stack eight.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Action · Together · Emma holds action to walk the string and leans with ‹ › to keep her balance. Alex fights the gusts with ‹ › so the kite doesn't shake her off. Reach the kite.", "Action · Versus · Each of you slaloms your own slope. Pass between the flags for a boost; miss them and you slow down. First to the bottom wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Action · Together · Alex holds action to hum, pushing nearby fireflies away from him. Fireflies shy away from the jar unless Alex's hum is pushing them. Herd them into Emma's jar before the night ends.", "Action · Versus · Take turns to aim your shout up the canyon. It bounces off the walls, and every bell it rings scores one, plus one for each bounce before it. Three shouts each.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down.", "Action · Together · The final battle. Fear: the floor falls away, but you are safe while you stay close, and a stretched tether between you sweeps the shadows away. Anger: a corrupted memory breaks only when you both press action beside it at the same moment. Silence: its attacks pass straight through. Walk to each other and press action to speak.", "Action · Together · Make the little spark laugh again. Keep the star in the air by bouncing it between you. A bounce that passes from one of you to the other makes him giggle; the same person twice gets a polite “hm.” Twelve giggles before time runs out.", "Action · Together · Bram the bridge-keeper’s islands are drifting apart. One of you holds the tether on the rail and slides it with ‹ ›; the other swings, pumps ‹ › with the swing and presses action to let go. Land on the island and you swap. A bullseye counts twice. Eight landings.", "Action · Together · Alex is the wind: move around the mill and hold action to blow, but breath runs out. Emma pitches the petal sails with ‹ › to meet the gust and the shifting crosswind. Lift the island before the wind dies.", "Action · Together · The guardian wanders the shell path. Emma holds action beside a leg to bind it with vines; with two legs bound it kneels, and Alex presses action on the glowing plate to mend it. When it rears up, step out of the dashed ring before it stomps. Mend four plates.", "Action · Together · The Silence stole the festival's song. Note lanterns drift by: catch the one whose colour glows next, in order, and the song plays back. Wrong notes sour it, and the shadow steals lanterns and hushes anyone it touches.", "Action · Together · Emma runs along the bank and presses action to lay a paper plank; soft planks tear if left too long. Alex holds his lantern on a plank and lets go once the ring reaches gold to harden it. Hold too long and it burns. Harden all ten.", "Action · Together · Emma holds action at a stall to fold its lantern and walks into moths to shoo them. Alex presses action to light folded lanterns; his flame dwindles, so relight it at the brazier. Moths snuff lit lanterns. Light all eight at once.", "Action · Together · Race the rival lantern-boat down the dark river. Alex steers. Only Emma's beam shows the rocks: she aims it with ‹ ›, or holds action to paddle faster, but the beam freezes while she paddles.", "Action · Together · The paper dragon chases you across the rooftops. Jump the chimneys and the gaps (Alex: action or up, Emma: up). Emma's action throws a paper crane that pushes the dragon back. Reach the last roof." ],
-        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "‹|Drop|›", "‹|Sit|›", "‹|Dive|›", "Left|Glide|Right", "‹|Reel|›", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "‹|Use|›", "‹|Look|›", "‹|Drop · Steady|›", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Walk|›", "‹|·|›", "‹|Rivet|›", "‹|Hum|›", "‹|Shout|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›", "‹|Together · Speak|›", "‹|·|›", "‹|Let go|›", "‹|Blow · Pitch|›", "‹|Bind · Mend|›", "‹|·|›", "‹|Fold · Harden|›", "‹|Fold · Light|›", "‹|Steer · Beam|›", "‹|Jump · Crane|›" ];
+        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet", "The Heart Constellation", "First laugh", "Tether swing", "The Windmill", "The Stone Tortoise", "The Stolen Song", "The Paper Bridge", "The Lantern Stalls", "The Lantern-Boat Race", "The Paper Dragon", "The Whispering Trees", "The Shadow Theatre", "The Sleeping Giant", "The Hollow Stag", "The Broken Highway", "The Time Elevator", "The Forgotten Café", "The Clock Tower", "The Timekeeper", "The Broken Sailboat", "The Storm Navigator", "Underwater Temple", "The Two Lighthouses", "The Deep Guardian", "The Two Versions", "The Unsent Letters", "The Rotating Apartment", "The Broken Promise", "The Silence", "The Constellation", "The Last Bridge", "The Final Melody" ],
+        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Action · Together · Alex slides the claw left and right, Emma moves it near and far. It only drops when you both press within a moment of each other. Gold prizes score three. Ten drops.", "Action · Versus · Wander while the music plays. When it stops, a chair appears: reach it and press action first. Press while the music plays and you freeze. First to five.", "Action · Together · Hold action to dive deep, let go and the sea throws you up. The deeper the dive, the higher the leap. Leap through the hoops together before the minute is up.", "Switch between left and right fins. No repeating a stroke.", "Action · Together · Alex holds action to reel. Emma keeps the rod over the fish. Keep the line's tension in the gold: too tight and it snaps, too slack and the fish runs. Land three.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Action · Versus · Each of you has your own order of kitchen stations. Run to the next one and press action. Using a station takes a moment, and while your rival is cooking there it's taken. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Action · Together · A cushion slides above the fort. Emma drops it, and whatever hangs over the edge falls away. Alex holds action to slow the slide for a moment. Stack eight.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Action · Together · Emma holds action to walk the string and leans with ‹ › to keep her balance. Alex fights the gusts with ‹ › so the kite doesn't shake her off. Reach the kite.", "Action · Versus · Each of you slaloms your own slope. Pass between the flags for a boost; miss them and you slow down. First to the bottom wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Action · Together · Alex holds action to hum, pushing nearby fireflies away from him. Fireflies shy away from the jar unless Alex's hum is pushing them. Herd them into Emma's jar before the night ends.", "Action · Versus · Take turns to aim your shout up the canyon. It bounces off the walls, and every bell it rings scores one, plus one for each bounce before it. Three shouts each.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down.", "Action · Together · The final battle. Fear: the floor falls away, but you are safe while you stay close, and a stretched tether between you sweeps the shadows away. Anger: a corrupted memory breaks only when you both press action beside it at the same moment. Silence: its attacks pass straight through. Walk to each other and press action to speak.", "Action · Together · Make the little spark laugh again. Keep the star in the air by bouncing it between you. A bounce that passes from one of you to the other makes him giggle; the same person twice gets a polite “hm.” Twelve giggles before time runs out.", "Action · Together · Bram the bridge-keeper’s islands are drifting apart. One of you holds the tether on the rail and slides it with ‹ ›; the other swings, pumps ‹ › with the swing and presses action to let go. Land on the island and you swap. A bullseye counts twice. Eight landings.", "Action · Together · Alex is the wind: move around the mill and hold action to blow, but breath runs out. Emma pitches the petal sails with ‹ › to meet the gust and the shifting crosswind. Lift the island before the wind dies.", "Action · Together · The guardian wanders the shell path. Emma holds action beside a leg to bind it with vines; with two legs bound it kneels, and Alex presses action on the glowing plate to mend it. When it rears up, step out of the dashed ring before it stomps. Mend four plates.", "Action · Together · The Silence stole the festival's song. Note lanterns drift by: catch the one whose colour glows next, in order, and the song plays back. Wrong notes sour it, and the shadow steals lanterns and hushes anyone it touches.", "Action · Together · Emma runs along the bank and presses action to lay a paper plank; soft planks tear if left too long. Alex holds his lantern on a plank and lets go once the ring reaches gold to harden it. Hold too long and it burns. Harden all ten.", "Action · Together · Emma holds action at a stall to fold its lantern and walks into moths to shoo them. Alex presses action to light folded lanterns; his flame dwindles, so relight it at the brazier. Moths snuff lit lanterns. Light all eight at once.", "Action · Together · Race the rival lantern-boat down the dark river. Alex steers. Only Emma's beam shows the rocks: she aims it with ‹ ›, or holds action to paddle faster, but the beam freezes while she paddles.", "Action · Together · The paper dragon chases you across the rooftops. Jump the chimneys and the gaps (Alex: action or up, Emma: up). Emma's action throws a paper crane that pushes the dragon back. Reach the last roof.", "Action · Together · A thread of whisper runs between you. Move so it crosses each glowing word-leaf and hold it there to hear the promise. Trees block the whisper, and the drifting hush breaks it.", "Action · Together · Alex carries the lantern, Emma the stag puppet. The shadow on the wall must match the drifting silhouette in place and in size: closer to the lantern makes it bigger.", "Action · Together · Gather fireflies from the sleeping giant\u2019s beard. Every step makes noise, so hold action to tiptoe, and stand still a moment to cup a firefly. When its eye opens, freeze. Too much noise and it wakes.", "Action · Together · Healing light climbs the stag\u2019s antlers along one path. Press action at a junction to switch where it goes, and walk into the beetles crawling down to block it. Bring all four tips into bloom.", "Action · Together · The memory taxi drives the old flyover while sections ahead crack and crumble. Alex holds action on a section to mend it. Emma stands on a crack to brace it, or holds action to freeze time while her power lasts. Three crossings.", "Action · Together · Alex drives the lift; it glides, so brake early. Emma opens the doors with action, but only when the cab is level with a floor and slow. Carry each memory to the floor of its own year before it gives up waiting.", "Action · Together · You carry one long tray between you. Both push ‹ › to walk, and each lifts your own end with up and down: tilt slides the cups. Fetch cups from the counter and serve the glowing table at its height, level.", "Action · Together · Alex swings the minute hand, Emma the heavier hour hand, both with ‹ ›. They glide. Meet on the lit hour together and press action to strike before it fades. Every chime knocks both hands on an hour.", "Action · Together · The Timekeeper\u2019s hand sweeps the whole room: press action to hop over it, or be frozen in time. Two bells light at once. Stand at them and ring both within a heartbeat of each other.", "Action · Together · Holes spring in the hull while the boat rocks you about. Alex holds action on a leak to patch it; leaks under the water take longer. Emma scoops water with action and tips it over either rail before the boat fills.", "Action · Together · Waves roll in from every side. Alex turns the bow into each one with ‹ ›. Emma holds action to reef the sail for the big white ones, but a reefed boat turns and sails slowly. Reach the harbour.", "Action · Together · Alex dives on the air hose for the temple glyphs, avoiding the eels. Emma walks the surface to keep the hose in reach and taps action to pump air. Run out of air and you surface empty-handed.", "Action · Together · Each of you swings one lighthouse beam with ‹ ›. A boat lit long enough sees the way home; lit by both beams it learns twice as fast. Fog swallows the light. Bring the boats home before they reach the rocks.", "Action · Together · Walk into the air bubble to nudge it as it rises, past the urchins, up to the glowing lock on the guardian’s chains. Its thrashing sends currents through the deep. Break all four chains.", "Action · Together · Speak for each other: Alex\u2019s controls move Emma through her night on the left, and Emma\u2019s move Alex through his on the right. Touch the glowing pair, her moment and his, within a breath of each other. Other moments are misunderstandings.", "Action · Together · Write the apology together. Alex moves the pen left and right, Emma moves it up and down. Keep it on the dotted line; drift off too long and the ink blots.", "Action · Together · Alex turns the whole apartment with ‹ › and gravity follows. Emma holds action to grip where she is while he turns. Bring both of you to the glowing door, room by room. Pink edges hurt.", "Action · Together · Two keepsakes hide under the cups and the Silence shuffles them. Alex follows the blue one, Emma the pink one. Then each of you moves your marker with ‹ › and picks with action.", "Action · Together · The room is dark. Press action to send out a pulse that shows the voices nearby, but the Silence hunts every pulse. Carry the voices back to the light in the middle.", "Action · Together · Alex aims with ‹ › and launches a comet with action. Emma walks and holds action to make a gravity well that bends it around the dark clouds. Light the six stars in the order they were born.", "Action · Together · Emma walks across the chasm. Alex flies above it and presses action to lay a light tile under her feet; tiles fade fast and his light runs low. Cross back and forth.", "Action · Together · Play the duet. Press action as your notes reach the line: Alex\u2019s lane on the left, Emma\u2019s on the right, and the golden middle notes together. Pip\u2019s three notes open and close the song." ],
+        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "‹|Drop|›", "‹|Sit|›", "‹|Dive|›", "Left|Glide|Right", "‹|Reel|›", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "‹|Use|›", "‹|Look|›", "‹|Drop · Steady|›", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Walk|›", "‹|·|›", "‹|Rivet|›", "‹|Hum|›", "‹|Shout|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›", "‹|Together · Speak|›", "‹|·|›", "‹|Let go|›", "‹|Blow · Pitch|›", "‹|Bind · Mend|›", "‹|·|›", "‹|Fold · Harden|›", "‹|Fold · Light|›", "‹|Steer · Beam|›", "‹|Jump · Crane|›", "‹|Whisper|›", "‹|Lantern · Puppet|›", "‹|Tiptoe|›", "‹|Switch · Squish|›", "‹|Mend · Brace|›", "‹|Drive · Doors|›", "‹|Carry · Lift|›", "‹|Minute · Hour|›", "‹|Hop · Ring|›", "‹|Patch · Bail|›", "‹|Helm · Reef|›", "‹|Dive · Pump|›", "‹|Left · Right beam|›", "‹|Nudge|›", "‹|Each other|›", "‹|Pen · Pen|›", "‹|Turn · Grip|›", "‹|Follow · Pick|›", "‹|Pulse · Carry|›", "‹|Launch · Well|›", "‹|Tiles · Walk|›", "‹|Duet|›" ];
     });
     function Ul() {
         window.AudioContext && (Vn || (Vn = new AudioContext, Ll = Vn.createGain(), Ll.connect(Vn.destination)), 
