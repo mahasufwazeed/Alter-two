@@ -55,7 +55,7 @@ const script = [
   [8.2, 0, "I said I'd think about selling it!"],
   [14.8, 1, "Alex, grab my hand. We catch more together."],
   [22.6, 0, "Our lamp. Our chairs. Did the whole flat fall in with us?"],
-  [26.4, 1, "The cake didn't. Of course the cake didn't."],
+  [26.4, 1, "I'm still holding the programme. Of course I am."],
   [37.2, 0, "Emma... is that ground?"],
   [39.6, 1, "Bend your knees!"],
 ];

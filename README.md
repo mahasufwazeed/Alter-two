@@ -7,7 +7,7 @@ This is an editable build of the browser game. Download [LoveVerse-Skyfall.html]
 Choose **Begin story** for the Chapter 1 prologue, **Local co-op** for two players at one keyboard or **Jump to garden** to bypass it. The prologue has three beats:
 
 1. **Five years in five memories:** short playable toys (cut the first key, carry two mugs in the rain, pack the picnic, sign one birthday card, draw a garden on a napkin). Escape skips them.
-2. **The park argument:** the directed film. Enter or Space skips it.
+2. **The park argument:** the directed film, about 41 seconds. Alex missed Emma's first exhibition, and the camera finds the residency letter she hasn't mentioned. Then the Silence acts: the music drains, the fountain and falling leaves freeze, the ground shakes and the portal opens. Enter or Space skips it. The timeline lives in `beats` in park.js; the lines are in play.js.
 3. **The fall:** skydive through the portal, steering with WASD (Emma uses the arrows in co-op). Catch gold keepsakes, dodge the drifting furniture, and fly close together to hold hands. Gold rings show where a keepsake will pass, red rings show furniture. Escape skips it.
 
 In co-op, Alex uses WASD and Space and Emma uses the arrows and Enter throughout. In solo play, Emma's part is automatic.

@@ -3,7 +3,7 @@ import { RoundedBoxGeometry as Ho } from "three/addons/geometries/RoundedBoxGeom
 import RAPIER from "@dimforge/rapier3d-compat";
 import { createSlerpVec3 } from "ecctrl/utils";
 import { resolveEcctrlAnimationState } from "./state.js";
-import { park } from "./park.js";
+import { park, beats } from "./park.js";
 import { score } from "./music.js";
 const {
   Scene: Ks,

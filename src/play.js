@@ -45,14 +45,20 @@ let world,
   loopId,
   loading = false;
 const zero = { x: 0, y: 0, z: 0 };
+// The night Alex missed Emma's first exhibition. Times match beats in park.js.
 const introLines = [
-  [0, 1, "Five years today, Alex. I ate our anniversary cake alone."],
-  [4, 0, "I was at the station. You bought a one-way ticket."],
-  [7.5, 1, "I left it on the table for a week. You never looked up."],
-  [11.2, 0, "Emma, wait. Why is your half of the star glowing?"],
-  [15.8, -1, ""],
-  [16.85, 1, "Alex! Grab my hand!"],
-  [19.9, 0, "I’ve got you."],
+  [0, 1, "You said front row. You said it twice."],
+  [3.6, 0, "The client call ran over. I came as fast as I could."],
+  [7.4, 1, "You came after everyone left. The gallery was dark, Alex."],
+  [11.2, 0, "I’m doing all of this for us."],
+  [14, 1, "Then why does “us” always come second?"],
+  [17.2, 0, "That’s not fair. You’ve been somewhere else for weeks. You don’t tell me anything anymore."],
+  [beats.envelope, -1, ""],
+  [beats.envelope + 3.2, 1, "…Maybe we just stopped talking."],
+  [28.4, 0, "Maybe."],
+  [beats.hush, -1, ""],
+  [beats.burst + 1.05, 0, "Emma! Grab my hand!"],
+  [beats.burst + 4.1, 1, "Alex!"],
 ];
 let memories, drop;
 const hits = new Set(); // keys pressed since the last frame
@@ -127,6 +133,9 @@ function beginFilm() {
 }
 function beginFall() {
   if (phase === "fall") return;
+  // Skipping the film can land mid-silence: bring the sound back and drop the film-only props.
+  score.hush(false);
+  intro.hide();
   phase = "fall";
   screen("fall");
   keys.clear();
@@ -780,18 +789,22 @@ function loop(now) {
     if (phase === "film") {
       let old = film;
       film += real;
-      if (old < 15.8 && film >= 15.8) score.burst();
-      if (old < 12 && film >= 12) score.spark();
+      if (old < beats.envelope && film >= beats.envelope) score.note(55, 3.2, 0.08);
+      if (old < beats.hush && film >= beats.hush) score.hush(true);
+      if (old < beats.burst && film >= beats.burst) {
+        score.hush(false);
+        score.burst();
+      }
       let [, who, line] = introLines.filter((a) => a[0] <= film).at(-1);
       speaker = who;
       el("speaker").textContent = names[who] || "";
       el("speaker").style.color = colors[who] || "";
       el("words").textContent = line;
       el("flash").style.opacity = Math.max(
-        0.71 * Math.exp(-Math.abs(film - 16.12) * 8),
-        soft((film - 22) / 1.01),
+        0.71 * Math.exp(-Math.abs(film - (beats.burst + 0.32)) * 8),
+        soft((film - (beats.end - 1.25)) / 1.01),
       );
-      if (film >= 23.25) {
+      if (film >= beats.end) {
         beginFall();
         el("flash").style.opacity = 1;
         return;

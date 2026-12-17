@@ -7,6 +7,11 @@ const sat = (x) => Math.min(1, Math.max(0, x)),
     x = sat(x);
     return x * x * (3 - 2 * x);
   };
+// The park film's timeline in seconds: the argument, the envelope, the silence, the portal, the fall.
+// Everything from the portal on keeps the earlier film's spacing, shifted by the longer argument.
+export const beats = { envelope: 22, hush: 30.6, burst: 33.6, end: 41.05 };
+const B = beats.burst,
+  H = beats.hush;
 export function park(actors, glow, shadowTex, skin) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(39, 1, 0.025, 180);
@@ -325,25 +330,124 @@ export function park(actors, glow, shadowTex, skin) {
   const dust = new T.InstancedMesh(leaf, new T.MeshBasicMaterial({ color: 0xffefb4 }), 260);
   portal.add(dust);
   const flash = at(new T.PointLight(0x64ceff, 0, 7), 0, 1.42, -0.56);
-  const pendant = at(new T.Group(), 0, 1.14, 0);
+  // The fountain behind the pair. Its water is the first thing the Silence stops.
+  const spout = V(0, 0.9, -2.4);
+  const stone = new T.MeshLambertMaterial({ color: 0x8c6c72 });
+  for (let [geo, y] of [
+    [new T.CylinderGeometry(0.7, 0.76, 0.3, 28), 0.15],
+    [new T.CylinderGeometry(0.08, 0.12, 0.72, 12), 0.5],
+    [new T.CylinderGeometry(0.26, 0.17, 0.08, 20), 0.86],
+  ]) {
+    const m = at(new T.Mesh(geo, stone), spout.x, y, spout.z);
+    m.castShadow = m.receiveShadow = true;
+  }
+  const pool = at(
+    new T.Mesh(new T.CircleGeometry(0.64, 28), new T.MeshBasicMaterial({ color: 0xc9a2c4 })),
+    spout.x,
+    0.302,
+    spout.z,
+  );
+  pool.rotation.x = -PI / 2;
+  const drops = new T.InstancedMesh(
+    ball,
+    new T.MeshBasicMaterial({ color: 0xeef7ff, transparent: true, opacity: 0.85 }),
+    120,
+  );
+  scene.add(drops);
+  // Each drop: launch angle, horizontal speed, upward speed and flight time to the pool.
+  const jets = Array.from({ length: 120 }, (_, j) => {
+    const centre = j % 3 === 0,
+      h = centre ? 0.07 : 0.5 + 0.08 * sin(j),
+      up = centre ? 2.4 : 1.4;
+    return [j * 2.39, h, up, (up + Math.sqrt(up * up + 16 * 0.6)) / 8];
+  });
+  // Paper props for the film: Emma's exhibition programme and the residency letter in her bag.
+  function paper(w, h, draw) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const map = new T.CanvasTexture(c);
+    map.colorSpace = T.SRGBColorSpace;
+    return new T.MeshLambertMaterial({ map, side: T.DoubleSide });
+  }
+  const emma = actors[1];
+  const programme = at(
+    new T.Mesh(
+      new T.PlaneGeometry(0.15, 0.21),
+      paper(150, 210, (g, w, h) => {
+        g.fillStyle = "#f4ecdc";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#5a2f4f";
+        g.fillRect(0, 0, w, 46);
+        g.fillStyle = "#e88a6e";
+        g.fillRect(28, 66, 94, 70);
+        g.fillStyle = "#f6c77a";
+        g.beginPath();
+        g.arc(92, 90, 16, 0, tau);
+        g.fill();
+        g.textAlign = "center";
+        g.fillStyle = "#f4ecdc";
+        g.font = "bold 22px Georgia, serif";
+        g.fillText("EMMA", w / 2, 31);
+        g.fillStyle = "#4a2a3f";
+        g.font = "15px Georgia, serif";
+        g.fillText("First Exhibition", w / 2, 164);
+        g.font = "12px Georgia, serif";
+        g.fillText("Tonight · 7 pm", w / 2, 186);
+      }),
+    ),
+    0.078,
+    -0.6,
+    0.03,
+    emma.arms[1],
+  );
+  programme.rotation.set(0.15, PI / 2, 0);
+  const bag = at(new T.Group(), 0.4, 0.04, -0.06, emma.body);
+  at(new T.Mesh(new T.BoxGeometry(0.07, 0.17, 0.22), new T.MeshLambertMaterial({ color: 0x6b3b30 })), 0, 0, 0, bag);
+  at(new T.Mesh(new T.BoxGeometry(0.02, 0.5, 0.02), new T.MeshLambertMaterial({ color: 0x4e2a24 })), -0.03, 0.3, 0, bag).rotation.x = 0.18;
+  const letter = at(new T.Group(), 0, 0.07, 0.02, bag);
+  at(new T.Mesh(new T.BoxGeometry(0.008, 0.1, 0.15), new T.MeshLambertMaterial({ color: 0xefe4cc })), 0, 0, 0, letter);
   at(
     new T.Mesh(
-      new T.OctahedronGeometry(0.098),
-      new T.MeshStandardMaterial({ color: 0xffc84a, emissive: 0xb6751a }),
+      new T.PlaneGeometry(0.15, 0.1),
+      paper(240, 160, (g, w, h) => {
+        g.fillStyle = "#f2e7cf";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#c9b48e";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(w / 2, h * 0.55);
+        g.lineTo(w, 0);
+        g.stroke();
+        g.fillStyle = "#a3283a";
+        g.beginPath();
+        g.arc(w / 2, h * 0.55, 15, 0, tau);
+        g.fill();
+        g.fillStyle = "#3d2a30";
+        g.textAlign = "center";
+        g.font = "bold 19px Georgia, serif";
+        g.fillText("Studio Residency", w / 2, 118);
+        g.font = "15px Georgia, serif";
+        g.fillText("Offer of placement · Emma", w / 2, 142);
+      }),
     ),
+    0.0045,
     0,
     0,
-    0,
-    pendant,
-  );
-  at(
-    new T.Mesh(new T.TorusGeometry(0.126, 0.012, 6, 40), new T.MeshBasicMaterial({ color: 0xffefac })),
-    0,
-    0,
-    0,
-    pendant,
-  );
-  halo(0, 0, 0, 0.77, 0xffab3a, 0.8, pendant);
+    letter,
+  ).rotation.y = PI / 2;
+  const letterPos = new T.Vector3(),
+    letterNormal = new T.Vector3(),
+    headPos = new T.Vector3();
+  function hide() {
+    programme.visible = bag.visible = false;
+  }
+  // Frozen clocks for the fountain and the falling leaves.
+  let lastClock = null,
+    waterTime = 0,
+    leafTime = 0;
   const details = actors.map((p, i) => {
     scene.add(p.base, p.shadow);
     const eyes = p.head.children.filter((a) => a.position.z > 0.23);
@@ -357,19 +461,35 @@ export function park(actors, glow, shadowTex, skin) {
     let home = t < 0,
       q = home ? clock : t;
     time.value = clock;
-    let burst = home ? 0 : ease((t - 15.8) / 0.69),
-      pull = home ? 0 : ease((t - 19.9) / 2.57);
+    let burst = home ? 0 : ease((t - B) / 0.69),
+      pull = home ? 0 : ease((t - (B + 4.1)) / 2.57);
     portal.visible = burst > 0;
-    portal.scale.setScalar(0.001 + burst * (1 + 0.025 * sin(q * 4) + ease((q - 21.3) / 1.8) * 1.56));
+    portal.scale.setScalar(0.001 + burst * (1 + 0.025 * sin(q * 4) + ease((q - (B + 5.5)) / 1.8) * 1.56));
     portal.rotation.z = q * 0.43;
     flash.intensity = burst * (15 + sin(q * 8) * 3);
-    pendant.visible = t > 11 && t < 16.6;
-    pendant.position.set(
-      0.48 * (1 - ease((q - 11) / 3)),
-      1.13 + ease((q - 12.7) / 2.8) * 0.48,
-      -ease((q - 13) / 2.8) * 1.4,
-    );
-    pendant.rotation.y = q * 2.3;
+    // The Silence acts in order: the fountain stops, then the leaves hang still, then the ground shakes.
+    let dt = lastClock === null ? 0 : Math.min(0.1, Math.max(0, clock - lastClock));
+    lastClock = clock;
+    if (home || t < H + 0.5) waterTime += dt;
+    if (home || t < H + 1.3) leafTime += dt;
+    const drain = home ? 0 : ease((t - (B + 0.6)) / 2.2);
+    jets.forEach(([angle, speed, up, flight], j) => {
+      const s = ((waterTime * 0.9 + j / jets.length) % 1) * flight;
+      dummy.position
+        .set(cos(angle) * speed * s, up * s - 4 * s * s, sin(angle) * speed * s)
+        .add(spout)
+        .lerp(particleTarget.set(0, 1.62, -1.4), drain * (0.6 + 0.4 * sin(j * 1.7) ** 2));
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.setScalar(0.018 * (1 - drain * 0.5));
+      dummy.updateMatrix();
+      drops.setMatrixAt(j, dummy.matrix);
+    });
+    drops.instanceMatrix.needsUpdate = true;
+    programme.visible = !home && burst < 0.5;
+    bag.visible = !home && pull < 0.5;
+    // Emma half-draws the letter while the camera finds it, then lets it drop back.
+    const env = beats.envelope;
+    letter.position.y = 0.07 + 0.075 * (ease((t - env - 0.2) / 1.2) - ease((t - env - 2.4) / 0.8));
     for (let j = 0; j < 260 && burst; j++) {
       let a = j * 2.39 + q * (0.5 + (j % 4) * 0.14),
         h = (q * 0.63 + j * 0.72) % 1,
@@ -382,23 +502,23 @@ export function park(actors, glow, shadowTex, skin) {
     }
     if (burst) dust.instanceMatrix.needsUpdate = true;
     seeds.forEach(([x, y, z, l], j) => {
-      let h = (y + 60 - ((clock * 0.41) % 6)) % 6,
+      let h = (y + 60 - ((leafTime * 0.41) % 6)) % 6,
         a = j + q * (1 + burst * 3);
       dummy.position
-        .set(x + sin(clock + j) * 0.45, h, z)
+        .set(x + sin(leafTime + j) * 0.45, h, z)
         .lerp(particleTarget.set(cos(a) * 1.68, 1.6 + sin(a) * 1.68, -1.27), burst * 0.65);
-      dummy.rotation.set(clock * 2 + j, j, clock + 2 * j);
+      dummy.rotation.set(leafTime * 2 + j, j, leafTime + 2 * j);
       dummy.scale.set(l, 0.16 * l, 0.56 * l);
       dummy.updateMatrix();
       motes.setMatrixAt(j, dummy.matrix);
     });
     motes.instanceMatrix.needsUpdate = true;
     actors.forEach((p, i) => {
-      let hand = home ? 0 : ease((q - 18.25) / 1.65);
+      let hand = home ? 0 : ease((q - (B + 2.45)) / 1.65);
       let side = p.side,
         d = details[i],
         speaking = speaker === i,
-        angry = t < 11,
+        angry = t < beats.envelope,
         lean = speaking ? 0.065 * sin(q * 4) : 0;
       p.base.position.set(
         side * ((home ? 0.97 : 0.89) + burst * 0.27 - hand * 0.36) * (1 - 0.78 * pull),
@@ -413,7 +533,8 @@ export function park(actors, glow, shadowTex, skin) {
       p.body.rotation.x = lean + (speaking ? 0.08 : 0) - burst * 0.16;
       p.head.rotation.set(
         (speaking ? 0.084 * sin(q * 6) : 0.04 * sin(q * 2 + i)) +
-          (i && t > 7 && t < 11 ? 0.125 : 0) -
+          (!home && i && t > beats.envelope && t < beats.envelope + 1.8 ? 0.36 : 0) +
+          (!home && t > beats.envelope + 3.2 && t < B ? 0.1 : 0) -
           burst * 0.19,
         -side * 0.15 + 0.09 * sin(q * 2 + i),
         0.07 * sin(q + i),
@@ -430,9 +551,10 @@ export function park(actors, glow, shadowTex, skin) {
         a.rotation.x = -(
           0.13 +
           (speaking ? 0.72 + 0.41 * sin(q * 4 + k) : 0.06) +
-          (!home && i && k === 0 && q > 10 && q < 16 ? 1.0 : 0) +
           burst * 0.52
         );
+        // Emma's near hand keeps the programme low and steady until she reaches for Alex.
+        if (!home && i && k === 1 && programme.visible) a.rotation.x = -(0.34 + 0.03 * sin(q * 2)) - burst * 0.52;
         if (dir === side) {
           a.rotation.z += (dir * 1.57 - a.rotation.z) * hand;
           a.rotation.x *= 1 - hand;
@@ -450,23 +572,57 @@ export function park(actors, glow, shadowTex, skin) {
       a = [-shift + 0.24 * sin(q * 0.17) + mx * 0.28, 1.46 + my * 0.16, 5.65 + 0.12 * cos(q * 0.23)];
       b = [-shift, portrait ? -0.31 : 1.18, 0];
       f = portrait ? 59 : 38;
-    } else if (t < 4) {
-      a = [-1.16 + 0.22 * t, 1.65, 5.86 - t * 0.34];
-      b = [0, 1.24, 0];
-    } else if (t < 7.5) {
-      a = [0.98, 1.67, 1.93 - 0.05 * (t - 4)];
-      b = [-0.58, 1.47, 0];
-      f = 35;
-    } else if (t < 11.2) {
-      a = [-1.07, 1.67, 1.74 + 0.039 * (t - 7.5)];
-      b = [0.58, 1.5, 0];
-      f = 35;
-    } else if (t < 15.8) {
-      a = [0.33, 1.48, 3.92 - (t - 11.2) * 0.37];
-      b = [0.1, 1.36, -0.28];
-      f = 39;
+    } else if (t < B) {
+      // Over-the-shoulder singles follow the speaker; [start, shot, offset into the shot's drift].
+      const cut = [
+        [0, "wide", 0],
+        [3.6, "alex", 0],
+        [7.4, "emma", 0],
+        [11.2, "alex", 1.2],
+        [14, "emma", 1.2],
+        [17.2, "two", 0],
+        [beats.envelope, "letter", 0],
+        [beats.envelope + 3.2, "emma", 2.4],
+        [28.4, "alex", 2.4],
+        [H, "still", 0],
+      ].filter((c) => c[0] <= t).at(-1);
+      const u = t - cut[0] + cut[2];
+      if (cut[1] === "wide") {
+        a = [-1.16 + 0.22 * u, 1.65, 5.86 - u * 0.34];
+        b = [0, 1.24, 0];
+      } else if (cut[1] === "alex") {
+        a = [0.98, 1.67, 1.93 - 0.05 * u];
+        b = [-0.58, 1.47, 0];
+        f = 35;
+      } else if (cut[1] === "emma") {
+        a = [-1.07, 1.67, 1.74 + 0.039 * u];
+        b = [0.58, 1.5, 0];
+        f = 35;
+      } else if (cut[1] === "two") {
+        a = [0.33, 1.48, 3.92 - u * 0.3];
+        b = [0.1, 1.36, -0.28];
+        f = 39;
+      } else if (cut[1] === "letter") {
+        // Find the envelope in her bag, then rise to her face as she looks across at Alex.
+        emma.base.updateMatrixWorld(true);
+        letter.getWorldPosition(letterPos);
+        letterNormal.set(1, 0, 0).transformDirection(bag.matrixWorld);
+        emma.head.getWorldPosition(headPos);
+        const up = ease((u - 1.7) / 1.3),
+          dist = 0.62 - 0.08 * ease(u / 1.6) + 0.95 * up;
+        const look = letterPos.clone().lerp(headPos, up * 0.75);
+        a = look.clone().addScaledVector(letterNormal, dist).add(V(0, 0.1 + 0.15 * up, 0)).toArray();
+        b = look.toArray();
+        f = 33;
+      } else {
+        // The silence: a held wide shot while the world stops, then the ground starts to shake.
+        const quake = ease((u - 2) / 1) * 0.04;
+        a = [quake * sin(q * 31), 1.45 + quake * cos(q * 27), 5.2 + u * 0.09];
+        b = [0, 1.3, -1.2];
+        f = 40;
+      }
     } else {
-      a = [sin(q * 26) * 0.05 * (1 - burst), 1.51, 5.46 - (q - 16) * 0.12 - ease((q - 21) / 2.3) * 6.1];
+      a = [sin(q * 26) * 0.05 * (1 - burst), 1.51, 5.46 - (q - (B + 0.2)) * 0.12 - ease((q - (B + 5.2)) / 2.3) * 6.1];
       b = [0, 1.47, -1.8];
       f = 42 + pull * 11;
     }
@@ -476,5 +632,5 @@ export function park(actors, glow, shadowTex, skin) {
     cam.position.set(...a);
     cam.lookAt(...b);
   }
-  return { frame, scene, cam, details };
+  return { frame, hide, scene, cam, details };
 }

@@ -73,14 +73,25 @@ with sync_playwright() as pw:
     check('Two mugs in the rain')
     press('Escape')
     frames(4,500)
-    check('I ate our anniversary cake alone')
+    check('You said front row')
+    capture('argument')
+    # The film runs about 41 seconds; wait for the envelope, the silence, then the portal.
     # The prologue clock can lose one tick while the park is first drawn.
-    for _ in range(43):
-        if 'I’ve got you.' in page.locator('body').inner_text():
+    for _ in range(50):
+        if page.locator('#words').inner_text().strip()=='' and 'Maybe' not in page.locator('body').inner_text():
+            break
+        frames(1,500)
+    frames(3,500)
+    capture('envelope')
+    # About 9 seconds later the Silence has frozen the fountain and the leaves.
+    frames(17,500)
+    capture('silence')
+    for _ in range(40):
+        if page.locator('#words').inner_text().strip()=='Alex!':
             break
         frames(1,500)
     capture('portal')
-    check('I’ve got you.')
+    assert page.locator('#words').inner_text().strip()=='Alex!'
     # Beat 3: the film hands over to the fall through the portal.
     frames(7,500)
     frames(12,500)

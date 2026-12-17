@@ -61,6 +61,10 @@ export const score = {
   tick,
   note,
   stop: () => ctx?.close(),
+  // The Silence drains the score; the portal brings it back.
+  hush: (on) => {
+    if (ctx && enabled) bus.gain.setTargetAtTime(on ? 0.012 : 0.43, ctx.currentTime, on ? 0.35 : 0.04);
+  },
   spark: () => [74, 81, 86, 90].forEach((m, i) => note(m, 2, 0.14, i * 0.103)),
   burst: () => {
     note(68, 2.6, 0.38, 0, 0.07);
