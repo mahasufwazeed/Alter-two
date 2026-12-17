@@ -1236,7 +1236,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             assist: !1,
             contrast: !1,
             sub: 1,
-            speech: !1,
+            speech: !0,
             bind: Zl,
             slot: 1,
             touch: typeof matchMedia < "u" && matchMedia("(pointer:coarse)").matches
@@ -1580,6 +1580,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             P: "Pip",
             G: "The Gardener",
             S: "The Silence",
+            B: "Bram",
             "*": ""
         };
     });
@@ -2019,7 +2020,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     // Which pet each co-op mission unlocks (by game id), and the chapter each mission belongs to.
     RT_UNLOCK = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 29: 5, 33: 6, 34: 7 }, RT_CH = { 23: 0, 24: 1, 25: 2, 26: 3, 27: 4, 28: 4, 29: 5, 30: 5, 31: 6, 32: 6, 33: 6, 34: 7, 35: 7 },
     // Ten older games rebuilt on the real-time engine, each with a mechanic no other game uses.
-    RT_REMADE = [ 3, 4, 5, 7, 12, 14, 17, 18, 20, 21 ], rtId = id => id >= 23 || RT_REMADE.includes(id),
+    RT_REMADE = [ 3, 4, 5, 7, 12, 14, 17, 18, 20, 21, 36 ], rtId = id => id >= 23 || RT_REMADE.includes(id),
     RT_STATIONS = [ { x: 90, y: 70, n: "Eggs" }, { x: 270, y: 70, n: "Pan" }, { x: 450, y: 70, n: "Toast" }, { x: 270, y: 215, n: "Serve" } ],
     RT_ORB = [ [ "vines", "#7fe08a" ], [ "lantern", "#ffd36b" ], [ "rewind", "#7fc8ff" ], [ "accelerate", "#ffa05c" ], [ "mirrors", "#e8e8ff" ] ],
     // The portrait duel: Alex paints Emma (her bun on top), Emma paints Alex (his curls).
@@ -2036,6 +2037,17 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     function rtPrize() {
         return { x: 60 + Math.random() * 420, z: .1 + Math.random() * .8, g: Math.random() < .25, vx: (Math.random() - .5) * [ 0, 18, 36 ][dfLevel] };
+    }
+    // Tether swing: a floating island somewhere below the rail, drifting a little faster on harder levels.
+    function rtIsland() {
+        return { x: 340 + Math.random() * 160, y: 140 + Math.random() * 75, w: [ 90, 76, 68 ][dfLevel], vx: (Math.random() < .5 ? -1 : 1) * [ 10, 22, 34 ][dfLevel] };
+    }
+    // Where a released swinger would cross the island's height, from this angle and spin.
+    function swingLand(n, th, om) {
+        let L = 110, x = n.ax + L * Math.sin(th), y = 30 + L * Math.cos(th), vx = L * om * Math.cos(th), vy = -L * om * Math.sin(th), h = n.isl.y - y, d = vy * vy + 2 * 500 * h;
+        if (d < 0) return null;
+        let tt = (-vy + Math.sqrt(d)) / 500;
+        return x + vx * tt;
     }
     function rtInit(n) {
         let id = n.id;
@@ -2074,6 +2086,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         if (id === 18) n.gseq = Array.from({ length: 45 }, () => (Math.random() - .5) * 160), n.sl = [ 0, 1 ].map(() => ({ x: 135, d: 0, v: 120, gk: 0 }));
         if (id === 20) n.p[0].x = 150, n.p[0].y = 125, n.p[1].x = 390, n.p[1].y = 125, n.flies = Array.from({ length: 16 }, () => ({ x: 40 + Math.random() * 460, y: 30 + Math.random() * 190, vx: 0, vy: 0 })), n.got = 0, n.need = [ 9, 11, 13 ][dfLevel], n.limit = 75;
         if (id === 21) n.turn = 0, n.shots = [ 0, 0 ], n.aim = 0, n.echo = null, n.bells = Array.from({ length: 3 }, () => ({ x: 60 + Math.random() * 420, y: 30 + Math.random() * 120 }));
+        if (id === 36) n.sw = 1, n.ax = 150, n.th = -.9, n.om = 0, n.fly = null, n.landed = 0, n.misses = 0, n.isl = rtIsland(), n.lim = [ 6, 5, 4 ][dfLevel];
         if (id === 30) n.lanes = [ 0, 1 ].map(() => ({ phase: "aim", power: 0, dir: 1, x: 40, t: 0, bounces: 0, throws: 0, whistle: !1, wait: 0, total: 0 }));
         return n;
     }
@@ -2109,7 +2122,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         n.time += dt, n.shake = Math.max(0, n.shake - dt), n.fx = n.fx.filter(f => (f.t -= dt) > 0);
         let id = n.id, sp = n.sp, a = n.scores, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pop = (x, y, c, txt) => {
             // Every pop is also a feedback event: hit, soft (a miss or a nudge) or score.
-            let soft = [ "miss", "missed", "not yet", "closer", "together!", "needs Alex", "hm.", "frozen", "the spark sighs", "ready", "too early!", "too far", "taken!", "wrong station", "got away", "needs both" ].includes(txt), k = soft ? "soft" : c === "#ff7b7b" ? "hit" : "score";
+            let soft = [ "miss", "missed", "not yet", "closer", "together!", "needs Alex", "hm.", "frozen", "the spark sighs", "ready", "too early!", "too far", "taken!", "wrong station", "got away", "needs both", "swap!" ].includes(txt), k = soft ? "soft" : c === "#ff7b7b" ? "hit" : "score";
             k === "hit" && (n.freeze = .07, n.hitFlash = .18), n.sfx.push({ k, x }), n.fx.push({ x, y, c, txt, t: .8 });
         }, walk = (i, q, v, top = 12, bottom = RT_H - 12) => {
             let pl = n.p[i], m = Math.hypot(q.x, q.y) || 1;
@@ -2513,6 +2526,25 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             n.shots.every(v => v >= 3) && (n.over = !0, n.won = !0, n.say = a[0] === a[1] ? "Level at " + a[0] + ". The canyon echoes both of you." : Qt[+(a[1] > a[0])] + " rings the most bells, " + Math.max(...a) + " to " + Math.min(...a) + ".");
         }
+        if (id === 36) {
+            // Tether swing: one of you holds the tether on the rail, the other swings. Pump with the swing, let go to fly to the island. Land, and you swap.
+            let A = 1 - n.sw, L = 110, I = n.isl;
+            I.x += I.vx * dt, (I.x < 300 || I.x > 510) && (I.vx *= -1, I.x = cl(I.x, 300, 510));
+            n.ax = cl(n.ax + inp[A].x * 150 * dt, 40, 190);
+            if (!n.fly) {
+                let push = inp[n.sw].x * Math.cos(n.th) * 2.4;
+                n.om += (-500 / L * Math.sin(n.th) + push) * dt, n.om *= 1 - .08 * dt, n.th += n.om * dt, n.th = cl(n.th, -1.5, 1.5);
+                inp[n.sw].hit && (n.fly = { x: n.ax + L * Math.sin(n.th), y: 30 + L * Math.cos(n.th), vx: L * n.om * Math.cos(n.th), vy: -L * n.om * Math.sin(n.th) }, n.sfx.push({ k: "tick", x: n.fly.x }));
+            } else {
+                let F = n.fly, py = F.y;
+                F.vy += 500 * dt, F.x += F.vx * dt, F.y += F.vy * dt;
+                if (F.vy > 0 && py <= I.y && F.y >= I.y && Math.abs(F.x - I.x) < I.w / 2) {
+                    n.landed++, a[0] = a[1] = n.landed, pop(F.x, I.y - 24, Et[n.sw], Math.abs(F.x - I.x) < 10 ? "bullseye!" : "landed!"), Math.abs(F.x - I.x) < 10 && (a[0] = a[1] = ++n.landed);
+                    n.sw = 1 - n.sw, n.fly = null, n.th = -.9, n.om = 0, n.ax = 150, n.isl = rtIsland(), pop(150, 50, "#ffffffaa", "swap!"), n.sfx.push({ k: "say", x: 270 });
+                } else if (F.y > RT_H + 20 || F.x < -20 || F.x > RT_W + 20) n.misses++, n.shake = .25, pop(cl(F.x, 20, RT_W - 20), RT_H - 20, "#ff7b7b", "fell!"), n.freeze = 0, n.fly = null, n.th = -.9, n.om = 0;
+            }
+            (n.landed >= 8 || n.misses >= n.lim) && (n.over = !0, n.won = n.landed >= 8, n.say = n.won ? "Eight landings. The islands stop drifting, as if they’ve decided to stay." : "The islands drift out of reach. " + n.landed + " of 8 landings.");
+        }
         n.over && !n.endSfx && (n.endSfx = 1, n.sfx.push({ k: n.won ? "win" : "lose", x: 270 }));
     }
     // The partner or rival in single player. Returns held buttons like a real player would.
@@ -2681,6 +2713,18 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             Math.abs(n.aim - n.aiAim) > .03 ? n.aim < n.aiAim ? h.r = !0 : h.l = !0 : h.act = !n.prevAct[i];
             break;
 
+          case 36:
+            if (i === n.sw) {
+                if (n.fly) break;
+                // Pump with the swing until a release would land on the island, then let go.
+                let x = swingLand(n, n.th, n.om), off = x === null ? 999 : x - n.isl.x;
+                Math.abs(off) < n.isl.w * (.18 + .25 * (1 - skill)) && n.om > 0 && Math.random() < skill * 2 ? h.act = !n.prevAct[i] : n.om > .3 ? h.r = !0 : n.om < -.3 && (h.l = !0), Math.abs(n.om) <= .3 && (n.th < 0 ? h.r = !0 : h.l = !0);
+            } else {
+                let tx = Math.max(40, Math.min(190, n.isl.x - 150));
+                Math.abs(n.ax - tx) > 8 && (n.ax < tx ? h.r = !0 : h.l = !0);
+            }
+            break;
+
           case 34:
             {
                 let d = Math.hypot(me.x - o.x, me.y - o.y);
@@ -2722,7 +2766,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     function rtDraw(n, g) {
         let id = n.id, t = n.time, W = RT_W, H = RT_H, a = n.scores;
         g.save(), n.shake && g.translate((Math.random() - .5) * 26 * n.shake, (Math.random() - .5) * 26 * n.shake);
-        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ], 3: [ "#5b2b4f", "#2a1426" ], 4: [ "#3a2d5c", "#1b1530" ], 5: [ "#7ec8e8", "#1b4f7a" ], 7: [ "#4f8fb0", "#1d4058" ], 12: [ "#7a5038", "#3d271b" ], 14: [ "#5a3d58", "#2c1d2b" ], 17: [ "#8fc7ef", "#e8c7a8" ], 18: [ "#f2dbe6", "#c7a3c2" ], 20: [ "#14241c", "#060c09" ], 21: [ "#a0603c", "#4a2a1a" ], 34: n.phase === 2 ? [ "#0c0c14", "#000" ] : n.phase === 1 ? [ "#3b1530", "#160812" ] : [ "#1a1740", "#07061a" ], 35: [ "#2b2f6a", "#5b3d6a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
+        let th = { 23: [ "#4a3358", "#22172f" ], 24: [ "#2f5a40", "#173322" ], 25: [ "#1d1a40", "#43233a" ], 26: [ "#10202b", "#05090f" ], 27: [ "#23395a", "#0f1828" ], 28: [ "#33284c", "#161024" ], 29: [ "#2d5f7a", "#163447" ], 30: [ "#1d2f55", "#0c1730" ], 31: [ "#5a4236", "#2e2019" ], 32: [ "#3d3550", "#1d1828" ], 33: [ "#2f2a52", "#12102a" ], 36: [ "#9fd7f2", "#4a8fb8" ], 3: [ "#5b2b4f", "#2a1426" ], 4: [ "#3a2d5c", "#1b1530" ], 5: [ "#7ec8e8", "#1b4f7a" ], 7: [ "#4f8fb0", "#1d4058" ], 12: [ "#7a5038", "#3d271b" ], 14: [ "#5a3d58", "#2c1d2b" ], 17: [ "#8fc7ef", "#e8c7a8" ], 18: [ "#f2dbe6", "#c7a3c2" ], 20: [ "#14241c", "#060c09" ], 21: [ "#a0603c", "#4a2a1a" ], 34: n.phase === 2 ? [ "#0c0c14", "#000" ] : n.phase === 1 ? [ "#3b1530", "#160812" ] : [ "#1a1740", "#07061a" ], 35: [ "#2b2f6a", "#5b3d6a" ] }[id], bg = g.createLinearGradient(0, 0, 0, H);
         bg.addColorStop(0, th[0]), bg.addColorStop(1, th[1]), g.fillStyle = bg, g.fillRect(-20, -20, W + 40, H + 40);
         let dot = (x, y, r, c, glow = 0) => {
             g.beginPath(), g.arc(x, y, Math.max(.5, r), 0, Math.PI * 2), g.fillStyle = c, g.shadowColor = c, g.shadowBlur = glow, g.fill(), g.shadowBlur = 0;
@@ -2932,6 +2976,25 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             hero(n.turn, 270, 232, 11);
             text(Qt[0] + " " + a[0] + " · " + n.shots[0] + "/3", 18, 24, Et[0], 13, "left"), text(Qt[1] + " " + a[1] + " · " + n.shots[1] + "/3", W - 18, 24, Et[1], 13, "right");
             text(Qt[n.turn] + " aims · bounces score extra", W / 2, 24, "#fff", 12);
+        }
+        if (n.bark && performance.now() < n.bark.until) {
+            let who = wu[n.bark.c] || "", msg = (who ? who + ": " : "") + n.bark.s;
+            g.font = "700 12px Nunito, sans-serif";
+            let w = Math.min(W - 20, g.measureText(msg).width + 22);
+            g.fillStyle = "#120c1fcc", g.beginPath(), g.roundRect ? g.roundRect(W / 2 - w / 2, 46, w, 22, 11) : g.rect(W / 2 - w / 2, 46, w, 22), g.fill();
+            text(msg, W / 2, 57, n.bark.c === "A" ? Et[0] : n.bark.c === "E" ? Et[1] : n.bark.c === "B" ? "#d9c3a0" : "#ffe7a0", 12);
+        }
+        if (id === 36) {
+            let I = n.isl, L = 110, A = 1 - n.sw;
+            for (let k = 0; k < 6; k++) dot((k * 113 + t * 8) % (W + 60) - 30, 60 + (k * 37) % 120, 18 + k % 3 * 6, "#ffffff22");
+            g.fillStyle = "#6b5440", g.fillRect(30, 26, 170, 6);
+            g.fillStyle = "#5fae6a", g.beginPath(), g.ellipse(I.x, I.y + 6, I.w / 2, 10, 0, 0, Math.PI * 2), g.fill(), g.fillStyle = "#8a6a4a", g.beginPath(), g.moveTo(I.x - I.w / 2 + 4, I.y + 10), g.lineTo(I.x, I.y + 40), g.lineTo(I.x + I.w / 2 - 4, I.y + 10), g.fill();
+            dot(I.x, I.y + 2, 4, "#ffd36b", 8);
+            let sx = n.fly ? n.fly.x : n.ax + L * Math.sin(n.th), sy = n.fly ? n.fly.y : 30 + L * Math.cos(n.th);
+            g.strokeStyle = "#ffe7a0", g.shadowColor = "#ffd36b", g.shadowBlur = 10, g.lineWidth = n.fly ? 1 : 2.5, g.setLineDash(n.fly ? [ 3, 6 ] : []), g.beginPath(), g.moveTo(n.ax, 30), g.lineTo(sx, sy), g.stroke(), g.setLineDash([]), g.shadowBlur = 0;
+            hero(A, n.ax, 18, 11), hero(n.sw, sx, sy, 12);
+            text("Landings " + n.landed + " / 8", 300, 16, "#fff", 14, "left"), text("Falls " + n.misses + " / " + n.lim, W - 12, 16, "#8a2338", 13, "right");
+            text(Qt[A] + " moves the rail · " + Qt[n.sw] + " pumps ‹ › and lets go", W / 2, H - 8, "#ffffffcc", 11);
         }
         if (id === 34) {
             let P = n.p, dist = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y);
@@ -16643,9 +16706,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     var Wh, Rv, Cv, Sp = Nt(() => {
         mo();
         wi();
-        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet", "The Heart Constellation", "First laugh" ],
-        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Action · Together · Alex slides the claw left and right, Emma moves it near and far. It only drops when you both press within a moment of each other. Gold prizes score three. Ten drops.", "Action · Versus · Wander while the music plays. When it stops, a chair appears: reach it and press action first. Press while the music plays and you freeze. First to five.", "Action · Together · Hold action to dive deep, let go and the sea throws you up. The deeper the dive, the higher the leap. Leap through the hoops together before the minute is up.", "Switch between left and right fins. No repeating a stroke.", "Action · Together · Alex holds action to reel. Emma keeps the rod over the fish. Keep the line's tension in the gold: too tight and it snaps, too slack and the fish runs. Land three.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Action · Versus · Each of you has your own order of kitchen stations. Run to the next one and press action. Using a station takes a moment, and while your rival is cooking there it's taken. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Action · Together · A cushion slides above the fort. Emma drops it, and whatever hangs over the edge falls away. Alex holds action to slow the slide for a moment. Stack eight.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Action · Together · Emma holds action to walk the string and leans with ‹ › to keep her balance. Alex fights the gusts with ‹ › so the kite doesn't shake her off. Reach the kite.", "Action · Versus · Each of you slaloms your own slope. Pass between the flags for a boost; miss them and you slow down. First to the bottom wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Action · Together · Alex holds action to hum, pushing nearby fireflies away from him. Fireflies shy away from the jar unless Alex's hum is pushing them. Herd them into Emma's jar before the night ends.", "Action · Versus · Take turns to aim your shout up the canyon. It bounces off the walls, and every bell it rings scores one, plus one for each bounce before it. Three shouts each.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down.", "Action · Together · The final battle. Fear: the floor falls away, but you are safe while you stay close, and a stretched tether between you sweeps the shadows away. Anger: a corrupted memory breaks only when you both press action beside it at the same moment. Silence: its attacks pass straight through. Walk to each other and press action to speak.", "Action · Together · Make the little spark laugh again. Keep the star in the air by bouncing it between you. A bounce that passes from one of you to the other makes him giggle; the same person twice gets a polite “hm.” Twelve giggles before time runs out." ],
-        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "‹|Drop|›", "‹|Sit|›", "‹|Dive|›", "Left|Glide|Right", "‹|Reel|›", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "‹|Use|›", "‹|Look|›", "‹|Drop · Steady|›", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Walk|›", "‹|·|›", "‹|Rivet|›", "‹|Hum|›", "‹|Shout|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›", "‹|Together · Speak|›", "‹|·|›" ];
+        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing", "The firefly jar", "The echo duel", "The wait", "Cushion catch", "Petal tag", "Lantern lift", "Shadow siege", "Clock-hand trams", "Gear whack", "The paper boat", "Shell skimming", "The swap walk", "The portrait duel", "Wraith duet", "The Heart Constellation", "First laugh", "Tether swing" ],
+        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Action · Together · Alex slides the claw left and right, Emma moves it near and far. It only drops when you both press within a moment of each other. Gold prizes score three. Ten drops.", "Action · Versus · Wander while the music plays. When it stops, a chair appears: reach it and press action first. Press while the music plays and you freeze. First to five.", "Action · Together · Hold action to dive deep, let go and the sea throws you up. The deeper the dive, the higher the leap. Leap through the hoops together before the minute is up.", "Switch between left and right fins. No repeating a stroke.", "Action · Together · Alex holds action to reel. Emma keeps the rod over the fish. Keep the line's tension in the gold: too tight and it snaps, too slack and the fish runs. Land three.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Action · Versus · Each of you has your own order of kitchen stations. Run to the next one and press action. Using a station takes a moment, and while your rival is cooking there it's taken. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Action · Together · A cushion slides above the fort. Emma drops it, and whatever hangs over the edge falls away. Alex holds action to slow the slide for a moment. Stack eight.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Action · Together · Emma holds action to walk the string and leans with ‹ › to keep her balance. Alex fights the gusts with ‹ › so the kite doesn't shake her off. Reach the kite.", "Action · Versus · Each of you slaloms your own slope. Pass between the flags for a boost; miss them and you slow down. First to the bottom wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three.", "Action · Together · Alex holds action to hum, pushing nearby fireflies away from him. Fireflies shy away from the jar unless Alex's hum is pushing them. Herd them into Emma's jar before the night ends.", "Action · Versus · Take turns to aim your shout up the canyon. It bounces off the walls, and every bell it rings scores one, plus one for each bounce before it. Three shouts each.", "Together · After Emma's two flashes, don't touch anything for thirty seconds. Any press starts the wait again.", "Action · Together · Mira's cushions tumble off the shelf. Alex catches blue, Emma catches pink, either of you can catch gold. Catch twenty before too many hit the floor.", "Action · Versus · Grab the petal and keep it. Every second you hold it scores. Touch the holder to steal it, and press action to dash. First to fifteen.", "Action · Together · Alex holds action (or up) to heat the lantern and lift it. Emma steers it left and right and folds a paper guard with action. Fly through the bunting to the far quay.", "Action · Together · Guard the lantern until dawn. Emma holds action to raise her light and melt the shadows near her. Alex presses action to echo, blasting nearby shadows back.", "Action · Together · Alex rides the long hand, Emma the short one. Push right to speed up and left to slow down. Reach twelve together, then both press action to jump. Meet five times.", "Action · Versus · Gears pop out of the clock face. Move your frame onto one and whack it. Gold gears score three. Most gears in forty seconds wins.", "Action · Together · Emma folds a boat from Mira's letters. Alex steers it through the floating mugs with currents. Emma slides her bubble under the hull and presses action to keep it afloat. Too many bubbles and it pops. Collect the letters on the way.", "Action · Versus · Press action to throw when the power bar is high, then press again just as the shell touches the water to skip it. Whistling gold shells count double. Three throws each, most skips wins.", "Action · Together · Walk each other's evenings. Alex's keys move Emma and Emma's keys move Alex. Steer your partner to five of their own notes each, past the furniture and around the wandering silences. On Very hard, left and right are mirrored too.", "Action · Versus · Paint each other on an 8 × 8 canvas before time runs out. Move your brush and press action to paint or unpaint a square. Copy the model in the corner. Vale's armour scores a point for every true square and takes one off for every stray.", "Action · Together · Memory wraiths only break to both your powers. Alex presses action near them to restore (crack) them, then Emma presses action near a cracked wraith to reflect it apart. Break twelve before they wear you down.", "Action · Together · The final battle. Fear: the floor falls away, but you are safe while you stay close, and a stretched tether between you sweeps the shadows away. Anger: a corrupted memory breaks only when you both press action beside it at the same moment. Silence: its attacks pass straight through. Walk to each other and press action to speak.", "Action · Together · Make the little spark laugh again. Keep the star in the air by bouncing it between you. A bounce that passes from one of you to the other makes him giggle; the same person twice gets a polite “hm.” Twelve giggles before time runs out.", "Action · Together · Bram the bridge-keeper’s islands are drifting apart. One of you holds the tether on the rail and slides it with ‹ ›; the other swings, pumps ‹ › with the swing and presses action to let go. Land on the island and you swap. A bullseye counts twice. Eight landings." ],
+        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "‹|Drop|›", "‹|Sit|›", "‹|Dive|›", "Left|Glide|Right", "‹|Reel|›", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "‹|Use|›", "‹|Look|›", "‹|Drop · Steady|›", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Walk|›", "‹|·|›", "‹|Rivet|›", "‹|Hum|›", "‹|Shout|›", "‹|Wait|›", "‹|Catch|›", "‹|Dash|›", "‹|Heat · Guard|›", "‹|Echo · Light|›", "Slow|Jump|Fast", "‹|Whack|›", "‹|Bubble|›", "‹|Throw · Skip|›", "‹|·|›", "‹|Paint|›", "‹|Restore · Reflect|›", "‹|Together · Speak|›", "‹|·|›", "‹|Let go|›" ];
     });
     function Ul() {
         window.AudioContext && (Vn || (Vn = new AudioContext, Ll = Vn.createGain(), Ll.connect(Vn.destination)), 
@@ -16669,12 +16732,33 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             p?.catch?.(() => {});
         }
     }
-    function rtFeedback(n, rumble) {
+    // What the cast says during missions. Bram hosts Tether swing; everywhere else Pip, Alex and Emma take turns.
+    var RT_BARKS = {
+        go: { P: [ "Go go go! Try not to fall off anything important.", "Hands inside the sky, please!", "Ready? I'm ready. I'm always ready. Go!" ], A: [ "Ready when you are.", "Okay. Focus. We've got this." ], E: [ "Try to keep up.", "Eyes on me, not the scenery." ], B: [ "Name's Bram. I keep the bridges. Hold the rope like you mean it.", "Islands drift when nobody holds on. So hold on.", "A swing's just a promise with a rope on it. Go." ] },
+        streak: { P: [ "You're on fire! Not literally. Please don't be on fire.", "Look at you two, being competent!" ], A: [ "Keep it going, we're good at this!" ], E: [ "Don't jinx it. Don't jinx it." ], B: [ "Steady. Steady. There it is." ] },
+        hit: { P: [ "Ooh. That one looked personal.", "Walk it off! Or float it off." ], A: [ "I'm fine! Mostly fine." ], E: [ "Ow. Okay. Noted." ], B: [ "The sky caught you. It won't always.", "Bridges don't fall from weight. They fall from nobody crossing them." ] },
+        swap: { P: [ "Swap! Everybody gets a turn at being heroic." ], A: [ "Your turn. Show off a bit." ], E: [ "My turn. Watch and learn." ], B: [ "Now the other one. Bridges work both ways.", "Good. Switch. Nobody carries it alone." ] },
+        win: { P: [ "Unusually impressive, for humans!", "I'm writing that down. In my heart. Which is a spark." ], A: [ "Okay, that was actually really good." ], E: [ "Told you we make a good team." ], B: [ "Hmph. You'll do. The islands like you.", "Forty years on these ropes. That was a good crossing." ] },
+        lose: { P: [ "That was a learning experience. Mostly for the floor.", "Again! Nobody saw that. I saw that." ], A: [ "Again? Again." ], E: [ "We'll get it. We always get there eventually." ], B: [ "Rope's still here. So are you. Again." ] }
+    };
+    function rtBark(n, kind, vol) {
+        let now = performance.now();
+        if (kind !== "win" && kind !== "lose" && now < (n.barkNext || 0)) return;
+        let host = n.id === 36 ? "B" : "P", pool = [ host, host, "A", "E" ].filter(c => RT_BARKS[kind][c]), code = pool[Math.random() * pool.length | 0], lines = RT_BARKS[kind][code], line = lines[Math.random() * lines.length | 0];
+        n.barkNext = now + 4200, n.bark = { c: code, s: line, until: now + 2800 };
+        if (vol > 0 && window.speechSynthesis) {
+            speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(line), v = voiceFor(code);
+            u.lang = "en", v.voice && (u.voice = v.voice), u.pitch = v.pitch, u.rate = v.rate, u.volume = vol, speechSynthesis.speak(u);
+        }
+    }
+    function rtFeedback(n, rumble, vol = 0) {
         rtRumble = rumble;
+        for (let { k, x } of n.sfx.slice(0)) k === "go" ? rtBark(n, "go", vol) : k === "hit" ? rtBark(n, "hit", vol) : k === "win" || k === "lose" ? rtBark(n, k, vol) : k === "say" ? rtBark(n, "swap", vol) : 0;
         for (let { k, x } of n.sfx.splice(0)) {
             let pan = Math.max(-.8, Math.min(.8, x / 540 * 1.6 - .8));
             k === "tick" ? _n(7, .12, .14, 0, "square") : k === "go" ? (_n(19, .3, .16, 0, "square"), _n(24, .3, .12, .05, "square"), rumbleAll(0, .3, 120))
-            : k === "score" ? (rtStreak = performance.now() - rtStreakT < 1200 ? rtStreak + 1 : 0, rtStreakT = performance.now(), _n([ 12, 14, 16, 19, 21, 24, 26, 28 ][Math.min(rtStreak, 7)], .18, .12, 0, "triangle", pan), rumbleAll(0, .25, 60))
+            : k === "score" ? (rtStreak = performance.now() - rtStreakT < 1200 ? rtStreak + 1 : 0, rtStreakT = performance.now(), rtStreak === 5 && rtBark(n, "streak", vol), _n([ 12, 14, 16, 19, 21, 24, 26, 28 ][Math.min(rtStreak, 7)], .18, .12, 0, "triangle", pan), rumbleAll(0, .25, 60))
             : k === "soft" ? _n(-5, .08, .05, 0, "triangle", pan) : k === "hit" ? (_n(-17, .3, .22, 0, "sawtooth", pan), _n(-22, .35, .18, .02, "sine", pan), rumbleAll(.9, .6, 180))
             : k === "win" ? ([ 12, 16, 19, 24 ].forEach((m, i) => _n(m, .3, .14, i * .09, "triangle")), rumbleAll(.5, .5, 400)) : k === "lose" && ([ 7, 3, 0, -5 ].forEach((m, i) => _n(m, .35, .12, i * .12)), rumbleAll(.3, 0, 300));
         }
@@ -16687,6 +16771,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         P: { pitch: 1.6, rate: 1.14, like: /ana|clara|natasha|michelle|karen|moira|tessa|female/i },
         G: { pitch: .75, rate: .86, like: /william|christopher|eric|brian|arthur|oliver|male/i },
         S: { pitch: .5, rate: .8, from: "E" },
+        B: { pitch: .62, rate: .82, like: /george|arthur|richard|william|brian|male/i },
         "*": { pitch: 1, rate: .94, like: /./ }
     }, voiceCast = null;
     function voiceFor(code) {
@@ -16695,7 +16780,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             let all = (window.speechSynthesis?.getVoices() || []).filter(v => /^en/i.test(v.lang)), used = new Set();
             if (all.length) {
                 voiceCast = {};
-                for (let k of [ "A", "E", "P", "G", "*" ]) {
+                for (let k of [ "A", "E", "P", "G", "B", "*" ]) {
                     let v = all.find(v => VOICE_CAST[k].like.test(v.name) && !used.has(v)) || all.find(v => !used.has(v)) || all[0];
                     voiceCast[k] = v, used.add(v);
                 }
@@ -16858,7 +16943,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
               case "hearth":
                 {
                     let i = n.tally || [ 0, 0 ];
-                    e = Wt("Mira's games", "<p>Two to play against each other, two to play together. Mira keeps score of the versus games.</p>" + dt("Mira's scoreboard · " + Qt[0] + " " + i[0] + " · " + Qt[1] + " " + i[1]) + '<div class="grid">' + [ 12, 13, 14, 15, 23 ].map(s => re("game" + s, dt(s === 23 ? "Action · Together" : s < 14 ? "Versus" : "Together") + Wh[s])).join("") + "</div>" + petsHtml(n));
+                    e = Wt("Mira's games", "<p>Two to play against each other, four to play together. Mira keeps score of the versus games.</p><p>On the rope bridge behind the flat, Bram the bridge-keeper coils a line around his elbow. “The islands are drifting. Somebody has to hold on. Tether swing’s mine.”</p>" + dt("Mira's scoreboard · " + Qt[0] + " " + i[0] + " · " + Qt[1] + " " + i[1]) + '<div class="grid">' + [ 12, 13, 14, 15, 23, 36 ].map(s => re("game" + s, dt(s === 23 || s === 36 ? "Action · Together" : s === 12 ? "Action · Versus" : s === 14 ? "Action · Together" : s < 14 ? "Versus" : "Together") + Wh[s])).join("") + "</div>" + petsHtml(n));
                 }
                 break;
 
@@ -16921,7 +17006,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "pause":
-                e = Wt("Journey paused", dt("Chapter " + (y.c + 1) + " · " + Math.floor(y.stats.active / 60) + " min · " + y.gems.length + " / 7 stars") + mt(re("resume", "Resume", "primary") + re("restart", "Return to path") + (!y.sky && y.page === "play" ? re("transfer", "Enter open world") : "") + (on(y) && y.page === "play" ? re("atlas", "World map") : "") + re("settings", "Settings") + re("help", "Controls") + re("report", "Playtime") + (Qe ? "" : re("arcade", "Arcade")) + re("home", "Save & exit")), !1);
+                e = Wt("Journey paused", dt("Chapter " + (y.c + 1) + " · " + Math.floor((y.stats.chapters?.[y.c] || 0) / 60) + " of 60 min · Journey " + Math.floor(y.stats.active / 60) + " min · " + y.gems.length + " / 7 stars") + mt(re("resume", "Resume", "primary") + re("restart", "Return to path") + (!y.sky && y.page === "play" ? re("transfer", "Enter open world") : "") + (on(y) && y.page === "play" ? re("atlas", "World map") : "") + re("settings", "Settings") + re("help", "Controls") + re("report", "Playtime") + (Qe ? "" : re("arcade", "Arcade")) + re("home", "Save & exit")), !1);
                 break;
 
               case "report":
@@ -17680,7 +17765,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 if (De === "mini" && zs.rt && !zs.done) {
                     let dt = Math.min(t, .1), raw = [ 0, 1 ].map(h => ({ l: Bs(h, 0), r: Bs(h, 1), u: Bs(h, 2), d: Bs(h, 3), act: Bs(h, 5) || Bs(h, 4) }));
                     y.mode === "solo" && (raw[0] = { l: raw[0].l || raw[1].l, r: raw[0].r || raw[1].r, u: raw[0].u || raw[1].u, d: raw[0].d || raw[1].d, act: raw[0].act || raw[1].act }, raw[1] = rtAI(zs, 1, dt));
-                    rtStep(zs, dt, rtInput(zs, raw, dt)), rtFeedback(zs, Xe.rumble !== !1);
+                    rtStep(zs, dt, rtInput(zs, raw, dt)), rtFeedback(zs, Xe.rumble !== !1, Xe.speech ? Xe.vol / 100 : 0);
                     let cv = ii("#rt");
                     cv && rtDraw(zs, cv.getContext("2d")), zs.over && ou(1);
                 }
@@ -17754,7 +17839,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
  });
  as.addEventListener('lostpointercapture',()=>drag=null);
  as.addEventListener('wheel',e=>{if(De==='play')Xe.zoom=Math.max(.6,Math.min(1.55,(Xe.zoom||1)+e.deltaY*.001))});
- Xe.level ??= Xe.assist ? 0 : 1; Xe.rumble ??= !0; Xe.assist = Xe.level === 0; setDf(Xe.level);
+ Xe.level ??= Xe.assist ? 0 : 1; Xe.rumble ??= !0; Xe.voicesOn || (Xe.speech = !0, Xe.voicesOn = !0); Xe.assist = Xe.level === 0; setDf(Xe.level);
  let launch=/*START_STYLE*/;
  if(/*SOUND_SETTING*/)Xe.vol=0;
  if(launch==='resume'){Gn="continue";kt("slots")}

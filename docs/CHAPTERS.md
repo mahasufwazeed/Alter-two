@@ -21,7 +21,7 @@ Contents:
 - **No padding:** no backtracking for its own sake, no slower walking, and no longer timers just to add
   minutes. Every minute has to be play, story or discovery.
 - **How it's checked:**
-  - Every chapter logs its own play time in the save (`chapterTime[c]`, in seconds, counting only while the game has focus).
+  - Every chapter already logs its own active play time in the save (`stats.chapters[c]`, in seconds). The pause menu shows it as "Chapter N · X of 60 min", and Pause → Playtime downloads the timing log.
   - A playtest report averages it across real pairs.
   - A chapter under 55 minutes for the average pair goes back for more content.
   - A chapter over 80 minutes for the average pair gets trimmed.
@@ -144,8 +144,8 @@ Each chapter lists:
 - **Cushion catch:** colour-matched catching. Existing.
 - **Breakfast rush:** route racing between stations. Remade.
 - **Cushion fort:** stacking with overhang trimming. Remade.
-- **Tether swing:** new. A pendulum race where one player pumps the swing and the other lets go at the
-  peak to land on moving islands.
+- **Tether swing:** built. One player slides the tether along a rail, the other pumps the swing and lets go to land on
+  a drifting island; then they swap. In Mira's games.
 
 **Collectibles:** 12 memories, the first pet, and Pip's journal page 1.
 
@@ -309,7 +309,7 @@ different choices and a different ending.
 | Work | Amount |
 |---|---|
 | New traversal rooms | about 8 per chapter, about 64 in all |
-| New mini-games | 7 (tether swing, gravity golf, shadow puppets, lantern-boat race, whisper relay, echo trails, mirror billiards) |
+| New mini-games | 7, of which 1 is built (tether swing; still to build: gravity golf, shadow puppets, lantern-boat race, whisper relay, echo trails, mirror billiards) |
 | Bosses and set pieces | 8, of which 3 exist |
 | Cutscenes | 16, camera-directed |
 | Hidden memories | 96 |
@@ -322,7 +322,7 @@ one folder per chapter) should come **before** Chapter 3's rebuild.
 
 ### 3.2 Build order
 
-1. **Measure:** add the `chapterTime` counter and the `MECHANIC` registry test. The registry stops any
+1. **Measure:** the per-chapter timer already exists. Still to add: the `MECHANIC` registry test, which stops any
    two games sharing a mechanic.
 2. **Chapter 1 to an hour,** to prove the five-act template on the shortest chapter.
 3. **Split the code into modules** (ARCHITECTURE.md Phase 5).
