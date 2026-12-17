@@ -1725,6 +1725,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         i.orders[8] === 1 && i.escort === -1 && !i.sheep.includes(o) && r(Mi[o], "Call woolling", "sheep", o);
         return i.escort !== -1 && r(gs, "Ring the home bell", "pen", 0, 4.5), n.roam && r(Ql, "Revisit the final choice", "ending"), 
         r(Ze(0, 6, -5), "Play garden arcade", "arcade"), r(Ze(0, -9.6, 6.4), "Play Mira's games", "hearth", -1, 2.6),
+        r(Ze(1, -9.6, 6.4), "Play Ivo's games", "petal", -1, 2.6), !n.pipWing && r(Ze(1, -4.4, 3.4), "Mend Pip's brass wing", "wing", -1, 2.4),
         s.sort((o, l) => o.d - l.d)[0];
     }
     function Yp(n, e) {
@@ -1750,6 +1751,12 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
 
           case "hearth":
             return "hearth";
+
+          case "petal":
+            return "petal";
+
+          case "wing":
+            return "wing";
 
           case "race":
             if (i.prologue) {
@@ -15332,7 +15339,17 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             hide: [ ...Array(10).keys() ].sort(() => Math.random() - .5).slice(0, 5),
             hold: -1,
             strain: 0,
-            say: ""
+            say: "",
+            // Chapter 2 games: Ivo's path (0 left, 1 on, 2 right), the kite's lean, the petal slope, Pip's wing.
+            route: [ 1, 0, 1, 2, 1, 1, 0, 1, 2, 1 ],
+            kite: 0,
+            rows: Array.from({
+                length: 12
+            }, () => Math.random() * 3 | 0),
+            lane: [ 1, 1 ],
+            row: [ 0, 0 ],
+            bend: [ 0, 1, 2 ].map(() => [ -2, -1, 1, 2 ][Math.random() * 4 | 0]),
+            lock: []
         };
     }
     // Hearthvale games (ids 12-15). Each player has three buttons: Left, Interact, Right.
@@ -15375,6 +15392,54 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             l[0] !== l[1] ? (n.strain++, n.say = "Too far apart! The planes start to unfold · " + n.strain + " / 3") : l[0] === n.target ? (a[0] = ++a[1],
             n.say = "Caught a letter together!") : n.say = "Together, but the letter slipped past.", n.target = (n.steps++ * 7 + 2) % 3,
             n.last = [ -1, -1 ], n.done = a[0] >= 6 || n.strain >= 3;
+            return;
+        }
+        if (r === 16) {
+            // Ivo's ride: each of you holds an ear. He only walks on when you both choose the same way.
+            if (l[i] = s, l.some(c => c < 0)) return n.say = Qt[i] + " has an ear · waiting for " + Qt[1 - i] + ".", void 0;
+            let w = n.route[a[0]];
+            l[0] !== l[1] ? (n.strain++, n.say = "Ivo turns a slow circle. Agree on a way · " + n.strain + " / 3") : l[0] === w ? (a[0] = ++a[1],
+            n.say = [ "Left, together. Ivo follows the path.", "Ivo plods straight on, very pleased.", "Right, together. Ivo follows the path." ][w]) : n.say = "You agreed, but Ivo walks into a flower bed. Read the path.",
+            n.last = [ -1, -1 ], n.done = a[0] >= 8 || n.strain >= 3;
+            return;
+        }
+        if (r === 17) {
+            // Kite tightrope: Alex keeps the kite centred, Emma walks its string on the gold beat.
+            if (i === 0) {
+                if (s === 1) return n.say = Qt[0] + " holds the line steady.", void 0;
+                n.kite += s ? 1 : -1, n.say = n.kite ? "The kite leans " + (n.kite < 0 ? "left" : "right") + " · " + Math.abs(n.kite) : "The kite is centred. " + Qt[1] + ", go!";
+                Math.abs(n.kite) >= 3 && (n.kite = Math.sign(n.kite) * 2, a[0] = a[1] = Math.max(0, a[0] - 1), n.say = "Too far! The string sags and " + Qt[1] + " slides back.");
+                return;
+            }
+            if (s !== 1) return n.say = Qt[1] + " keeps her balance. Step on the gold beat.", void 0;
+            Math.abs(n.kite) > 1 ? (a[0] = a[1] = Math.max(0, a[0] - 1), n.say = "The string is slack and " + Qt[1] + " slides back. Centre the kite first.") : t ? (a[0] = ++a[1],
+            n.kite += Math.random() < .5 ? -1 : 1, n.say = "Step " + a[0] + " / 7 · a gust pushes the kite " + (n.kite < 0 ? "left" : "right") + ".") : n.say = "Wobble. Step when the line is on gold.",
+            n.done = a[0] >= 7;
+            return;
+        }
+        if (r === 18) {
+            // Petal race: line up with the bloom in your row and bounce. A bounce on gold skips a row.
+            if (s !== 1) {
+                n.lane[i] = Math.max(0, Math.min(2, n.lane[i] + (s ? 1 : -1)));
+                return;
+            }
+            let p = n.row[i];
+            n.lane[i] !== n.rows[p] ? n.say = Qt[i] + " lands in the moss." : (n.row[i] = Math.min(10, p + (t ? 2 : 1)), n.say = Qt[i] + (t ? " springs down two rows!" : " bounces down a row.")),
+            a[i] = n.row[i], n.done = a[i] >= 10;
+            return;
+        }
+        if (r === 19) {
+            // Pip's brass wing: Alex picks a feather and rivets it once Emma has bent it straight.
+            let f = n.sel[0], b = () => "Feather " + (n.sel[0] + 1) + (n.lock.includes(n.sel[0]) ? " is riveted." : n.bend[n.sel[0]] ? " bends " + (n.bend[n.sel[0]] < 0 ? "down" : "up") + " " + "•".repeat(Math.abs(n.bend[n.sel[0]])) : " is straight.");
+            if (i === 0) {
+                if (s !== 1) return n.sel[0] = (f + (s ? 1 : 2)) % 3, n.say = b(), void 0;
+                if (n.lock.includes(f)) return n.say = "That feather is already riveted.", void 0;
+                n.bend[f] ? n.say = "Crooked rivet! " + Qt[1] + ", bend it straight first." : (n.lock.push(f), a[0] = ++a[1], n.say = "Riveted · " + a[0] + " / 3"),
+                n.done = n.lock.length >= 3;
+                return;
+            }
+            if (n.lock.includes(f)) return n.say = "That feather is riveted. " + Qt[0] + ", pick another.", void 0;
+            s !== 1 && (n.bend[f] = Math.max(-3, Math.min(3, n.bend[f] + (s ? 1 : -1)))), n.say = b();
         }
     }
     function bp(n, e, t) {
@@ -15419,8 +15484,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }, (c, o) => {
             let l = n.won.find(h => h % 10 === o), h = l !== void 0 ? '<b style="color:' + Et[+(l >= 10)] + '">✦</b>' : n.open.includes(o) ? "·" : "?", f = n.sel.indexOf(o);
             return '<span style="padding:5px;border:2px solid ' + (f < 0 ? "transparent" : Et[f]) + '">' + h + "</span>";
-        }).join("") + "</div>"; else if (t === 14) b = "Fort · " + "▬".repeat(a[0]) + "▭".repeat(6 - a[0]) + " · " + (n.hold < 0 ? "Nobody holding" : Qt[n.hold] + " holding") + ra(.61, .14); else b = "<span>Letter at <b>" + [ "Low", "Level", "High" ][n.target] + "</b> · " + n.last.map((c, o) => Qt[o] + " " + (c < 0 ? "…" : "ready")).join(" / ") + " · Strain " + n.strain + " / 3</span>";
-        let v = [ 12, 13 ].includes(t) && n.tally ? "<p>Mira's scoreboard · " + Qt[0] + " " + n.tally[0] + " · " + Qt[1] + " " + n.tally[1] + "</p>" : "";
+        }).join("") + "</div>"; else if (t === 14) b = "Fort · " + "▬".repeat(a[0]) + "▭".repeat(6 - a[0]) + " · " + (n.hold < 0 ? "Nobody holding" : Qt[n.hold] + " holding") + ra(.61, .14); else if (t === 16) b = "<span>Path ahead · " + n.route.slice(a[0], a[0] + 3).map((c, o) => o ? "←↑→"[c] : "<b style=\"font-size:1.5em\">" + "←↑→"[c] + "</b>").join("  ") + "</span><br>Ivo · " + "▬".repeat(a[0]) + "▭".repeat(8 - a[0]) + " · " + n.last.map((c, o) => Qt[o] + " " + (c < 0 ? "…" : "ready")).join(" / ") + " · Wander " + n.strain + " / 3"; else if (t === 17) b = "<span>Kite · " + [ -2, -1, 0, 1, 2 ].map(c => c === n.kite ? '<b style="color:' + Et[0] + '">◆</b>' : c ? "·" : "|").join(" ") + "</span><br>" + Qt[1] + " on the string · " + "▬".repeat(a[0]) + "▭".repeat(7 - a[0]) + " · keepsake" + ra(.61, .14); else if (t === 18) b = [ 0, 1 ].map(o => '<span style="color:' + Et[o] + '">' + Qt[o] + " · row " + n.row[o] + " / 10 · </span>" + [ 0, 1, 2 ].map(c => '<span style="padding:4px 9px;border:2px solid ' + (c === n.lane[o] ? Et[o] : "transparent") + '">' + (n.rows[n.row[o]] === c ? "✿" : "·") + "</span>").join("")).join("<br>") + ra(.61, .14); else if (t === 19) b = '<div class="row">' + [ 0, 1, 2 ].map(c => '<span style="padding:6px 10px;border:2px solid ' + (c === n.sel[0] ? Et[0] : "transparent") + '">' + (n.lock.includes(c) ? "✓" : n.bend[c] ? (n.bend[c] < 0 ? "↘" : "↗") + Math.abs(n.bend[c]) : "—") + "</span>").join("") + "</div>"; else b = "<span>Letter at <b>" + [ "Low", "Level", "High" ][n.target] + "</b> · " + n.last.map((c, o) => Qt[o] + " " + (c < 0 ? "…" : "ready")).join(" / ") + " · Strain " + n.strain + " / 3</span>";
+        // The board is a wrapping flex row: give Chapter 2 boards a full-width block so their lines stack.
+        t >= 16 && (b = '<div style="width:100%;line-height:2">' + b + "</div>");
+        let v = [ 12, 13, 18 ].includes(t) && n.tally ? "<p>" + (t === 18 ? "Pip's slate · Who's winning the relationship" : "Mira's scoreboard") + " · " + Qt[0] + " " + n.tally[0] + " · " + Qt[1] + " " + n.tally[1] + "</p>" : "";
         return b + (n.say ? "<p>" + n.say + "</p>" : "") + v;
     }
     function Mp(n, e) {
@@ -15430,9 +15497,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     var Wh, Rv, Cv, Sp = Nt(() => {
         mo();
         wi();
-        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes" ],
-        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Versus · Crack, flip, toast. Flip only when the line is on gold. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Together · One of you holds a cushion steady on gold, the other wedges it in. Build six layers.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters." ],
-        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "Crack|Flip|Toast", "‹|Look|›", "Hold|Wedge|Hold", "Low|Level|High" ];
+        Wh = [ "Toy car race", "Pillow battle", "Balloon pop", "The golden claw", "Musical chairs", "Dolphin leap", "Reef race", "Fishing", "Sandcastle", "Shell pairs", "Firefly chorus", "Starlight relay", "Breakfast showdown", "Keepsake hunt", "Cushion fort", "Paper planes", "Ivo's ride", "Kite tightrope", "Petal race", "Pip's brass wing" ],
+        Rv = [ "Hit the lit gear to pass the finish line first.", "Both pick a move. Feint beats Block, Block beats Swing, Swing beats Feint.", "Pop the coloured balloon shown. A miss costs a point.", "Drop the claw over gold. Choose a chute first.", "Sit when the star reaches gold. A false start costs a point.", "Jump the wave at its crest.", "Switch between left and right fins. No repeating a stroke.", "Cast, then reel when the float is in gold.", "Build a tower from base to roof. Repeat for the next one.", "Flip two shells to find a pair. Take turns on a miss.", "Copy the growing tune. Complete four melodies together.", "Pass the spark to the other player by matching the lit star.", "Versus · Crack, flip, toast. Flip only when the line is on gold. First to serve three breakfasts wins.", "Versus · Move your cursor and look. Empty spots count the keepsakes next door. First to find three wins.", "Together · One of you holds a cushion steady on gold, the other wedges it in. Build six layers.", "Together · Fly both planes to the letter's height. Pick different heights three times and the planes unfold. Catch six letters.", "Together · Each of you holds one of Ivo's ears. Both choose the way the path goes and he walks on. Disagree three times and he wanders off. Eight steps home.", "Together · Alex tugs the kite back to the middle with ‹ ›. Emma steps along the string on the gold beat, but only while the kite is steady. Seven steps to the keepsake.", "Versus · Move to the lane with the bloom and bounce. Bounce on gold to skip a row. First to the bottom of the slope wins.", "Together · Alex picks a feather with ‹ › and rivets it. Emma bends the chosen feather straight with ‹ ›. Rivet all three." ],
+        Cv = [ "Low|Mid|High", "Feint|Block|Swing", "Rose|Sun|Sky", "Left|Drop|Right", "Stand|Sit|Stand", "Dive|Leap|Dive", "Left|Glide|Right", "Cast|Reel|Cast", "Base|Wall|Roof", "‹|Flip|›", "Do|Mi|Sol", "I|II|III", "Crack|Flip|Toast", "‹|Look|›", "Hold|Wedge|Hold", "Low|Level|High", "Left ear|Walk on|Right ear", "‹|Step|›", "‹|Bounce|›", "‹|Rivet|›" ];
     });
     function Ul() {
         window.AudioContext && (Vn || (Vn = new AudioContext, Ll = Vn.createGain(), Ll.connect(Vn.destination)), 
@@ -15599,6 +15666,14 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 }
                 break;
 
+              case "petal":
+                {
+                    // Ivo's games in Petal Rise. Pip hangs his chalk slate here and keeps the versus tally.
+                    let i = n.tally || [ 0, 0 ];
+                    e = Wt("Ivo's games", "<p>Two to play together and one race against each other. Pip has hung a chalk slate from his tail.</p>" + dt("Pip's slate · Who's winning the relationship · " + Qt[0] + " " + i[0] + " · " + Qt[1] + " " + i[1]) + '<div class="grid">' + [ 16, 17, 18 ].map(s => re("game" + s, dt(s < 18 ? "Together" : "Versus") + Wh[s])).join("") + "</div>" + "<p>" + (n.pipWing ? "Pip's brass wing is mended." : "Pip's brass wing lies bent near Ivo.") + "</p>");
+                }
+                break;
+
               case "mini":
                 e = Mp(zs, t);
                 break;
@@ -15741,11 +15816,15 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     let s = y.started ? y : Xn(Hn);
                     s && (s.records[zs.id] = Math.max(...zs.scores, s.records[zs.id] || 0), jl(Hn, s));
                     // Versus games in Hearthvale add a point to Mira's scoreboard for the winner.
-                    if (s && [ 12, 13 ].includes(zs.id) && zs.scores[0] !== zs.scores[1]) {
+                    // From Petal Rise on, Pip keeps the same tally on his slate.
+                    if (s && [ 12, 13, 18 ].includes(zs.id) && zs.scores[0] !== zs.scores[1]) {
                         let w = +(zs.scores[1] > zs.scores[0]);
                         s.tally = s.tally || [ 0, 0 ], s.tally[w]++, zs.tally = s.tally, jl(Hn, s),
-                        Mt("Mira · " + Qt[w] + " wins " + Wh[zs.id].toLowerCase() + "!");
+                        Mt((zs.id === 18 ? "Pip" : "Mira") + " · " + Qt[w] + " wins " + Wh[zs.id].toLowerCase() + "!");
                     }
+                    // Pip's brass wing is a keepsake: mend it once and it stays mended in the save.
+                    s && zs.id === 19 && zs.lock.length >= 3 && !s.pipWing && (s.pipWing = !0, jl(Hn, s),
+                    Mt("Pip's brass wing is mended. He flies a little straighter now."));
                 }
                 vn();
                 return;
@@ -15828,7 +15907,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 }
                 let r = Au(y, s, n);
                 _n(s.key === "bell" ? [ 0, 4, 7 ][s.id] : 9), r === "ok" ? $t() : r === "ending" ? (y.roam = !1, 
-                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "hearth" ? Qe || (ss = "play", kt("hearth")) : r === "atlas" ? (!Qe || Qe === "host") && hn("atlas") : (r === "angling" && (Gs = 0), 
+                y.c = 7, Lt("decision")) : r === "arcade" ? Qe || (ss = "play", kt("arcade")) : r === "hearth" ? Qe || (ss = "play", kt("hearth")) : r === "petal" ? Qe || (ss = "play", kt("petal")) : r === "wing" ? Qe || (ss = "play",
+                zs = vp(19), zs.tally = y.tally || [ 0, 0 ], kt("mini")) : r === "atlas" ? (!Qe || Qe === "host") && hn("atlas") : (r === "angling" && (Gs = 0), 
                 Lt(r));
                 return;
             }

@@ -25,6 +25,8 @@ In co-op, Alex uses WASD and Space and Emma uses the arrows and Enter throughout
 
 In solo play, the partner moves to the other seal. Get Alex onto blue and Emma onto coral. When the bridge rises, move to the center before crossing. Get both matching lights, then meet under the golden gate. The game starts a new journey in an empty slot at Hearthvale or offers a choice if all slots are full. Walk to the gold marker and press E. Open the map with M, quests with J and the bag with B. Double jump to fly. In the open world, R calls your partner and N faces north. The original fixed camera applies to rides and story shots.
 
+Beside each chapter guide there are side games. Next to Mira in Hearthvale: breakfast showdown, keepsake hunt, cushion fort and paper planes. Next to Ivo in Petal Rise: Ivo's ride and kite tightrope (together) and the petal race (versus). Pip's brass wing lies bent nearby; mend it once and it stays mended in the save. Versus wins go on one running tally, shown as Mira's scoreboard in Hearthvale and Pip's slate in Petal Rise.
+
 ## Build
 
 From the src directory, use Node.js 22 or 24 and npm.
