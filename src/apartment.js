@@ -511,7 +511,7 @@ function buildApartment(N, root, morning) {
   for (let j = 0; j < 16; j++)
     for (let k = 0; k < 4; k++)
       box((j + k) % 2 ? 0xb67956 : 0xf4bb82, -9.59, 1.48 + k * 0.39, -5.94 + j * 0.4, 0.21, 0.38, 0.39);
-  // Anniversary table and frosted cake.
+  // The dinner table and the celebration cake for the exhibition night.
   pe(N, oak, -4.9, 0.46, -1.15, 0.12, 0.93, 0.28);
   pe(N, oak, -4.9, 0.06, -1.15, 0.59, 0.13);
   pe(N, brass, -4.9, 0.88, -1.15, 1.31, 0.14, 1.31, 40);

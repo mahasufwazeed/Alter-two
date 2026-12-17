@@ -1,7 +1,10 @@
 """Replay real keyboard input against the built game. For software rendering
 use FAST=1 to omit intermediate WebGL draw calls between screenshots."""
-import os
+import os, re, sys
 from pathlib import Path
+# The game's text includes arrows and other symbols that Windows consoles
+# can't print in their default code page.
+sys.stdout.reconfigure(encoding='utf-8')
 from playwright.sync_api import sync_playwright
 base = Path(__file__).resolve().parent
 game = (base.parent / 'LoveVerse-Skyfall.html').as_uri()
@@ -192,8 +195,28 @@ with sync_playwright() as pw:
         page.locator('[data-id="skip"]').evaluate('button => button.click()')
         frames(2)
     def solve_board(title):
-        press('e')
-        frames(1)
+        # Walk towards the objective until the puzzle opens, so the route
+        # survives changes to the layout and camera. Start with the HUD arrow;
+        # keep a direction while the distance shrinks, otherwise try another.
+        arrows = {'↑':'w','↓':'s','←':'a','→':'d','↖':'wa','↗':'wd','↙':'sa','↘':'sd'}
+        def distance():
+            m = re.search(r'(?:Alex|Emma) ([↑↓←→↖↗↙↘]) (\d+) m', page.locator('body').inner_text())
+            return (int(m.group(2)), arrows[m.group(1)]) if m else (0, 'w')
+        tried, good = [], None
+        for _ in range(160):
+            press('e')
+            frames(1)
+            if title in page.locator('main').inner_text():
+                break
+            d, hint = distance()
+            options = ([good] if good else []) + [hint] + ['w','a','s','d','wa','wd','sa','sd']
+            keys = next((k for k in options if k not in tried), hint)
+            for k in keys: page.keyboard.down(k)
+            frames(3)
+            for k in keys: page.keyboard.up(k)
+            if distance()[0] < d: tried, good = [], keys
+            elif distance()[0] > d or keys != good: tried, good = tried + [keys], (None if keys == good else good)
+            if len(tried) >= 9: tried = []
         assert title in page.locator('main').inner_text(), page.locator('body').inner_text()
         for _ in range(40):
             if title not in page.locator('main').inner_text():
@@ -229,7 +252,7 @@ with sync_playwright() as pw:
     frames(10)
     walk('a',8)
     walk('w',5)
-    solve_board('Anniversary Dinner')
+    solve_board('The Dinner We Missed')
     for _ in range(6):
         press('x')
     walk('d',20)
