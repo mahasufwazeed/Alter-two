@@ -1084,17 +1084,19 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             boss: !0
         });
         Vi++;
-        En("The Giant Piano", "Play the duet left to right. The written score is also the visual equivalent of the notes.", "C|D|E|F|G|A", "0243154025", "The high notes belong to Emma.", {
-            clue: "C   E   G   F    /    D   A   G   C   E   A",
+        // Chapter 3, the Lantern Festival: the night of their first date, rebuilt in paper and light.
+        // Same puzzle engines and solutions as before; only the festival names, labels and hints are new.
+        En("The Stolen Song", "The Silence took the festival's music. Play it back as a duet on the paper bells, left to right.", "Drum|Gong|Bell|Flute|Chime|Reed", "0243154025", "Emma plays the flute, the chime and the reed.", {
+            clue: "Drum   Bell   Chime   Flute    /    Gong   Reed   Chime   Drum   Bell   Reed",
             music: !0
         });
-        jr("The Marble Run", "Lay a continuous track from the left rail to the right pocket. Bend the line back through the middle.", "001020212212132333", "Go across the top, down twice, then left.");
-        _i("The Living Toy City", "Raise the model city, wake its people and match the bridge to their height.", "Shrink|Stack|Grow|Sleep|March|Wake", [ "Houses", "Crowd", "Bridge" ], [ 1, 5, 2 ], [ [ -1, 0, -1 ], [ 2, 0, 1 ], [ 1, 0, 1 ], [ 0, -1, 0 ], [ -1, 1, 1 ], [ 0, 1, 0 ] ], "214554", "March spends one house to send a citizen over the bridge.");
-        En("The Mechanical Train", "Emma sets a signal. Alex must respond to it before the next junction.", "Brake|Coast|Drive|Red|Amber|Green", "524130415230", "Red means Brake. Amber means Coast. Green means Drive.", {
-            clue: "Signals  /  Green · Amber · Red · Amber · Green · Red"
+        jr("The Paper Bridge", "Emma folds, Alex's lantern hardens. Lay one bridge from the left bank to the right pier, bending back through the middle.", "001020212212132333", "Go across the top, down twice, then left.");
+        _i("The Lantern Stalls", "Light the stall street. Fold paper, hang the lanterns and raise the bridge of light to match.", "Unfold|Fold two|Fold|Snuff|Hang|Kindle", [ "Paper", "Lanterns", "Bridge" ], [ 1, 5, 2 ], [ [ -1, 0, -1 ], [ 2, 0, 1 ], [ 1, 0, 1 ], [ 0, -1, 0 ], [ -1, 1, 1 ], [ 0, 1, 0 ] ], "214554", "Hang spends one sheet of paper to light a lantern over the bridge.");
+        En("The Lantern-Boat Race", "Race down the river of lanterns. Emma reads each lantern on the bank; Alex steers before the next bend.", "Port|Drift|Starboard|Red|White|Green", "524130415230", "Red lanterns mean port. White means drift. Green means starboard.", {
+            clue: "Lanterns  /  Green · White · Red · White · Green · Red"
         });
-        Tn("The Balloon Factory", "water", "Transfer air. Reach exactly 4 in the large balloon using tanks of 5 and 3.", "Fill 5|5 → 3|Vent 5|Fill 3|3 → 5|Vent 3", [ 5, 3, 4 ], "Fill the larger tank and pour into the smaller. Keep the remainder.");
-        Qa("The Clockwork Clown", "Reset the performance. Catch each spotlight on beat, then play the matching gear.", "Red gear|Gold gear|Blue gear|Red light|Gold light|Blue light", "413052305241", "Follow the colour in pairs. A missed note only costs one beat.", {
+        Tn("The Lantern Oil", "water", "Pour lamp oil. Put exactly 4 in the great lantern using jars of 5 and 3.", "Fill 5|5 → 3|Empty 5|Fill 3|3 → 5|Empty 3", [ 5, 3, 4 ], "Fill the larger jar and pour into the smaller. Keep what's left.");
+        Qa("The Paper Dragon", "The parade dragon has turned on you. Catch each lantern on the beat, then answer with the matching drum.", "Red drum|Gold drum|Blue drum|Red lantern|Gold lantern|Blue lantern", "413052305241", "Follow the colours in pairs. A missed beat only costs one step.", {
             boss: !0
         });
         Vi++;
@@ -1293,7 +1295,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     function mu(n) {
         for (let e of Xs) {
-            if (e.type === "gate" || e.type === "palm" || e.type === "blocks" || e.type === "mushroom") continue;
+            if (e.type === "gate" || e.type === "palm" || e.type === "pavilion" || e.type === "mushroom") continue;
             if (rt(n, e) < e.r + .28 && n.y < e.h) {
                 let i = Math.atan2(n.z - e.z, n.x - e.x);
                 n.x = e.x + nt(i) * (e.r + .28), n.z = e.z + Ge(i) * (e.r + .28);
@@ -1301,7 +1303,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
     }
     var ct, Ge, nt, fs, Kl, rn, du, Zv, Gp, bn, so, fn, rt, Ze, $l, Hp, vt, pu, Ln, Ql, Un, bi, $r, ps, Ys, Yn, ri, ai, Mi, gs, ro, Xs, Dn = Nt(() => {
-        ct = [ [ "Hearthvale", 0, 178, "#f9ac78", "Mira", "The paper post" ], [ "Petal Rise", -147, 136, "#ff91af", "Ivo", "Wings for the wind" ], [ "Buttonborough", -212, -14, "#ffb341", "Dot", "The lost parade" ], [ "Whisperwood", -147, -163, "#52e0be", "Rowan", "The listening grove" ], [ "Hourglass City", 8, -211, "#91cbff", "Orin", "The missing minute" ], [ "Moonwater Bay", 165, -132, "#50e9ed", "Nila", "A tide full of stars" ], [ "Mirror Court", 208, 32, "#d8a1ff", "Vale", "Mirrors at dusk" ], [ "Starfall", 0, 0, "#ffe39e", "The Gardener", "A home for every season" ], [ "Sunmill Fields", 136, 174, "#fbda5e", "Jun", "The bell on the hill" ] ].map(([n, e, t, i, s, r], a) => ({
+        ct = [ [ "Hearthvale", 0, 178, "#f9ac78", "Mira", "The paper post" ], [ "Petal Rise", -147, 136, "#ff91af", "Ivo", "Wings for the wind" ], [ "Lantern Quay", -212, -14, "#ffb341", "Dot", "The lost parade" ], [ "Whisperwood", -147, -163, "#52e0be", "Rowan", "The listening grove" ], [ "Hourglass City", 8, -211, "#91cbff", "Orin", "The missing minute" ], [ "Moonwater Bay", 165, -132, "#50e9ed", "Nila", "A tide full of stars" ], [ "Mirror Court", 208, 32, "#d8a1ff", "Vale", "Mirrors at dusk" ], [ "Starfall", 0, 0, "#ffe39e", "The Gardener", "A home for every season" ], [ "Sunmill Fields", 136, 174, "#fbda5e", "Jun", "The bell on the hill" ] ].map(([n, e, t, i, s, r], a) => ({
             name: n,
             x: +e,
             z: +t,
@@ -1407,7 +1409,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             ...Ze(2, 0, -6),
             r: 3.5,
             h: 10,
-            type: "bear",
+            type: "lanterns",
             c: 2
         }, {
             ...Ze(3, 0, -8),
@@ -1425,7 +1427,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         for (let n = 0; n < 9; n++) for (let e = 0; e < (n === 4 || n === 6 ? 19 : 8); e++) {
             let t = e * 2.399 + n, i = 22 + e * 19 % 31, s = Ze(n, nt(t) * i, Ge(t) * i);
             if (In(s.x, s.z) < .9 || qs(s.x, s.z) < 4 || Xs.some(a => rt(s, a) < 9) || ro.some(a => rt(s, a) < 5)) continue;
-            let r = [ "cottage", "gate", "blocks", "mushroom", "spire", "palm", "spire", "gate", "mill" ][n];
+            let r = [ "cottage", "gate", "pavilion", "mushroom", "spire", "palm", "spire", "gate", "mill" ][n];
             Xs.push({
                 ...s,
                 c: n,
@@ -1562,14 +1564,14 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         ea = n => ao.reduce((e, t, i) => e + (n.balance & 1 << i ? t : 0), 0);
     });
     var Et, Qt, Si, nc, Mu, Su, Wp, lo, co, na, ia, wu, wi = Nt(() => {
-        Et = [ "#82e2ff", "#ffa4b3" ], Qt = [ "Alex", "Emma" ], Si = [ "The Forgotten Promise", "The Sky Garden", "The Toymaker’s Kingdom", "The Forest of Whispers", "The City of Lost Time", "The Ocean Between Us", "The Palace of Broken Memories", "The Heart Constellation" ], 
+        Et = [ "#82e2ff", "#ffa4b3" ], Qt = [ "Alex", "Emma" ], Si = [ "The Forgotten Promise", "The Sky Garden", "The Lantern Festival", "The Forest of Whispers", "The City of Lost Time", "The Ocean Between Us", "The Palace of Broken Memories", "The Heart Constellation" ], 
         nc = [ "", "Joy", "Trust", "Patience", "Courage", "Understanding", "Forgiveness", "Love" ], 
-        Mu = [ "Search|Recall", "Gravity|Bloom", "Enlarge|Awaken", "Echo|Illuminate", "Rewind|Fast forward", "Current|Air bubble", "Restore|Reflect", "Starlift|Blossom" ].map(n => n.split("|")), 
-        Su = [ "Through the music box", "Leaf ride • The laughing falls", "Runaway express • Catch Pip", "Storm • Two sides of the lake", "Rooftop chase • Borrowed seconds", "Moon tide • Race the waves", "Last light • Follow Pip out", "Homeward • A sky in bloom" ],
-        Wp = [ [ "E The cake is whole. The clock is back at seven.|A Is this what would’ve happened if I’d come home?|E You’d have seen the ticket. I wanted you to ask me why.|A And the little brass box we kept our stars in…|E The garden plans are still inside.", "E You remember every deadline, Alex. When did we become something you could postpone?|A I thought I was doing all of this for us.|E Wait, the hinge—|* The brass hits the floor. A thousand tiny suns spill out. Then the floor falls away." ], [ "P Welcome, gardeners! Please keep all hands inside the sky.|A You’re a wind-up beetle.|P Firefly. Pip, keeper of seven stars. Well, former keeper. The Silence ate the map.|G A promise is a seed. Carry its seven pieces home before the dark takes root.|E Look. The trees are the ones we drew.", "* A checked blanket blows across the grass. Two younger voices laugh.|A Our first picnic. I brought six forks and no plates.|E We ate cake from the lid. I loved that day.|P Joy located! Also, I’ve accidentally sat on a very large sleeping animal." ], [ "A That train used to run round my bed. I could fit in the engine now.|P I have always been this tall. It builds character.|E The little wooden people are waiting for us.", "* A boy crumples a school report. He puts on a red nose before he goes downstairs.|E Even then, you had a joke ready.|A If Dad laughed first, it didn’t hurt as much.|E I’d like to hear what comes before the joke." ], [ "G These trees keep every word you swallow. Walk softly.|P Holding hands improves survival by fourteen percent.|A Did you calculate that?|P No. You two looked awkward.", "E Alex? I can see your light under the lake.|A One flash for yes. Two if you need me to stop.|E Two. Just for a second. I want to know you’ll wait." ], [ "A Monday. Monday. Monday. Every clock says the day I cancelled our trip.|E I thought you forgot.|A I took another shift. I didn’t know how to say we couldn’t afford it.", "E I wasn’t asking you to stop dreaming.|A Then what were you asking?|E To let me be part of the dream.|A I could have taken you for a walk. I had that much time." ], [ "P Two lighthouses. That’s a lot of trouble to say “I’m here.”|E Sometimes I used to call just to hear your kettle whistle.|A I recorded something for you once. I never pressed send.", "* A phone washes up on the beach, still recording.|A That’s my old number. I thought I deleted this.|E Can we sit here a minute?" ], [ "E I’m wearing your coat. I can feel the rain on your walk home.|A And I’m at the table. I’ve been here for hours.|G Before you judge a memory, try it on from the other side.", "S If I tell you, you’ll leave.|E I know that voice. That’s me.|A And me. We made the Silence out of all the things we couldn’t say.|P I used to live inside that little box. My job was to keep the happy bits safe.|P For two people who are terrible at communicating, you made a surprisingly good team.|A Pip, come with us.|P Someone has to keep the lights on." ], [ "* There is no familiar chirp. Six points of light turn above an empty garden.|E I keep leaving a space for him.|A Leave it. We can plant something there.|G No one can give you the last star. You have to decide what grows here.", "* The box clicks shut. Morning pours in through the apartment windows.|A I kept trying to build a future where everything was perfect.|E And I kept waiting for you to come back to the present." ] ], 
+        Mu = [ "Search|Recall", "Gravity|Bloom", "Lantern|Fold", "Echo|Illuminate", "Rewind|Fast forward", "Current|Air bubble", "Restore|Reflect", "Starlift|Blossom" ].map(n => n.split("|")), 
+        Su = [ "Through the music box", "Leaf ride • The laughing falls", "Paper dragon • Rooftop chase", "Storm • Two sides of the lake", "Rooftop chase • Borrowed seconds", "Moon tide • Race the waves", "Last light • Follow Pip out", "Homeward • A sky in bloom" ],
+        Wp = [ [ "E The cake is whole. The clock is back at seven.|A Is this what would’ve happened if I’d come home?|E You’d have seen the ticket. I wanted you to ask me why.|A And the little brass box we kept our stars in…|E The garden plans are still inside.", "E You remember every deadline, Alex. When did we become something you could postpone?|A I thought I was doing all of this for us.|E Wait, the hinge—|* The brass hits the floor. A thousand tiny suns spill out. Then the floor falls away." ], [ "P Welcome, gardeners! Please keep all hands inside the sky.|A You’re a wind-up beetle.|P Firefly. Pip, keeper of seven stars. Well, former keeper. The Silence ate the map.|G A promise is a seed. Carry its seven pieces home before the dark takes root.|E Look. The trees are the ones we drew.", "* A checked blanket blows across the grass. Two younger voices laugh.|A Our first picnic. I brought six forks and no plates.|E We ate cake from the lid. I loved that day.|P Joy located! Also, I’ve accidentally sat on a very large sleeping animal." ], [ "E It’s the festival. Our first date. The paper stalls, the river, all of it.|A The words on the floating stones. They’re written on the lanterns here.|P Lanterns! Finally, a sky that agrees with me.|A You can fold a paper crane in four seconds, but you can’t fold a fitted sheet.|E Fitted sheets are a conspiracy.", "* Two younger people stand on the bridge, holding one lantern between them.|* “No silences,” says the younger Emma. “Whatever it is, we say it.”|* “Deal,” says the younger Alex. “Even the scary stuff.”|E Look how nervous you were.|A Me? You folded that lantern four times.|E We said it. Both of us. And then we stopped.|P Trust located. You laughed at the same moment. I felt that one." ], [ "G These trees keep every word you swallow. Walk softly.|P Holding hands improves survival by fourteen percent.|A Did you calculate that?|P No. You two looked awkward.", "E Alex? I can see your light under the lake.|A One flash for yes. Two if you need me to stop.|E Two. Just for a second. I want to know you’ll wait." ], [ "A Monday. Monday. Monday. Every clock says the day I cancelled our trip.|E I thought you forgot.|A I took another shift. I didn’t know how to say we couldn’t afford it.", "E I wasn’t asking you to stop dreaming.|A Then what were you asking?|E To let me be part of the dream.|A I could have taken you for a walk. I had that much time." ], [ "P Two lighthouses. That’s a lot of trouble to say “I’m here.”|E Sometimes I used to call just to hear your kettle whistle.|A I recorded something for you once. I never pressed send.", "* A phone washes up on the beach, still recording.|A That’s my old number. I thought I deleted this.|E Can we sit here a minute?" ], [ "E I’m wearing your coat. I can feel the rain on your walk home.|A And I’m at the table. I’ve been here for hours.|G Before you judge a memory, try it on from the other side.", "S If I tell you, you’ll leave.|E I know that voice. That’s me.|A And me. We made the Silence out of all the things we couldn’t say.|P I used to live inside that little box. My job was to keep the happy bits safe.|P For two people who are terrible at communicating, you made a surprisingly good team.|A Pip, come with us.|P Someone has to keep the lights on." ], [ "* There is no familiar chirp. Six points of light turn above an empty garden.|E I keep leaving a space for him.|A Leave it. We can plant something there.|G No one can give you the last star. You have to decide what grows here.", "* The box clicks shut. Morning pours in through the apartment windows.|A I kept trying to build a future where everything was perfect.|E And I kept waiting for you to come back to the present." ] ], 
         lo = Wp.map(n => n.map(e => e.split("|"))), co = [ [ "A New Beginning", "A Can we start again?|E Let’s start with breakfast.|* They plant mint on the windowsill. On Friday, Alex comes home early with two chipped pots." ], [ "The Beautiful Goodbye", "E I still want the coast. You still want this city.|A I love you. I think I can say goodbye, too.|* In spring they exchange photographs. The same sweet peas are flowering in two different places." ], [ "The Eternal Garden", "A Can we start again?|E Let’s start with breakfast.|P Excellent. I’ve been living on sunlight and anxiety.|* A third place appears at the table. Beyond the window, the garden is still there." ] ], 
-        na = [ "Our first key, cut slightly crooked|Two mugs from the station|A receipt for six forks|A birthday card signed twice|The sketch on a napkin", "A picnic tin full of crumbs|The kite we never got down|Pink petals in a pocket|A seed we thought was a stone|A crooked brass wing", "The train ticket marked Forever|A bear with one button eye|The report he hid|A cardboard astronaut|The song under the bed", "A torch with tired batteries|Two footprints in moss|The thunder we counted|A letter carved in bark|The long way home", "A cancelled reservation|A pay slip folded into a bird|Two coffees going cold|A train at midnight|The spare minute", "An unplayed message|A postcard without a stamp|Salt on the phone screen|A paper boat in a sink|A shell that whistles", "The chair left pulled out|The apology in drafts|A mirror in a matchbox|Two identical fears|Pip’s smallest screw", "Soil under a thumbnail|A recipe for tomorrow|A star with no name|Room for a third|The first leaf" ].map(n => n.split("|")), 
-        ia = [ "A note behind the fridge reads “save me the crust.”", "The rain taps out three familiar notes.", "A brass feather bears the initials A + E.", "A tortoise shell is really a map.", "The Gardener’s hat hangs on a toy peg.", "The train conductor is a stuffed bee.", "A tree grows upside down under the lake.", "Fireflies spell WAIT.", "Someone has kept the picnic warm.", "The clock skips the minute they first met.", "The tide brings back a lost house key.", "Pip has built a tiny boat for one.", "A photograph shows you looking at this photograph.", "A torn envelope still smells of mint.", "A tiny lantern has no switch.", "The stars hum in three parts.", "A sketch of the garden is signed Tomorrow.", "A seed sleeps in a broken gear.", "The moon is a white button.", "A light blinks back." ], 
+        na = [ "Our first key, cut slightly crooked|Two mugs from the station|A receipt for six forks|A birthday card signed twice|The sketch on a napkin", "A picnic tin full of crumbs|The kite we never got down|Pink petals in a pocket|A seed we thought was a stone|A crooked brass wing", "A ticket for the lantern boats|A paper crane folded in four seconds|The lantern we let go too early|A festival map with a coffee ring|A wish slip written twice", "A torch with tired batteries|Two footprints in moss|The thunder we counted|A letter carved in bark|The long way home", "A cancelled reservation|A pay slip folded into a bird|Two coffees going cold|A train at midnight|The spare minute", "An unplayed message|A postcard without a stamp|Salt on the phone screen|A paper boat in a sink|A shell that whistles", "The chair left pulled out|The apology in drafts|A mirror in a matchbox|Two identical fears|Pip’s smallest screw", "Soil under a thumbnail|A recipe for tomorrow|A star with no name|Room for a third|The first leaf" ].map(n => n.split("|")), 
+        ia = [ "A note behind the fridge reads “save me the crust.”", "The rain taps out three familiar notes.", "A brass feather bears the initials A + E.", "A tortoise shell is really a map.", "The Gardener’s hat hangs from a lantern hook.", "The ferryman is a folded paper heron.", "A tree grows upside down under the lake.", "Fireflies spell WAIT.", "Someone has kept the picnic warm.", "The clock skips the minute they first met.", "The tide brings back a lost house key.", "Pip has built a tiny boat for one.", "A photograph shows you looking at this photograph.", "A torn envelope still smells of mint.", "A tiny lantern has no switch.", "The stars hum in three parts.", "A sketch of the garden is signed Tomorrow.", "A seed sleeps in a broken gear.", "The moon is a white button.", "A light blinks back." ], 
         wu = {
             A: "Alex",
             E: "Emma",
@@ -1633,7 +1635,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
           case 2:
             return t.times[2] ? r : {
                 ...Yn(2),
-                name: "Complete the Buttonborough trail"
+                name: "Complete the Lantern Quay trail"
             };
 
           case 3:
@@ -1905,7 +1907,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         });
         on = n => n.sky && !n.inside && ![ "ride", "last", "end", "creditsEnd" ].includes(n.page);
         Qs = n => vt(n.x, n.z) <= .05;
-        js = [ [ "The post has stopped since the clocks broke. Please take my letter to Orin in Hourglass City. He thinks I forgot his birthday.", "I kept his reply under my apron all afternoon. I think I’ll open it now." ], [ "Three sky sparks drifted out of our kite. Bring back the ones circling Petal Rise.", "One for the nose, two for the tail. Listen to it sing!" ], [ "My tin soldiers got lost on parade. Fly through the eight hoops of the Buttonborough trail to lead them home.", "There they go. Completely out of step, exactly as I like them." ], [ "My sister used to whistle to the trees. Ring the low bell, the high one, the middle one, then the low one again.", "That was her call to come in for dinner. I didn’t think I’d hear it again." ], [ "I can hold a minute still, if you can carry it. Touch the three time seals before the borrowed minute runs out.", "I kept one second from that minute. Long enough to say yes." ], [ "My skiff is full of holes. Catch one fish at each of the three shoals around the bay and I can feed the lighthouse crew.", "We’ll light the tower for you every evening." ], [ "The silver mirrors keep reflecting yesterday. Turn them until the night sky shows a crescent, a sun, and a star from west to east.", "Look. We’re both in the picture this time." ], [ "Bring a little colour back. Plant three different kinds of flower in my garden. Let them grow side by side.", "A garden remembers every hand that touches it. Yours will flower long after you leave." ], [ "Three little woollings ran off. Find them and lead them back to the bell by my mill, one at a time.", "One, two, three. Oh, what a noise! I missed that sound." ] ], 
+        js = [ [ "The post has stopped since the clocks broke. Please take my letter to Orin in Hourglass City. He thinks I forgot his birthday.", "I kept his reply under my apron all afternoon. I think I’ll open it now." ], [ "Three sky sparks drifted out of our kite. Bring back the ones circling Petal Rise.", "One for the nose, two for the tail. Listen to it sing!" ], [ "The paper dragon lost its parade. Fly through the eight hoops of the Lantern Quay trail to lead the lanterns home.", "There they go. Completely out of step, exactly as I like them." ], [ "My sister used to whistle to the trees. Ring the low bell, the high one, the middle one, then the low one again.", "That was her call to come in for dinner. I didn’t think I’d hear it again." ], [ "I can hold a minute still, if you can carry it. Touch the three time seals before the borrowed minute runs out.", "I kept one second from that minute. Long enough to say yes." ], [ "My skiff is full of holes. Catch one fish at each of the three shoals around the bay and I can feed the lighthouse crew.", "We’ll light the tower for you every evening." ], [ "The silver mirrors keep reflecting yesterday. Turn them until the night sky shows a crescent, a sun, and a star from west to east.", "Look. We’re both in the picture this time." ], [ "Bring a little colour back. Plant three different kinds of flower in my garden. Let them grow side by side.", "A garden remembers every hand that touches it. Yours will flower long after you leave." ], [ "Three little woollings ran off. Find them and lead them back to the bell by my mill, one at a time.", "One, two, three. Oh, what a noise! I missed that sound." ] ], 
         ho = [ Ze(3, -22, -9), Ze(3, 2, 22), Ze(3, 21, -7) ], uo = [ Ze(6, -24, -8), Ze(6, 1, 23), Ze(6, 22, -11) ], 
         fo = [ Ze(4, -24, 5), Ze(4, 7, -33), Ze(4, 37, 6) ], sc = [ "Moon", "Sun", "Star", "Cloud" ], 
         Tu = [ 0, 2, 1, 0 ];
@@ -14173,9 +14175,28 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             for (let t = 0; t < 8; t++) ie(n, 11397852, 2.76 * Ge(t * .785), 5.63, 2.76 * nt(t * .785), .55, .17, .55, !1);
             break;
 
-          case "blocks":
-            for (let t = 0; t < 7; t++) de(n, [ 15883351, 5081041, 16763734 ][t % 3], t % 2 * 1.86 - 1, .9 + Qd(t) * 1.84, 0, 1.81, 1.81, 1.81), 
-            We(n, Al, t % 2 * 1.86 - 1, .9 + Qd(t) * 1.84, 1, .58, .092);
+          case "lanterns":
+            // Lantern Quay's landmark: a pole of three stacked paper lanterns, strung with smaller ones.
+            pe(n, 5913130, 0, 4.7, 0, .24, 9.4, .18, 8);
+            for (let [t, s, r] of [ [ 2.3, 1.5, 16751164 ], [ 5.1, 1.2, 16762458 ], [ 7.6, .92, 16740193 ] ]) {
+                ie(n, r, 0, t, 0, s, s * 1.15, s, !1);
+                for (let a of [ -1, 1 ]) pe(n, 3875864, 0, t + a * s * 1.08, 0, s * .42, .2, s * .42, 10);
+            }
+            for (let t = 0; t < 10; t++) {
+                let s = t * .628, r = 3.3 * Math.cos(s), a = 3.3 * Math.sin(s);
+                Kt(n, 3875864, [ 0, 8.9, 0 ], [ r, 4.1, a ], .025);
+                ie(n, [ 16751164, 16762458, 16740193 ][t % 3], r, 3.75, a, .34, .42, .34, !1);
+            }
+            break;
+
+          case "pavilion":
+            // A small festival pavilion: four posts, a red two-tier roof and a lantern under each corner.
+            for (let t of [ -1, 1 ]) for (let s of [ -1, 1 ]) pe(n, 5913130, t * 1.5, 1.6, s * 1.5, .1, 3.2),
+            Kt(n, 3875864, [ t * 1.5, 3.1, s * 1.5 ], [ t * 1.5, 2.7, s * 1.5 ], .02),
+            ie(n, [ 16751164, 16762458, 16740193 ][(t + s + 2) / 2], t * 1.5, 2.45, s * 1.5, .26, .32, .26, !1);
+            pe(n, 11025988, 0, 3.55, 0, .9, .7, 2.6, 4).rotation.y = Math.PI / 4;
+            pe(n, 13120060, 0, 4.25, 0, .12, .6, 1.2, 4).rotation.y = Math.PI / 4;
+            ie(n, 16762458, 0, 4.7, 0, .16, .2, .16, !1);
             break;
 
           default:
@@ -14392,7 +14413,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             np(l, o.c, 518 + s); else if (o.type === "mill") {
                 let h = Ie(n);
                 tp(l, h), h.position.add(l.position), Rt(h), t.push(h);
-            } else o.type === "bear" ? (e(l, 0, 0), l.scale.setScalar(2.65)) : ip(l, o);
+            } else ip(l, o);
             Rt(l), s++;
         }
         let r = ds(1742);
@@ -14812,14 +14833,16 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             for (let o = 0; o < 4; o++) pe(r, o % 2 ? 7269357 : 9763071, -a * (5.32 + .08 * ke()), -6, o * .32 - 1, .18, 12, .35, 7, !1);
         }
         if (e === 2) {
-            xp(r, a * 3.38, -2.75);
-            for (let o = 0; o < 6; o++) {
-                let l = -a * (3 + o % 2 * 1.08), h = .53 + Math.floor(o / 2) * 1.05;
-                de(r, [ 14171483, 2458077, 16767809 ][o % 3], l, h, -2, 1.02, 1.02, 1), We(r, bt, l, h, -1.48, .28, .048);
-            }
+            // A paper stall with a striped awning on one side of the path.
+            de(r, 9126972, a * 3.4, .55, -2.6, 2.2, 1.1, 1.1);
+            for (let o of [ -1, 1 ]) pe(r, 3875864, a * 3.4 + o * 1, 1.4, -2.15, .06, 2.8);
+            for (let o = 0; o < 5; o++) de(r, o % 2 ? 16767901 : 15746917, a * 3.4 - .88 + o * .44, 2.85, -2.1, .44, .1, 1.3).rotation.x = .25;
+            // Folded paper cranes on the counter.
+            for (let o = 0; o < 3; o++) Ue(r, [ 16777215, 16767901, 16751164 ][o], a * 3.4 - .6 + o * .6, 1.25, -2.4, .16, .14, .26);
+            // Lanterns strung from a pole on the other side.
             for (let o = 0; o < 6; o++) {
                 let l = ke() * 2 - 1 + 3 * a;
-                Kt(r, 16768688, [ 3 * a, 0, 1 ], [ l, 4 + o * .33, 1 ], .014), ie(r, [ 15353434, 2324194, 16756776 ][o % 3], l, 4 + o * .33, 1, .51, .68, .51);
+                Kt(r, 3875864, [ 3 * a, 0, 1 ], [ l, 4 + o * .33, 1 ], .014), ie(r, [ 16751164, 16762458, 16740193 ][o % 3], l, 4 + o * .33, 1, .42, .52, .42, !1);
             }
         }
         if (e === 3) for (let o = 0; o < 12; o++) {
@@ -14860,8 +14883,15 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             We(t, It, 0, 0, .12, 2.21, .09).rotation.x = xn / 2;
         }
         if (e === 2) {
-            ie(t, 16768685, 0, .24, 0, 1.41), ie(t, 15286358, 0, 0, 1.38, .34), pe(t, 2451904, 0, 2, 0, .07, 1.8, .97);
-            for (let r of [ -1, 1 ]) ie(t, s, r * .53, .55, 1.21, .144), ie(t, 15155535, r * 1.32, .44, 0, .53);
+            // The paper dragon's head: red folds, a gold snout, glowing eyes, horns and whiskers.
+            de(t, 13120060, 0, .2, 0, 2.2, 1.5, 2), de(t, 15971903, 0, -.2, 1.25, 1.5, .7, .8);
+            de(t, 16777215, 0, -.56, 1.45, 1.3, .12, .5);
+            for (let r of [ -1, 1 ]) {
+                ie(t, 16773569, r * .55, .62, 1.02, .2, .2, .08, !1);
+                Kt(t, 15971903, [ r * .6, .9, -.3 ], [ r * 1.1, 2.1, -.9 ], .09);
+                Kt(t, 16767901, [ r * .7, -.3, 1.6 ], [ r * 2.1, -.1, 2.4 ], .025);
+            }
+            for (let r = 0; r < 5; r++) de(t, r % 2 ? 15971903 : 13120060, 0, 1.05, -.8 + r * .35, .5, .35, .2).rotation.x = -.4;
         }
         if (e === 3) {
             ie(t, 5587559, 0, 0, 0, .87, 1.3, .67), ie(t, 2170186, 0, -.64, .61, .44, .3, .32);
@@ -15025,10 +15055,13 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     }
                     for (let B = 0; B < 120; B++) {
                         if (w === 2) {
-                            let $ = B % 10 < 9;
-                            de(N, $ ? 12338500 : 5190234, 0, -1.05, -B + 6, 9, 2, .976);
-                            for (let ce of [ -1, 1 ]) de(N, 16762211, ce * 4.42, -.49, -B + 6, .18, .41, .79), 
-                            de(N, 15700294, ce * 3.9, .01, -B + 6, .11, .074, .98);
+                            // Rooftop chase: rows of red roof tiles with a dark ridge on each edge.
+                            de(N, B % 2 ? 9318202 : 11025988, 0, -.21, -B + 6, 9, .42, .997);
+                            for (let ce of [ -1, 1 ]) de(N, 3810352, ce * 4.42, .05, -B + 6, .22, .2, 1);
+                            // Festival lanterns hang from posts along both sides of the roofs.
+                            if (B % 3 === 0) for (let ce of [ -1, 1 ]) pe(N, 3810352, ce * 5.6, 1.5, -B + 6, .06, 3),
+                            Kt(N, 3810352, [ ce * 5.6, 3, -B + 6 ], [ ce * 5.05, 3, -B + 6 ], .03),
+                            ie(N, [ 16751164, 16762458, 16740193 ][(B / 3 + (ce > 0 ? 1 : 0)) % 3], ce * 5.05, 2.55, -B + 6, .3, .38, .3, !1);
                         } else w !== 0 && de(N, w === 1 || w === 5 ? B % 2 ? 3058109 : 4831683 : te[2], 0, w === 1 || w === 5 ? -.52 : -.21, -B + 6, 9, .42, .997);
                         for (let $ of [ -1, 1 ]) B % 5 === 0 && Os(N, $ * 4.18, 0, -B + 6), de(N, It, $ * 4.43, 0, -B + 6, .068, .07, 1);
                     }
@@ -15042,7 +15075,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                                 de(N, 0xffce81, $ + side * .154, .5, ce + .365, .45, .079, .026, false).rotation.z = -side * .68;
                                 de(N, 0xffb462, $ + side * .92, .46, ce + .36, .056, .78, .04);
                             }
-                        } else if (w === 1 || w === 3) Kt(N, is, [ $ - 1.1, .38, ce ], [ $ + 1.1, .58, ce ], .38); else if (w === 5) for (let we = -1; we <= 1; we++) Ue(N, 5521e3, $ + we * .66, .24, ce, .62, .8, .41); else de(N, 5320537, $, .46, ce, 2.19, .92, .66);
+                        } else if (w === 1 || w === 3) Kt(N, is, [ $ - 1.1, .38, ce ], [ $ + 1.1, .58, ce ], .38); else if (w === 5) for (let we = -1; we <= 1; we++) Ue(N, 5521e3, $ + we * .66, .24, ce, .62, .8, .41); else if (w === 2) {
+                            // A segment of the paper dragon, red with a gold spine and two glowing eyes.
+                            de(N, 13120060, $, .46, ce, 2.19, .92, .66), de(N, 15971903, $, .93, ce, 1.9, .1, .5);
+                            for (const side of [-1,1]) ie(N, 16773569, $ + side * .5, .66, ce + .34, .12, .12, .05, !1);
+                        } else de(N, 5320537, $, .46, ce, 2.19, .92, .66);
                         de(N, 16741204, $, .99, ce, 2.19, .082, .67, !1);
                         let he = Ie(i, $ > 0 ? -2.7 : $ + 2.7, .86, ce);
                         if (w === 0) {
@@ -15233,7 +15270,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         us();
         wi();
         Cl = 23;
-        It = 16764531, bt = 16772524, is = 6502738, zi = [ [ 1976148, 10260924, 10114624, 16760922 ], [ 4665733, 16763284, 5486230, 16748455 ], [ 3238863, 16767901, 15835973, 15746917 ], [ 464182, 2528142, 1594962, 2147998 ], [ 1510990, 13857449, 4802174, 5301503 ], [ 1322351, 5426646, 5618868, 4521943 ], [ 2889043, 13407685, 7958939, 14709911 ], [ 3482739, 16756164, 12943783, 16767881 ] ];
+        It = 16764531, bt = 16772524, is = 6502738, zi = [ [ 1976148, 10260924, 10114624, 16760922 ], [ 4665733, 16763284, 5486230, 16748455 ], [ 1775168, 16767901, 15835973, 15746917 ], [ 464182, 2528142, 1594962, 2147998 ], [ 1510990, 13857449, 4802174, 5301503 ], [ 1322351, 5426646, 5618868, 4521943 ], [ 2889043, 13407685, 7958939, 14709911 ], [ 3482739, 16756164, 12943783, 16767881 ] ];
     });
     function zn(n) {
         let e = Av[n.c];
@@ -15289,8 +15326,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             rules: "pair"
         }, {
             step: 0,
-            title: "Tune the keyboard",
-            task: "Jump onto each lit key. Take turns in order.",
+            title: "Light the river stones",
+            task: "Jump onto each lantern-lit stone. Take turns in order.",
             rules: "jump"
         }, {
             step: 0,
@@ -15931,7 +15968,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             let e = y.players[n];
             if (!(e.cd > 0)) if (e.cast = .87, e.cd = 3.25, _n(n ? 9 : 4, 1, .14), y.c === 1 || y.c === 7 || y.c === 5) n === 0 ? (e.v = 8.82, 
             e.y += .05) : (y.bridge = 6, Mt("A living bridge holds for six seconds.")); else if (y.c === 4) n === 0 ? ([e.x, e.z] = e.safe, 
-            e.y = 0) : y.fast = 5; else if (y.c === 2) y.giant = 4; else {
+            e.y = 0) : y.fast = 5; else if (y.c === 2 && (n === 1 || y.bridge > 0)) {
+                // Lantern Festival: Emma folds a paper bridge; Alex's lantern hardens it so it holds longer.
+                n === 1 ? (y.bridge = 6, Mt("Emma folds a paper bridge. It holds for six seconds.")) : (y.bridge += 6,
+                Mt("Alex's lantern hardens the paper. The bridge holds a while longer."));
+            } else {
                 let t = ni.items?.filter(i => i.o.visible).sort((i, s) => Math.hypot(i.x - e.x, i.z - e.z) - Math.hypot(s.x - e.x, s.z - e.z))[0];
                 t && Mt("A secret glows " + ru(e, t.x, t.z));
             }
