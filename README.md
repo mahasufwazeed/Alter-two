@@ -27,6 +27,8 @@ In solo play, the partner moves to the other seal. Get Alex onto blue and Emma o
 
 Beside each chapter guide there are side games. Next to Mira in Hearthvale: breakfast showdown, keepsake hunt, cushion fort and paper planes. Next to Ivo in Petal Rise: Ivo's ride and kite tightrope (together) and the petal race (versus). Pip's brass wing lies bent nearby; mend it once and it stays mended in the save. Next to Rowan in Whisperwood: the firefly jar and the wait (together) and the echo duel (versus). The wait asks you to touch nothing for thirty seconds. Versus wins go on one running tally, shown as Mira's scoreboard in Hearthvale and Pip's slate from Petal Rise on.
 
+Each of the first five guides also offers a real-time action mission, where both players move at once on keyboard, touch pads or two gamepads: cushion catch (Mira), petal tag (Ivo, versus), lantern lift (Dot), shadow siege (Rowan), and clock-hand trams and gear whack (Orin, versus). In single player the game plays Emma or the rival. Winning a mission unlocks a pet companion that follows you through the open world (choose it from any mission menu), and Very hard wins earn gold stars. Settings has a Difficulty option, Easy, Hard or Very hard, that sets the timing zones, chase speed and safe bridges across every chapter, and how hard the action missions are.
+
 ## Build
 
 From the src directory, use Node.js 22 or 24 and npm.
