@@ -2025,7 +2025,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     function rtInit(n) {
         let id = n.id;
         Object.assign(n, {
-            rt: !0, time: 0, over: !1, won: !1, sp: [ .8, 1, 1.3 ][dfLevel], fx: [], shake: 0, prevAct: [ !1, !1 ], tapAct: [ 0, 0 ], tapDir: [ 0, 0 ], tapT: [ 0, 0 ], aiT: 0,
+            rt: !0, time: 0, over: !1, won: !1, sp: [ .8, 1, 1.3 ][dfLevel], fx: [], shake: 0, sfx: [ { k: "tick", x: 270 } ], intro: 2.4, goT: 0, freeze: 0, hitFlash: 0, prevAct: [ !1, !1 ], tapAct: [ 0, 0 ], tapDir: [ 0, 0 ], tapT: [ 0, 0 ], aiT: 0,
             p: [ { x: 180, y: 212, cd: 0, dash: 0 }, { x: 360, y: 212, cd: 0, dash: 0 } ]
         });
         if (id === 23) n.items = [], n.spawn = .4, n.miss = 0, n.caught = 0;
@@ -2071,10 +2071,22 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
     }
     function rtStep(n, dt, inp) {
         if (n.over) return;
+        // Feel: a 3-2-1 countdown, then a short hit-stop whenever someone is hurt.
+        if (n.intro > 0) {
+            let was = Math.ceil(n.intro / .8);
+            n.intro -= dt;
+            let now = Math.ceil(Math.max(0, n.intro) / .8);
+            now !== was && (n.sfx.push({ k: now ? "tick" : "go", x: 270 }), now || (n.goT = .6));
+            return;
+        }
+        n.goT = Math.max(0, n.goT - dt), n.hitFlash = Math.max(0, n.hitFlash - dt);
+        if (n.freeze > 0) return n.freeze -= dt, void 0;
         n.time += dt, n.shake = Math.max(0, n.shake - dt), n.fx = n.fx.filter(f => (f.t -= dt) > 0);
-        let id = n.id, sp = n.sp, a = n.scores, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pop = (x, y, c, txt) => n.fx.push({
-            x, y, c, txt, t: .8
-        }), walk = (i, q, v, top = 12, bottom = RT_H - 12) => {
+        let id = n.id, sp = n.sp, a = n.scores, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pop = (x, y, c, txt) => {
+            // Every pop is also a feedback event: hit, soft (a miss or a nudge) or score.
+            let soft = [ "miss", "missed", "not yet", "closer", "together!", "needs Alex", "hm.", "frozen", "the spark sighs", "ready" ].includes(txt), k = soft ? "soft" : c === "#ff7b7b" ? "hit" : "score";
+            k === "hit" && (n.freeze = .07, n.hitFlash = .18), n.sfx.push({ k, x }), n.fx.push({ x, y, c, txt, t: .8 });
+        }, walk = (i, q, v, top = 12, bottom = RT_H - 12) => {
             let pl = n.p[i], m = Math.hypot(q.x, q.y) || 1;
             pl.x = cl(pl.x + q.x / m * v * dt, 12, RT_W - 12), pl.y = cl(pl.y + q.y / m * v * dt, top, bottom);
         };
@@ -2240,7 +2252,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 let c = n.cur[i];
                 if (n.mv[i] -= dt, (q.x || q.y) && n.mv[i] <= 0 && (c.x = cl(c.x + Math.sign(q.x), 0, 7), c.y = cl(c.y + Math.sign(q.y), 0, 7), n.mv[i] = .12), !(q.x || q.y) && (n.mv[i] = 0), q.hit) {
                     let k = c.y * 8 + c.x;
-                    n.paint[i][k] ^= 1;
+                    n.paint[i][k] ^= 1, n.sfx.push({ k: n.paint[i][k] && RT_FACES[i][k >> 3][k & 7] === "#" ? "score" : "soft", x: i ? 405 : 135 });
                 }
                 a[i] = Math.max(0, n.paint[i].reduce((sum, v, k) => sum + (v ? RT_FACES[i][k >> 3][k & 7] === "#" ? 1 : -1 : 0), 0));
             });
@@ -2340,6 +2352,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             (n.laughs >= 12 || n.time >= n.limit) && (n.over = !0, n.won = n.laughs >= 12, n.say = n.won ? "Pip laughs. A real one, from somewhere he forgot he had. “Excellent. I’ve been living on sunlight and anxiety.”" : "Pip smiles politely. Not a laugh yet. " + n.laughs + " giggles.");
         }
+        n.over && !n.endSfx && (n.endSfx = 1, n.sfx.push({ k: n.won ? "win" : "lose", x: 270 }));
     }
     // The partner or rival in single player. Returns held buttons like a real player would.
     function rtAI(n, i, dt) {
@@ -2630,7 +2643,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             n.phase === 2 && dist < 36 && text("Press action to speak", (P[0].x + P[1].x) / 2, Math.min(P[0].y, P[1].y) - 30, "#fff", 12);
             text("♥".repeat(Math.max(0, n.lives)), 12, H - 14, "#ff9aa8", 16, "left");
             text([ "Fear · stretch the tether to sweep the shadows · " + n.swept + " / 6", "Anger · both press action beside a memory · " + n.broken + " / 6", "Silence · walk to each other, and speak" ][n.phase], W - 12, H - 14, "#ffffffcc", 12, "right");
-            n.ptime < 1.6 && text([ "Fear", "Anger", "Silence" ][n.phase], W / 2, H / 2, "#ffffff" + (n.ptime < 1 ? "" : "88"), 34);
+            !(n.intro > 0) && n.ptime < 1.6 && text([ "Fear", "Anger", "Silence" ][n.phase], W / 2, H / 2, "#ffffff" + (n.ptime < 1 ? "" : "88"), 34);
         }
         if (id === 35) {
             for (let k = 0; k < 30; k++) dot((k * 71) % W, (k * 37) % 180, 1.2, "#ffffff66");
@@ -2642,6 +2655,9 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             dot(B.x, B.y, 8, "#fff6c8", 14), n.lastHit >= 0 && text("next: " + Qt[1 - n.lastHit], B.x, B.y - 16, Et[1 - n.lastHit], 10);
             text("Giggles " + n.laughs + " / 12", 12, 16, "#ffe7a0", 14, "left"), text(Math.max(0, Math.ceil(n.limit - t)) + "s", W - 12, 16, "#fff", 13, "right");
         }
+        n.hitFlash && (g.fillStyle = "rgba(255, 90, 110, " + Math.min(.35, n.hitFlash * 1.4) + ")", g.fillRect(-20, -20, W + 40, H + 40));
+        n.intro > 0 && (g.fillStyle = "#0007", g.fillRect(-20, -20, W + 40, H + 40), text(String(Math.ceil(n.intro / .8)), W / 2, H / 2, "#fff", 64 - (n.intro % .8) * 30));
+        n.goT > 0 && text("Go!", W / 2, H / 2, "#ffe7a0", 48 + (.6 - n.goT) * 30);
         for (let f of n.fx) text(f.txt, f.x, f.y - (1 - f.t / .8) * 24, f.c, 14);
         g.restore();
     }
@@ -16329,6 +16345,51 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         a.onended = () => { a.disconnect(); o.disconnect(); l.disconnect(); };
         a.start(h), a.stop(h + e + .03);
     }
+    // Mission feedback: each event from the real-time engine becomes a sound (panned to where it happened) and a rumble.
+    var rtStreak = 0, rtStreakT = 0, rtRumble = !0;
+    function rumbleAll(strong, weak, ms) {
+        if (!rtRumble) return;
+        for (let g of navigator.getGamepads?.() || []) {
+            let p = g?.vibrationActuator?.playEffect?.("dual-rumble", { duration: ms, strongMagnitude: strong, weakMagnitude: weak });
+            p?.catch?.(() => {});
+        }
+    }
+    function rtFeedback(n, rumble) {
+        rtRumble = rumble;
+        for (let { k, x } of n.sfx.splice(0)) {
+            let pan = Math.max(-.8, Math.min(.8, x / 540 * 1.6 - .8));
+            k === "tick" ? _n(7, .12, .14, 0, "square") : k === "go" ? (_n(19, .3, .16, 0, "square"), _n(24, .3, .12, .05, "square"), rumbleAll(0, .3, 120))
+            : k === "score" ? (rtStreak = performance.now() - rtStreakT < 1200 ? rtStreak + 1 : 0, rtStreakT = performance.now(), _n([ 12, 14, 16, 19, 21, 24, 26, 28 ][Math.min(rtStreak, 7)], .18, .12, 0, "triangle", pan), rumbleAll(0, .25, 60))
+            : k === "soft" ? _n(-5, .08, .05, 0, "triangle", pan) : k === "hit" ? (_n(-17, .3, .22, 0, "sawtooth", pan), _n(-22, .35, .18, .02, "sine", pan), rumbleAll(.9, .6, 180))
+            : k === "win" ? ([ 12, 16, 19, 24 ].forEach((m, i) => _n(m, .3, .14, i * .09, "triangle")), rumbleAll(.5, .5, 400)) : k === "lose" && ([ 7, 3, 0, -5 ].forEach((m, i) => _n(m, .35, .12, i * .12)), rumbleAll(.3, 0, 300));
+        }
+    }
+    // Character voices: each speaker gets their own installed English voice where one exists, plus their own pitch and pace.
+    // The Silence borrows Emma's voice, pitched low and slowed, because it speaks with both their voices.
+    var VOICE_CAST = {
+        A: { pitch: .9, rate: .98, like: /david|guy|daniel|george|ryan|mark|james|thomas|male|alex/i },
+        E: { pitch: 1.1, rate: 1, like: /zira|aria|jenny|samantha|susan|hazel|libby|sonia|female|emma/i },
+        P: { pitch: 1.6, rate: 1.14, like: /ana|clara|natasha|michelle|karen|moira|tessa|female/i },
+        G: { pitch: .75, rate: .86, like: /william|christopher|eric|brian|arthur|oliver|male/i },
+        S: { pitch: .5, rate: .8, from: "E" },
+        "*": { pitch: 1, rate: .94, like: /./ }
+    }, voiceCast = null;
+    function voiceFor(code) {
+        let c = VOICE_CAST[code] || VOICE_CAST["*"];
+        if (!voiceCast) {
+            let all = (window.speechSynthesis?.getVoices() || []).filter(v => /^en/i.test(v.lang)), used = new Set();
+            if (all.length) {
+                voiceCast = {};
+                for (let k of [ "A", "E", "P", "G", "*" ]) {
+                    let v = all.find(v => VOICE_CAST[k].like.test(v.name) && !used.has(v)) || all.find(v => !used.has(v)) || all[0];
+                    voiceCast[k] = v, used.add(v);
+                }
+                voiceCast.S = voiceCast.E;
+            }
+        }
+        return { voice: voiceCast?.[code] || voiceCast?.["*"], pitch: c.pitch, rate: c.rate };
+    }
+    window.speechSynthesis && speechSynthesis.addEventListener?.("voiceschanged", () => voiceCast = null);
     function ti() {
         [ 12, 16, 19 ].forEach((n, e) => _n(n, .76, .13, e * .125));
     }
@@ -16396,8 +16457,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             let n = y.scene.lines[y.scene.i], e = n.slice(2), t = wu[n[0]];
             if (n !== Pp && (Pp = n, n[0] === "P" && ti(), Xe.speech && window.speechSynthesis)) {
                 speechSynthesis.cancel();
-                let i = new SpeechSynthesisUtterance(e);
-                i.lang = "en", i.pitch = n[0] === "P" ? 1.53 : n[0] === "E" ? 1.12 : .89, i.volume = Xe.vol / 100, 
+                let i = new SpeechSynthesisUtterance(e), v = voiceFor(n[0]);
+                i.lang = "en", v.voice && (i.voice = v.voice), i.pitch = v.pitch, i.rate = v.rate, i.volume = Xe.vol / 100, 
                 speechSynthesis.speak(i);
             }
             return '<div class="cover cine">' + dt(y.scene.kind === "end" ? co[y.final][0] : y.scene.kind === "epilogue" ? co[2][0] : "Chapter " + (y.c + 1)) + "<h3>" + Si[y.c] + '</h3><div class="subtitles">' + dt(t || "✦") + '<div class="story">' + e + "</div>" + re("skip", "Skip scene", "flat") + re("next", "Continue  ›", "primary") + "</div></div>";
@@ -16407,7 +16468,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 return "<label>" + i + '<select data-setting="' + t + '">' + s.map(([r, a]) => '<option value="' + r + '" ' + (Xe[t] === r ? "selected" : "") + ">" + a + "</option>").join("") + "</select></label>";
             }
             let e = (t, i) => n(t, i, [ [ !0, "On" ], [ !1, "Off" ] ]);
-            return Wt("Settings", n("res", "Render resolution", [ [ .55, "55% • Fast" ], [ .8, "80%" ], [ 1, "100%" ], [ 1.3, "130% • Fine" ] ]) + n("fps", "Frame limit", [ [ 30, "30" ], [ 60, "60" ], [ 120, "120" ] ]) + n("vol", "Sound volume", [ 0, 20, 44, 70, 100 ].map(t => [ t, t + "%" ])) + n("split", "Camera", [ [ 0, "Dynamic" ], [ 1, "Vertical split" ], [ 2, "Horizontal split" ], [ 3, "Shared" ] ]) + n("zoom", "Camera distance", [ [ .87, "Near" ], [ 1, "Standard" ], [ 1.22, "Far" ] ]) + n("sub", "Subtitle size", [ [ 1, "Standard" ], [ 1.3, "Large" ] ]) + e("speech", "English system narration") + e("touch", "Touch controls") + e("contrast", "High contrast") + e("reduce", "Reduced motion") + n("level", "Difficulty", [ [ 0, "Easy • wide timing, safe bridges" ], [ 1, "Hard" ], [ 2, "Very hard • tight timing, fast chases" ] ]) + e("autoRes", "Adapt resolution when slow") + mt(re("keys", "Remap keys") + re("full", "Fullscreen")));
+            return Wt("Settings", n("res", "Render resolution", [ [ .55, "55% • Fast" ], [ .8, "80%" ], [ 1, "100%" ], [ 1.3, "130% • Fine" ] ]) + n("fps", "Frame limit", [ [ 30, "30" ], [ 60, "60" ], [ 120, "120" ] ]) + n("vol", "Sound volume", [ 0, 20, 44, 70, 100 ].map(t => [ t, t + "%" ])) + n("split", "Camera", [ [ 0, "Dynamic" ], [ 1, "Vertical split" ], [ 2, "Horizontal split" ], [ 3, "Shared" ] ]) + n("zoom", "Camera distance", [ [ .87, "Near" ], [ 1, "Standard" ], [ 1.22, "Far" ] ]) + n("sub", "Subtitle size", [ [ 1, "Standard" ], [ 1.3, "Large" ] ]) + e("speech", "Character voices (system speech)") + e("touch", "Touch controls") + e("contrast", "High contrast") + e("reduce", "Reduced motion") + e("rumble", "Controller rumble") + n("level", "Difficulty", [ [ 0, "Easy • wide timing, safe bridges" ], [ 1, "Hard" ], [ 2, "Very hard • tight timing, fast chases" ] ]) + e("autoRes", "Adapt resolution when slow") + mt(re("keys", "Remap keys") + re("full", "Fullscreen")));
         }
         function Nv() {
             return Wt("Choose a save", "<p>" + (rs ? "Choose a destination for the imported journey." : Gn === "continue" ? "Resume a journey." : "Begin in Hearthvale. Existing slots ask before replacement.") + "</p>" + [ 1, 2, 3 ].map(n => {
@@ -17296,7 +17357,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 if (De === "mini" && zs.rt && !zs.done) {
                     let dt = Math.min(t, .1), raw = [ 0, 1 ].map(h => ({ l: Bs(h, 0), r: Bs(h, 1), u: Bs(h, 2), d: Bs(h, 3), act: Bs(h, 5) || Bs(h, 4) }));
                     y.mode === "solo" && (raw[0] = { l: raw[0].l || raw[1].l, r: raw[0].r || raw[1].r, u: raw[0].u || raw[1].u, d: raw[0].d || raw[1].d, act: raw[0].act || raw[1].act }, raw[1] = rtAI(zs, 1, dt));
-                    rtStep(zs, dt, rtInput(zs, raw, dt));
+                    rtStep(zs, dt, rtInput(zs, raw, dt)), rtFeedback(zs, Xe.rumble !== !1);
                     let cv = ii("#rt");
                     cv && rtDraw(zs, cv.getContext("2d")), zs.over && ou(1);
                 }
@@ -17370,7 +17431,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
  });
  as.addEventListener('lostpointercapture',()=>drag=null);
  as.addEventListener('wheel',e=>{if(De==='play')Xe.zoom=Math.max(.6,Math.min(1.55,(Xe.zoom||1)+e.deltaY*.001))});
- Xe.level ??= Xe.assist ? 0 : 1; Xe.assist = Xe.level === 0; setDf(Xe.level);
+ Xe.level ??= Xe.assist ? 0 : 1; Xe.rumble ??= !0; Xe.assist = Xe.level === 0; setDf(Xe.level);
  let launch=/*START_STYLE*/;
  if(/*SOUND_SETTING*/)Xe.vol=0;
  if(launch==='resume'){Gn="continue";kt("slots")}

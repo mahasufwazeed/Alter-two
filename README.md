@@ -27,7 +27,7 @@ In solo play, the partner moves to the other seal. Get Alex onto blue and Emma o
 
 Beside each chapter guide there are side games. Next to Mira in Hearthvale: breakfast showdown, keepsake hunt, cushion fort and paper planes. Next to Ivo in Petal Rise: Ivo's ride and kite tightrope (together) and the petal race (versus). Pip's brass wing lies bent nearby; mend it once and it stays mended in the save. In Moonwater Bay, a little cave hides Pip's secret walnut-shell boat, and in Mirror Court Emma can pocket Pip's smallest screw. Next to Rowan in Whisperwood: the firefly jar and the wait (together) and the echo duel (versus). The wait asks you to touch nothing for thirty seconds. Versus wins go on one running tally, shown as Mira's scoreboard in Hearthvale and Pip's slate from Petal Rise on.
 
-Every chapter guide also offers real-time action missions, where both players move at once on keyboard, touch pads or two gamepads: cushion catch (Mira), petal tag (Ivo, versus), lantern lift (Dot), shadow siege (Rowan), clock-hand trams and gear whack (Orin, versus), the paper boat and shell skimming (Nila, versus), the swap walk, wraith duet and portrait duel (Vale, versus), and the Heart Constellation and First laugh (the Gardener). In single player the game plays Emma or the rival. Winning a mission unlocks a pet companion that follows you through the open world (choose it from any mission menu), and Very hard wins earn gold stars. Settings has a Difficulty option, Easy, Hard or Very hard, that sets the timing zones, chase speed and safe bridges across every chapter, and how hard the action missions are.
+Every chapter guide also offers real-time action missions, where both players move at once on keyboard, touch pads or two gamepads: cushion catch (Mira), petal tag (Ivo, versus), lantern lift (Dot), shadow siege (Rowan), clock-hand trams and gear whack (Orin, versus), the paper boat and shell skimming (Nila, versus), the swap walk, wraith duet and portrait duel (Vale, versus), and the Heart Constellation and First laugh (the Gardener). In single player the game plays Emma or the rival. Winning a mission unlocks a pet companion that follows you through the open world (choose it from any mission menu), and Very hard wins earn gold stars. Settings has a Difficulty option, Easy, Hard or Very hard, that sets the timing zones, chase speed and safe bridges across every chapter, and how hard the action missions are. Every mission starts with a 3-2-1 countdown and answers each catch, hit and miss with sound panned to where it happened, a short freeze and flash when someone is hurt, and controller rumble (Settings → Controller rumble). With Settings → Character voices on, Alex, Emma, Pip, the Gardener and the Silence each speak with their own voice, pitch and pace, using the voices installed on your computer.
 
 Chapter 8 ends with the Heart Constellation, a three-phase battle against the Silence: Fear (stay close and sweep shadows with the tether), Anger (break corrupted memories together) and Silence (walk to each other and speak). Then each player chooses Stay or Let go on a bridge of starlight. Matching choices play A New Beginning or The Beautiful Goodbye, and different choices make Alex and Emma talk it through and choose again. With every memory, three discoveries, the embrace and the shared recording, the Eternal Garden epilogue follows either ending and opens the First laugh quest.
 
@@ -53,8 +53,46 @@ The editable game files live in [src](src/).
 - play.js handles the garden, Rapier capsule physics, partner navigation, camera, input, UI and transition. It shares the scene variables from sky.js through build.mjs.
 - music.js synthesizes the score and cues using Web Audio. The dialogue is subtitled.
 - apartment.js builds the first apartment memory and the return home. It draws the parquet, rug, skyline, framed art and wall coverings at room entry. The builder inserts it into world.html so it shares the existing renderer. The camera checks room boundaries and furniture for each viewport. Move the mouse to explore, use the wheel to zoom and press N to reset the view.
-- world.html is the supplied LoveVerse Open World game with camera, input, opening dialogue, save routing and entry changes. The builder embeds this template and the game fills two launch placeholders at the gate. Run the combined HTML, not this template.
+- world.html is the open-world game: eight chapters, their puzzles, chases, action missions, pets, saves and endings (see Architecture). The builder embeds it as text and the prologue fills two launch placeholders at the gate. Run the combined HTML, not this template.
 - legacy.html is the original Sky Garden Play supplied with the project. template.html is the new interface.
+
+## Architecture
+
+LoveVerse ships as one HTML file that runs from disk in any browser with WebGL 2. Inside it are two programs that hand over to each other: the cinematic prologue and the open-world game.
+
+```mermaid
+flowchart LR
+  subgraph Build["npm run build (build.mjs, esbuild)"]
+    SJ[sky.js + play.js<br/>park.js · montage.js · fall.js<br/>music.js · state.js] --> B[bundle]
+    W[world.html] --> E[embedded as text]
+    A[apartment.js] -->|inserted at /*APARTMENT_SCENE*/| E
+    T[template.html] --> OUT
+    B --> OUT
+    E --> OUT
+    L[legacy.html] -->|fallback without WebGL 2| OUT
+  end
+  OUT[LoveVerse-Skyfall.html]
+```
+
+**1. The prologue** (`sky.js`, `play.js` and friends, Three.js with Rapier physics): the playable montage of five memories, the park argument, the fall through the portal and the first Sky Garden. When it ends, it starts the open world from the embedded `world.html`, filling in two launch values (solo or co-op, and sound).
+
+**2. The open-world game** (`world.html`, Three.js r160, one semi-minified script). Its main systems:
+
+| System | What it does | Where to look |
+| --- | --- | --- |
+| Story data | Per-chapter arrays indexed by chapter − 1: titles `Si`, powers `Mu`, chase names `Su`, stars `nc`, scenes `Wp`, keepsakes `na`, discoveries `ia`, objectives `Av`, endings `co` | near the top of the script |
+| Puzzles | Six builders (`En` sequence, `jr` path, `_i` dials, `Tn` special, `Qa` timing, `$a` maze), each checked for solvability | the chapter puzzle blocks after each `Vi++` |
+| Open world | Nine regions with Starfall at the centre, each with a guide, landmarks, discoveries and interact spots (`po()`), which the `Au` switch turns into actions | region centres in `ct` |
+| Chases | The lane-runner set piece after each star scene; obstacles change per chapter | the `w === n` blocks in the ride builder |
+| Arcade (ids 0–22) | Turn and timing games played on the pad buttons | `vp` state, `bp` input, `Hb` board, `Mp` panel |
+| Action missions (ids 23–35) | Real-time two-player games on a canvas: `rtInit`, `rtStep`, `rtAI` (partner or rival in solo), `rtDraw` | the block starting “Real-time missions” |
+| Rewards | Mission records, Pip's slate, pets (`RT_PETS`, `RT_UNLOCK`), gold stars and keepsake flags, all written to the save | `ou()` |
+| Saves | Three local slots plus a backup; imported backups go through a strict validator | `Xn`, `jl`, `Lu` |
+| Endings | The battle page, the Stay / Let go bridge, the endings and the Eternal Garden epilogue | `case "silence"`, `case "decision"`, `kv()` |
+
+Input reaches every system through one table: keyboard bindings, touch pads and up to two gamepads (polled each frame) are merged per player, and in single player the second player is driven by the game.
+
+The redesign that takes this architecture toward a Game of the Year 2027 contender, measured against what recent winners did, is in [docs/REDESIGN.md](docs/REDESIGN.md).
 
 ## Tests
 

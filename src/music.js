@@ -22,7 +22,7 @@ function start() {
   ctx.resume();
 }
 function note(m, sec = 2, g = 0.09, wait = 0, down = 0) {
-  if (!ctx || !enabled) return;
+  if (!ctx || !enabled || !Number.isFinite(m)) return;
   let at = ctx.currentTime + wait,
     o = ctx.createOscillator(),
     a = ctx.createGain(),
@@ -39,6 +39,8 @@ function note(m, sec = 2, g = 0.09, wait = 0, down = 0) {
   o.stop(at + sec + 0.05);
 }
 function tick(t, play) {
+  // A clock that jumps (or starts) below zero would index past the note tables.
+  if (!(t >= 0)) return;
   let b = Math.floor(t * (play ? 2.24 : 1.88));
   if (last === b) return;
   last = b;
