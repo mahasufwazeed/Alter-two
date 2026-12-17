@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+// Largest WebSocket message accepted, fragments included. Game state and call setup are far smaller;
+// without a cap, one client could announce a huge frame and make the server buffer it forever.
+const MAX_MESSAGE = 1 << 20;
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -87,6 +90,7 @@ class WsClient {
 
   #onData(chunk) {
     this.buffer = Buffer.concat([this.buffer, chunk]);
+    if (this.buffer.length > MAX_MESSAGE + 14) return this.close(1009, "Message too big");
     while (this.buffer.length >= 2) {
       const b0 = this.buffer[0];
       const b1 = this.buffer[1];
@@ -106,6 +110,7 @@ class WsClient {
         offset = 10;
       }
 
+      if (len > MAX_MESSAGE) return this.close(1009, "Message too big");
       const maskLen = masked ? 4 : 0;
       if (this.buffer.length < offset + maskLen + len) return;
 
@@ -140,6 +145,7 @@ class WsClient {
       this.fragments = [payload];
     } else {
       this.fragments.push(payload);
+      if (this.fragments.reduce((n, f) => n + f.length, 0) > MAX_MESSAGE) return this.close(1009, "Message too big");
     }
 
     if (!fin) return;
@@ -291,6 +297,14 @@ const server = http.createServer((req, res) => {
   const relPath = urlPath === "/" ? "LoveVerse-Skyfall.html" : urlPath.replace(/^\/+/, "");
   const filePath = path.resolve(ROOT, relPath);
 
+  // The server listens on the whole network for online play, so it serves only the game's own files:
+  // nothing hidden (.git, .claude), no dependencies, and not this server's own source.
+  const parts = path.relative(ROOT, filePath).split(path.sep);
+  if (parts.some(p => p.startsWith(".") || p === "node_modules") || /^server\.mjs$/i.test(parts.join("/"))) {
+    res.writeHead(404);
+    res.end("Not found");
+    return;
+  }
   if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {
     res.writeHead(403);
     res.end("Forbidden");

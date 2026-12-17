@@ -55,6 +55,18 @@ of games:
 - **Replay value comes from new journeys,** with different choices, routes, collectibles and endings,
   not from replaying a menu.
 
+### 1.3.1 Story puzzles: no repeats either
+
+The 39 story puzzles were built from six puzzle types, re-skinned per chapter: sequence 13, dials 9, path
+tiles 5, timing band 4, mirror 3 and water jugs 2. Each type keeps its first appearance. Every repeat
+becomes a real-time co-op game with its own mechanic (`STORY_RT` in world.html maps a step's title to its
+game). Online play keeps the original puzzle until real-time missions work online.
+
+| Status | Story steps |
+|---|---|
+| Rebuilt (7) | The Windmill (wind and sail pitch), The Stone Tortoise (bind legs, mend plates, dodge stomps), The Stolen Song (catch note lanterns in order), The Paper Bridge (lay planks, harden without burning), The Lantern Stalls (fold, light with a dwindling flame, shoo moths), The Lantern-Boat Race (steer by your partner's beam), The Paper Dragon (rooftop chase with cranes) |
+| Still repeats (23) | Impossible Reflection (Chapter 1; the playtest solves it, so it changes together with the playtest), Whispering Trees, Shadow Theatre, Sleeping Giant, Hollow Stag, Broken Highway, Time Elevator, Forgotten Café, Clock Tower, Timekeeper, Broken Sailboat, Storm Navigator, Underwater Temple, Two Lighthouses, Deep Guardian, Two Versions, Unsent Letters, Rotating Apartment, Broken Promise, The Silence, Constellation, Last Bridge, Final Melody |
+
 ### 1.4 The AAA quality bar
 
 "AAA" here means the *quality of the experience*: polish, feel, pacing, story and surprise. LoveVerse is a
@@ -137,7 +149,7 @@ Each chapter lists:
 | 14 – 20 | The flat, rebuilt from memory. Mira's games and the cushion catch. |
 | 20 – 34 | **Wander:** three islands that can be visited in any order. One holds Pip's first appearance, one holds a hidden memory shelf, and one holds the first pet. |
 | 34 – 46 | **Set piece, the drift:** the islands drift apart mid-crossing. One partner swings on the stretched tether while the other anchors. The colour drains as the tether frays. |
-| 46 – 54 | The floating promise stones: half-erased words that can't be read yet. |
+| 46 – 54 | The floating promise stones: half-erased words that can't be read yet. **Built** as Bram's first-meeting scene (14 voiced lines) the first time a journey visits Mira. |
 | 54 – 60 | Pip: "Congratulations! You're both alive." **Cliffhanger:** a voice in the static says Emma's name in Alex's voice. |
 
 **Mini-games:**

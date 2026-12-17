@@ -4,8 +4,22 @@
     {
       "name": "loveverse",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8417", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8417",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 8417
+    },
+    {
+      "name": "loveverse-online",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.mjs"
+      ],
+      "port": 8080
     }
   ]
 }
