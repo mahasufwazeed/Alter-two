@@ -7,15 +7,15 @@ const fork =
   '<svg viewBox="0 0 24 64" width="22" height="58"><path d="M5 2v16q0 8 6 10v34h2V28q6-2 6-10V2h-2v15h-2V2h-2v15h-2V2h-2v15H7V2z" fill="#ffe7c2"/></svg>';
 const arrowGlyph = { up: "↑", down: "↓", left: "←", right: "→" };
 
-export function montage(el, score) {
+export function montage(el, score, speak) {
   const stage = el("mstage");
   let list, index, t, game, lines, finale, over;
 
   // Lines play one after another under the card.
   function talk(seq) {
     let at = t;
-    for (const [who, text, wait = 1.9] of seq) {
-      lines.push([at, who, text]);
+    for (const [who, text, wait = 1.9, spoken = text] of seq) {
+      lines.push([at, who, text, spoken]);
       at += wait;
     }
     return at;
@@ -106,7 +106,7 @@ export function montage(el, score) {
             talk(
               total
                 ? [
-                    ["Emma", total + (total > 1 ? " spills." : " spill.") + " The tea was mostly rain anyway."],
+                    ["Emma", total + (total > 1 ? " spills." : " spill.") + " The tea was mostly rain anyway.", 2.4, "The tea was mostly rain anyway."],
                     ["Alex", "Best tea I've ever had."],
                   ]
                 : [
@@ -172,8 +172,8 @@ export function montage(el, score) {
             s.end =
               talk([
                 ["Emma", "Alex. Where are the plates?"],
-                ["Alex", "I brought forks for every possible situation."],
-                ["Emma", "We're eating cake off the lid, aren't we?"],
+                ["Alex", "I brought forks for every possible situation.", 2.7],
+                ["Emma", "We're eating cake off the lid, aren't we?", 2.7],
               ]) + 0.4;
         }
         return s.check && t > s.end;
@@ -268,7 +268,7 @@ export function montage(el, score) {
         if (!s.end && ((s.at === 5 && s.grow.every((g) => g >= 1)) || t > 11)) {
           s.end =
             talk([
-              ["Alex", "You drew our whole garden on a napkin."],
+              ["Alex", "You drew our whole garden on a napkin.", 2.65],
               ["Emma", "One day it'll be real."],
               ["", "She kept the napkin for five years."],
             ]) + 0.4;
@@ -320,7 +320,8 @@ export function montage(el, score) {
       }
       c.solo = games[index].solo;
       const due = lines.filter((a) => a[0] <= t).at(-1);
-      if (due) {
+      if (due && el("mline").textContent !== due[2]) {
+        if (due[1]) speak(due[1][0], due[3]);
         el("mwho").textContent = due[1];
         el("mwho").style.color = due[1] === "Alex" ? "#80edff" : due[1] === "Emma" ? "#ff9b87" : "";
         el("mline").textContent = due[2];

@@ -58,6 +58,7 @@ function toggle() {
   return enabled;
 }
 export const score = {
+  get context() { return ctx; },
   start,
   toggle,
   tick,

@@ -919,6 +919,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
 .cc-form input {flex:1; min-width:0; padding:6px 8px; font-size:12.5px; border-radius:7px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.35); color:#fff;}
 .cc-form button {padding:6px 10px; font-size:12.5px; border-radius:7px; border:1px solid rgba(255,220,149,.45); background:rgba(255,220,149,.18); color:#ffdc95; cursor:pointer;}
 </style><body><canvas id="world"></canvas><div id="hud"></div><main id="menu"></main><aside id="toast" role="status"></aside><div id="corner-comms" hidden></div><audio id="partnerAudio" autoplay playsinline></audio><script>(() => {
+    const voices = window.lvVoices;
+    voices.bind();
     var Nt = (n, e) => () => (n && (e = n(n = 0)), e);
     var Vp = (n, e) => () => (e || n((e = {
         exports: {}
@@ -18263,6 +18265,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         let now = performance.now();
         if (kind !== "win" && kind !== "lose" && now < (n.barkNext || 0)) return;
         let host = n.id === 36 ? "B" : "P", pool = [ host, host, "A", "E" ].filter(c => RT_BARKS[kind][c]), code = pool[Math.random() * pool.length | 0], lines = RT_BARKS[kind][code], line = lines[Math.random() * lines.length | 0];
+        voices.say(Vn, code, line, vol / 100);
         n.barkNext = now + 4200, n.bark = { c: code, s: line, until: now + 2800 };
     }
     function rtFeedback(n, rumble, vol = 0) {
@@ -18324,7 +18327,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         as.addEventListener("webglcontextrestored", () => location.reload());
         var rs = null, Xe = {
             ...structuredClone(fu),
-            ...Jl("settings", {})
+            ...Jl("settings", {}),
+            voices: voices.enabled
         }, y = vi(), De = "home", ss = "home", Gn = "solo", Hn = Xe.slot, Vs = "", Kh = "", Ep, Gs = 0, Ap = 0, ni = {}, $h = 0, Fl = "", qr = performance.now(), Rp = !0, Ya = new Set, Wa = [ [], [] ], Hr = [], Yr = [ [], [] ], Wr, Qe = "", Xa = "", gi = !1, Cp = 0, Np, Qh = "", Pp = "", zs, qh = !1, Iv = {
             ...vi(),
             players: [ Pt(.89, .64, -2.95), Pt(1.91, .61, 3.04) ]
@@ -18524,6 +18528,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             Rp = !1);
         }
         function kt(n) {
+            if (De !== n) {
+                voices.stop();
+                Pp = "";
+            }
  if(n!=="play" && document.pointerLockElement)document.exitPointerLock();
             ii("#toast").className = "", De = n, Ya.clear(), Yr = [ [], [] ], Vs = "", Fl = "", 
             vn(), syncPresence(), renderCornerComms();
@@ -18533,7 +18541,12 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         function Uv() {
             let n = y.scene.lines[y.scene.i], e = n.slice(2), t = wu[n[0]];
-            n !== Pp && (Pp = n, n[0] === "P" && ti());
+            const cue = y.scene.kind + "/" + y.scene.i + "/" + n;
+            if (cue !== Pp) {
+                Pp = cue;
+                if (n[0] === "P") ti();
+                voices.say(Vn, n[0], e, Xe.vol / 100);
+            }
             return '<div class="cover cine">' + dt(y.scene.kind === "end" ? co[y.final][0] : y.scene.kind === "epilogue" ? co[2][0] : "Chapter " + (y.c + 1)) + "<h3>" + Si[y.c] + '</h3><div class="subtitles">' + dt(t || "✦") + '<div class="story">' + e + "</div>" + re("skip", "Skip scene", "flat") + re("next", "Continue  ›", "primary") + "</div></div>";
         }
         function Dv() {
@@ -18541,7 +18554,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 return "<label>" + i + '<select data-setting="' + t + '">' + s.map(([r, a]) => '<option value="' + r + '" ' + (Xe[t] === r ? "selected" : "") + ">" + a + "</option>").join("") + "</select></label>";
             }
             let e = (t, i) => n(t, i, [ [ !0, "On" ], [ !1, "Off" ] ]);
-            return Wt("Settings", n("res", "Render resolution", [ [ .55, "55% • Fast" ], [ .8, "80%" ], [ 1, "100%" ], [ 1.3, "130% • Fine" ] ]) + n("fps", "Frame limit", [ [ 30, "30" ], [ 60, "60" ], [ 120, "120" ] ]) + n("vol", "Sound volume", [ 0, 20, 44, 70, 100 ].map(t => [ t, t + "%" ])) + n("split", "Camera", [ [ 0, "Dynamic" ], [ 1, "Vertical split" ], [ 2, "Horizontal split" ], [ 3, "Shared" ] ]) + n("zoom", "Camera distance", [ [ .87, "Near" ], [ 1, "Standard" ], [ 1.22, "Far" ] ]) + n("sub", "Subtitle size", [ [ 1, "Standard" ], [ 1.3, "Large" ] ]) + e("touch", "Touch controls") + e("contrast", "High contrast") + e("reduce", "Reduced motion") + e("rumble", "Controller rumble") + n("level", "Difficulty", [ [ 0, "Easy • wide timing, safe bridges" ], [ 1, "Hard" ], [ 2, "Very hard • tight timing, fast chases" ] ]) + e("autoRes", "Adapt resolution when slow") + mt(re("keys", "Remap keys") + re("full", "Fullscreen")));
+            return Wt("Settings", n("res", "Render resolution", [ [ .55, "55% • Fast" ], [ .8, "80%" ], [ 1, "100%" ], [ 1.3, "130% • Fine" ] ]) + n("fps", "Frame limit", [ [ 30, "30" ], [ 60, "60" ], [ 120, "120" ] ]) + n("vol", "Sound volume", [ 0, 20, 44, 70, 100 ].map(t => [ t, t + "%" ])) + e("voices", "Character voices") + n("split", "Camera", [ [ 0, "Dynamic" ], [ 1, "Vertical split" ], [ 2, "Horizontal split" ], [ 3, "Shared" ] ]) + n("zoom", "Camera distance", [ [ .87, "Near" ], [ 1, "Standard" ], [ 1.22, "Far" ] ]) + n("sub", "Subtitle size", [ [ 1, "Standard" ], [ 1.3, "Large" ] ]) + e("touch", "Touch controls") + e("contrast", "High contrast") + e("reduce", "Reduced motion") + e("rumble", "Controller rumble") + n("level", "Difficulty", [ [ 0, "Easy • wide timing, safe bridges" ], [ 1, "Hard" ], [ 2, "Very hard • tight timing, fast chases" ] ]) + e("autoRes", "Adapt resolution when slow") + mt(re("keys", "Remap keys") + re("full", "Fullscreen")));
         }
         function Nv() {
             return Wt("Choose a save", "<p>" + (rs ? "Choose a destination for the imported journey." : Gn === "continue" ? "Resume a journey." : "Begin in Hearthvale. Existing slots ask before replacement.") + "</p>" + [ 1, 2, 3 ].map(n => {
@@ -18561,6 +18574,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
               case "talk":
               case "plant":
               case "angling":
+                if (De === "talk" && Pp !== y.sky.words) {
+                    Pp = y.sky.words;
+                    const code = y.sky.talker === 7 ? "G" : String(y.sky.talker);
+                    voices.say(Vn, code, y.sky.words.replace(/ You received one of each seed\.$/, ""), Xe.vol / 100);
+                }
                 e = Nu(y, De, zn(y));
                 break;
 
@@ -18782,6 +18800,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             }
             Ks(y), Xe.yaw = 0, St(y, "Emma · Our apartment? This is the night we missed. Follow the gold diamond."), 
             Lt("play");
+            if (Xe.vol && voices.enabled) {
+                Ul();
+                voices.say(Vn, "E", "Our apartment? This is the night we missed. Follow the gold diamond.", Xe.vol / 100);
+            }
         }
         function zl() {
             y.pose = "", y.ride = 0, y.picked = [], y.sky && (y.sky.last = y.c === 0 ? Ze(0, 0, 6) : Ln(y.c, Math.max(0, y.step - 1)), 
@@ -19208,7 +19230,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         });
         qa.onchange = n => {
             let e = n.target.dataset.setting;
-            e && (Xe[e] = JSON.parse(n.target.value), e === "level" && (Xe.assist = Xe.level === 0, setDf(Xe.level)), Gi("settings", Xe), vn());
+            e && (Xe[e] = JSON.parse(n.target.value), e === "voices" && voices.setEnabled(Xe.voices), e === "level" && (Xe.assist = Xe.level === 0, setDf(Xe.level)), Gi("settings", Xe), vn());
         };
         function Ja(n, e) {
             if (Qe === "guest") return;
@@ -19469,7 +19491,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 if (De === "mini" && zs.rt && !zs.done) {
                     let dt = Math.min(t, .1), raw = [ 0, 1 ].map(h => ({ l: Bs(h, 0), r: Bs(h, 1), u: Bs(h, 2), d: Bs(h, 3), act: Bs(h, 5) || Bs(h, 4) }));
                     y.mode === "solo" && (raw[0] = { l: raw[0].l || raw[1].l, r: raw[0].r || raw[1].r, u: raw[0].u || raw[1].u, d: raw[0].d || raw[1].d, act: raw[0].act || raw[1].act }, raw[1] = rtAI(zs, 1, dt), zs.assist && (raw[0] = rtAI(zs, 0, dt)));
-                    rtStep(zs, dt, rtInput(zs, raw, dt)), rtFeedback(zs, Xe.rumble !== !1);
+                    rtStep(zs, dt, rtInput(zs, raw, dt)), rtFeedback(zs, Xe.rumble !== !1, Xe.vol);
                     let cv = ii("#rt");
                     cv && (rtDraw(zs, cv.getContext("2d")), zs.assist && (() => {
                         let g = cv.getContext("2d");

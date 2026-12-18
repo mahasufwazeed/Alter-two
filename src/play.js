@@ -1,5 +1,6 @@
 // Appended to sky.js by build.mjs. The park and garden share the same two rigs.
 // Story order: playable montage → park argument (film) → the fall → Sky Garden → open world.
+import { voices } from "./voices.js";
 import { montage } from "./montage.js";
 import { skyfall } from "./fall.js";
 const cast = Be,
@@ -100,10 +101,14 @@ const ctl = {
     return null;
   },
 };
+function speak(code, line) {
+  voices.say(score.context, code, line, muted ? 0 : 0.82);
+}
 let fallTalkUntil = 0,
   fallNoteUntil = 0;
 const fallHud = {
   say(i, text) {
+    speak(names[i][0], text);
     el("fwho").textContent = names[i];
     el("fwho").style.color = colors[i];
     el("fline").textContent = text;
@@ -121,6 +126,7 @@ const fallHud = {
   },
 };
 function screen(id) {
+  voices.stop();
   for (let h of ["home", "montage", "film", "fall", "ui"]) el(h).hidden = id !== h;
 }
 function beginFilm() {
@@ -223,6 +229,8 @@ function visitWorld(resume = false, style = null) {
   loading = true;
   phase = "world";
   cancelAnimationFrame(loopId);
+  voices.stop();
+  window.lvVoices = voices;
   score.stop();
   document.exitPointerLock?.();
   releaseScene(intro?.scene);
@@ -342,7 +350,7 @@ function start(dual = false, skip = false) {
   keys.clear();
   hits.clear();
   canvas.style.filter = "sepia(.3) saturate(1.15) brightness(1.04)";
-  memories = montage(el, score);
+  memories = montage(el, score, speak);
   memories.begin(coop);
 }
 function press(id, fn) {
@@ -367,8 +375,21 @@ press("screen", () => {
     )?.catch(() => {});
   } catch {}
 });
+function voiceLabels() {
+  for (const id of ["voices", "pauseVoices"]) {
+    el(id).textContent = voices.enabled ? "Voices on" : "Voices off";
+    el(id).setAttribute("aria-pressed", String(voices.enabled));
+  }
+}
+voices.bind();
+voiceLabels();
+for (const id of ["voices", "pauseVoices"]) press(id, () => {
+  voices.setEnabled(!voices.enabled);
+  voiceLabels();
+});
 function sound() {
   muted = !score.toggle();
+  if (muted) voices.stop();
   el("sound").textContent = el("audio").textContent = muted ? "Sound off" : "Sound on";
 }
 press("audio", sound);
@@ -381,6 +402,7 @@ function pause() {
   if (phase !== "play" || ending) return;
   clear();
   document.exitPointerLock?.();
+  voices.stop();
   el("panel").showModal();
 }
 press("pause", pause);
@@ -641,6 +663,7 @@ function step(dt) {
   if (!unlocked && cast.every((p) => p.on)) {
     unlocked = true;
     score.spark();
+    speak("E", "We still know how to do this.");
     msg("Emma  ·  We still know how to do this.", 2.7);
   }
   if (unlocked && lift < 1) {
@@ -651,6 +674,7 @@ function step(dt) {
     ending = dt;
     score.burst();
     clear();
+    speak("A", "This time, I’m listening.");
     msg("Alex  ·  This time, I’m listening.", 3);
   }
   if (ending) {
@@ -796,7 +820,11 @@ function loop(now) {
         score.hush(false);
         score.burst();
       }
-      let [, who, line] = introLines.filter((a) => a[0] <= film).at(-1);
+      let [at, who, line] = introLines.filter((a) => a[0] <= film).at(-1);
+      if (old === 0 || old < at) {
+        if (who < 0) voices.stop();
+        else speak(names[who][0], line);
+      }
       speaker = who;
       el("speaker").textContent = names[who] || "";
       el("speaker").style.color = colors[who] || "";
