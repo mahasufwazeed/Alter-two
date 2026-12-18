@@ -12,7 +12,7 @@ Highest impact per hour of work first. Build top to bottom.
 | # | Work | Why this order | Size |
 | --- | --- | --- | --- |
 | 1 | ✅ **Phase 1 game feel** (section 3) | Every mission feels flat today; one change lifts all 13 | Small |
-| 2 | ✅ **Character voices, step 1** (section 4) | Every scene gains a voice per character, no assets needed | Small |
+| 2 | ~~Character voices, step 1~~ (section 4) | Built, then removed at the owner's request | Small |
 | 3 | **Real two-player test** with controllers, every difficulty | Only people can judge feel; it decides what to fix next | You |
 | 4 | **Phase 4 cinematic scenes** for star scenes and endings | The emotional payoff is what juries remember | Medium |
 | 5 | **Phase 2 shared puzzles** | Turns menu puzzles into real co-op play | Large |
@@ -147,7 +147,12 @@ Settings: add `e("rumble", "Controller rumble")` next to "Reduced motion" in
    and a hit flash; no console errors.
 4. README: one paragraph on mission feedback and the rumble setting.
 
-## 4. Character voices
+## 4. Character voices (removed)
+
+The system-speech voices from step 1 were removed: the game no longer speaks.
+Scenes and mission captions stay as text. The plan below is kept for reference
+if recorded voices are wanted later.
+
 
 Today: the "English system narration" setting reads each line with the
 browser's speech engine (`Uv()` in `world.html`), changing only the pitch per

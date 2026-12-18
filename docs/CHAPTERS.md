@@ -79,7 +79,7 @@ single HTML file in a browser, so it doesn't mean a 300-person studio's art budg
   - Its own ambient sound.
   - At least two camera-directed cutscenes.
 - **Voice:**
-  - Today, each character has their own system voice (done).
+  - Today there are no spoken voices; scenes are subtitles (system voices were removed).
   - For a release, real voice actors record the key lines (ARCHITECTURE.md, voices step 3).
 - **Surprise:** every chapter has at least one moment that breaks its own rules, such as a mechanic that
   turns upside down, a fake ending or a fourth wall.
@@ -148,7 +148,7 @@ Each chapter lists:
 | 14 – 20 | The flat, rebuilt from memory. Mira's games and the cushion catch. |
 | 20 – 34 | **Wander:** three islands that can be visited in any order. One holds Pip's first appearance, one holds a hidden memory shelf, and one holds the first pet. |
 | 34 – 46 | **Set piece, the drift:** the islands drift apart mid-crossing. One partner swings on the stretched tether while the other anchors. The colour drains as the tether frays. |
-| 46 – 54 | The floating promise stones: half-erased words that can't be read yet. **Built** as Bram's first-meeting scene (14 voiced lines) the first time a journey visits Mira. |
+| 46 – 54 | The floating promise stones: half-erased words that can't be read yet. **Built** as Bram's first-meeting scene (14 lines) the first time a journey visits Mira. |
 | 54 – 60 | Pip: "Congratulations! You're both alive." **Cliffhanger:** a voice in the static says Emma's name in Alex's voice. |
 
 **Mini-games:**
