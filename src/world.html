@@ -18336,7 +18336,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             players: [ Pt(.89, .64, -2.95), Pt(1.91, .61, 3.04) ]
         }, eu = [ "Left", "Right", "Forward", "Back", "Jump", "Interact", "Power", "Sprint" ], Lv = '<svg class="emblem" viewBox="0 0 180 108" fill="none" stroke="#ffdc95" stroke-width="1.5"><circle cx="90" cy="55" r="38" stroke-dasharray="2 4"/><path d="M12 55h40m76 0h40M90 102l-7-12C37 51 71 19 90 46c19-27 53 5 7 44zM90 2l5 17-5 12-5-12zM54 32q-19-15-24-9 7 15 24 9m72 0q15-15 24-9-7 15-24 9"/><path fill="#ffdc95" d="M90 48q0 15 15 17-15 0-15 17-1-17-15-17 14-1 15-17"/></svg>';
         const invitedRoom = /^#join=([0-9a-f]{8})$/i.exec(location.hash)?.[1] || "";
-        let shareLink = "";
+        let shareLink = "", roomIce = [];
         async function copyInvite() {
             try {
                 await navigator.clipboard.writeText(shareLink);
@@ -18415,7 +18415,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         }
         function ensureRtcPc() {
             if (rtcPc) return rtcPc;
-            rtcPc = new RTCPeerConnection({ iceServers: [ { urls: "stun:stun.l.google.com:19302" } ] });
+            rtcPc = new RTCPeerConnection({ iceServers: roomIce });
             rtcPc.onicecandidate = e => {
                 e.candidate && Xr({ rtc: { ice: e.candidate } });
             };
@@ -18700,7 +18700,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "online":
-                e = Wt("Online co-op", location.protocol === "file:" ? "<p>Open Start-Online.cmd on the host PC or use the invite your partner sent you.</p>" :
+                e = Wt("Online co-op", location.protocol === "file:" ? "<p>Open Start-LoveVerse.cmd on the host PC or use the invite your partner sent you.</p>" :
                     '<div class="online-card"><h3>Your name</h3>' +
                     mt('<input id="playerNameInput" aria-label="Your name" maxlength="20" placeholder="Enter a name" value="' + escHtml(playerName) + '">' + re("regname", playerName ? "Update" : "Register")) +
                     '</div><div class="online-card"><h3>Two players · Hearthvale</h3>' +
@@ -18928,6 +18928,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     su(), kt("online"), Mt(s.error);
                     return;
                 }
+                if (s.code) roomIce = s.stun ? [{ urls: s.stun }] : [];
                 if (s.code && s.role === "host") {
                     const origin = s.inviteOrigin || location.origin;
                     shareLink = origin + "/#join=" + s.code;

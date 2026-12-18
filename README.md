@@ -1,5 +1,7 @@
 # LoveVerse · The Sky Garden
 
+**Self-hosted edition** · [Windows, home network and internet setup](SELF-HOSTING.md)
+
 This is an editable build of the browser game. Download [LoveVerse-Skyfall.html](./LoveVerse-Skyfall.html?raw=true) to play. Open it in a desktop browser with WebGL 2 enabled. It includes all code for the local game. Use a single browser profile and leave the file in the same place to retain local saves. Save behavior on file URLs depends on the browser. The open-world menu offers save export. The new build uses the lvpark save prefix.
 
 ## Play
@@ -16,20 +18,9 @@ In co-op, Alex uses WASD and Space and Emma uses the arrows and Enter throughout
 
 One host plays Alex. A guest opens an invitation in a desktop browser and plays Emma. Both use WASD, Space to jump and E to interact. The shared journey starts in Hearthvale. Go to the first gold marker together to trigger the apartment memory. The host stores the save. Online play uses the story puzzle boards and excludes the opening montage and local arcade games.
 
-1. Extract the full ZIP. Only the host needs Node.js LTS. No npm install or rebuild is required.
-2. On different networks, use **Start-Online.cmd**. It asks before starting a temporary [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). On the same trusted Wi-Fi, use **Start-WiFi.cmd** instead. On macOS or Linux use `node server.mjs --online` or `node server.mjs --lan` and open the host address printed in the terminal.
-3. Enter your name and choose **Create room as Alex**. Select **Copy invite link** and send it privately to one friend. Your friend opens it, enters a name and chooses **Join as Emma**. The invitation includes the eight-character room code.
-4. Once your partner is connected, select **Start in slot** or **Resume**. If a slot already has progress, replacing it requires confirmation. Both players should keep their game tabs visible. A guest who disconnects can open the same invitation while the host is still in the room.
-5. Press Ctrl+C in the host terminal to stop the server and tunnel. Each new tunnel has a new address. Create a fresh room and invite after restarting.
+On a trusted LAN, extract the package, install Node.js 24 on the host and run **Start-LoveVerse.cmd** on Windows, or `node server.mjs` on macOS or Linux. Open the printed lobby address, enter a name, and choose **Create room as Alex**. Copy the invite and send it to one partner. They choose **Join as Emma**. Select **Start in slot** or **Resume** once connected.
 
-For Windows, install missing tools with the following commands in a terminal. Only internet hosting needs the second command. Reopen the launcher after installation.
-
-```powershell
-winget install --id OpenJS.NodeJS.LTS -e
-winget install --id Cloudflare.cloudflared -e
-```
-
-The Quick Tunnel is meant for temporary playtests. Anyone with its URL can open the game and anyone with the full invite can take the single guest seat. The node server serves only the game HTML and relays game state, controls, chat and optional voice-call signaling. For Wi-Fi, the invite must use the host's LAN address. If the host has multiple network adapters, use the matching address from the terminal with the same room code. A localhost address only works on the host PC. Microphone access may be unavailable on plain HTTP. Character dialogue works without a microphone.
+For different networks, use the [domain setup](SELF-HOSTING.md#internet-play-on-your-own-domain). The server supports a public HTTPS origin and secure WebSockets. Keep the host game tab open. New rooms are required after a server restart.
 
 | Garden control | Action |
 | --- | --- |
@@ -138,6 +129,8 @@ python -m playwright install chromium
 python playtest.py
 python voice_test.py
 python online_test.py
+# Additional server tests require openssl and Python websockets >= 14.
+python hosting_test.py
 godot --headless --script camera_check.gd
 ```
 

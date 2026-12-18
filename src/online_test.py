@@ -7,7 +7,8 @@ from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright
 
 base = Path(__file__).resolve().parent.parent
-env = dict(os.environ, PORT="18172")
+env = dict(os.environ, PORT="18172", BIND_ADDRESS="127.0.0.1",
+           PUBLIC_URL="http://127.0.0.1:18172", TLS_CERT="", TLS_KEY="")
 with Popen(["node", "server.mjs"], cwd=base, env=env, stdout=PIPE, text=True) as server:
     try:
         host_url = server.stdout.readline().strip().split()[-1]
@@ -45,7 +46,7 @@ with Popen(["node", "server.mjs"], cwd=base, env=env, stdout=PIPE, text=True) as
             host.fill("#playerNameInput", "Orchid")
             click(host,"host")
             url = host.input_value("#roomLink")
-            assert re.search(r"/#join=[a-f0-9]{8}$", url)
+            assert re.fullmatch(re.escape(env["PUBLIC_URL"]) + r"/#join=[a-f0-9]{8}", url)
             print("Invite created", url, flush=True)
             guest = open_client(url)
             assert guest.input_value("#invite") == url[-8:]

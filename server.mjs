@@ -1,17 +1,30 @@
 import http from "node:http";
 import os from "node:os";
-import { spawn, execFile } from "node:child_process";
+import { execFile } from "node:child_process";
+import https from "node:https";
+import { gzipSync } from "node:zlib";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const internet = process.argv.includes("--online");
-const lan = process.argv.includes("--lan");
-const bind = internet ? "127.0.0.1" : "0.0.0.0";
-let port = Number(process.env.PORT) || 8080;
-let inviteOrigin = "", tunnel;
+// A single process owns the game files, rooms, and WebSocket relay.
+const bind = process.env.BIND_ADDRESS || "0.0.0.0";
+let port = Number(process.env.PORT || 8080);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
+const { TLS_KEY, TLS_CERT, PUBLIC_URL, STUN_URL } = process.env;
+if (!!TLS_KEY !== !!TLS_CERT) throw new Error("Set both TLS_KEY and TLS_CERT for direct HTTPS.");
+const secure = !!TLS_KEY;
+const protocol = secure ? "https" : "http";
+const publicURL = PUBLIC_URL ? new URL(PUBLIC_URL) : null;
+if (publicURL && (!["http:", "https:"].includes(publicURL.protocol) ||
+    publicURL.href !== publicURL.origin + "/" || publicURL.username || publicURL.password))
+  throw new Error("PUBLIC_URL must be the game origin, e.g. https://play.example.com");
+if (STUN_URL && !/^stuns?:[a-z0-9.-]+(:[0-9]{1,5})?$/i.test(STUN_URL))
+  throw new Error("Expected STUN_URL like stun:stun.example.com:3478");
+let lanOrigin = "";
+const maxClients = 128;
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 // Largest WebSocket message accepted, fragments included. Game state and call setup are far smaller;
 // without a cap, one client could announce a huge frame and make the server buffer it forever.
@@ -23,7 +36,10 @@ const rooms = new Map();
 const clients = new Set();
 
 class WsClient {
-  constructor(socket) {
+  constructor(socket, origin) {
+    this.inviteOrigin = publicURL?.origin || (["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname)
+      ? lanOrigin || origin.origin : origin.origin);
+    this.alive = true;
     this.socket = socket;
     this.closed = false;
     this.roomCode = null;
@@ -35,9 +51,16 @@ class WsClient {
     this.fragmentOpcode = 0;
 
     clients.add(this);
+    socket.setNoDelay(true);
     socket.on("data", (chunk) => this.#onData(chunk));
     socket.on("close", () => this.#onClose());
     socket.on("error", () => this.#onClose());
+  }
+
+  heartbeat() {
+    if (!this.alive || this.socket.writableLength > MAX_MESSAGE) return this.socket.destroy();
+    this.alive = false;
+    this.#sendFrame(0x9, Buffer.alloc(0));
   }
 
   sendJson(obj) {
@@ -85,7 +108,7 @@ class WsClient {
   #onData(chunk) {
     this.buffer = Buffer.concat([this.buffer, chunk]);
     if (this.buffer.length > MAX_MESSAGE + 14) return this.close(1009, "Message too big");
-    while (this.buffer.length >= 2) {
+    while (!this.closed && this.buffer.length >= 2) {
       const b0 = this.buffer[0];
       const b1 = this.buffer[1];
       const fin = (b0 & 0x80) !== 0;
@@ -125,6 +148,7 @@ class WsClient {
   }
 
   #handleFrame(fin, opcode, payload) {
+    if (opcode >= 8 && (!fin || payload.length > 125)) return this.close(1002);
     if (opcode === 0x8) {
       this.close(1000);
       return;
@@ -133,7 +157,7 @@ class WsClient {
       this.#sendFrame(0xa, payload);
       return;
     }
-    if (opcode === 0xa) return;
+    if (opcode === 0xa) { this.alive = true; return; }
 
     if (opcode === 1) {
       if (this.fragmentOpcode) return this.close(1002);
@@ -220,7 +244,7 @@ function handleMessage(client, raw) {
     rooms.set(code, { code, host: client, guest: null });
     client.roomCode = code;
     client.role = "host";
-    client.sendJson({ code, role: "host", inviteOrigin });
+    client.sendJson({ code, role: "host", inviteOrigin: client.inviteOrigin, stun: STUN_URL || undefined });
     broadcastPresence();
     return;
   }
@@ -244,7 +268,7 @@ function handleMessage(client, raw) {
     room.guest = client;
     client.roomCode = code;
     client.role = "guest";
-    client.sendJson({ code, role: "guest", partnerName: room.host.name || "Host" });
+    client.sendJson({ code, role: "guest", stun: STUN_URL || undefined, partnerName: room.host.name || "Host" });
     room.host.sendJson({ connected: true, partnerName: client.name || "Partner" });
     client.sendJson({ connected: true, partnerName: room.host.name || "Host" });
     broadcastPresence();
@@ -299,106 +323,104 @@ function handleDisconnect(client) {
   broadcastPresence();
 }
 
-const server = http.createServer((req, res) => {
-  // The standalone build already contains every asset. Never expose the project directory.
-  if (!["GET", "HEAD"].includes(req.method) ||
-      !["/", "/LoveVerse-Skyfall.html"].includes(req.url.split("?")[0])) {
-    res.writeHead(404).end();
-    return;
-  }
-  const filePath = path.join(ROOT, "LoveVerse-Skyfall.html");
-  fs.stat(filePath, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404);
-      res.end("Not found");
-      return;
-    }
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer" });
-    fs.createReadStream(filePath).pipe(res);
-  });
-});
+// Store two shared representations; no per-request compression or disk reads.
+const game = fs.readFileSync(path.join(ROOT, "LoveVerse-Skyfall.html"));
+const compressed = gzipSync(game, { level: 5 });
+const tag = 'W/"' + crypto.createHash("sha256").update(game).digest("hex") + '"';
 
-server.on("upgrade", (req, socket) => {
+function respond(req, res) {
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  if (!["GET", "HEAD"].includes(req.method)) return res.writeHead(405).end();
+  const route = req.url.split("?")[0];
+  if (route === "/healthz") {
+    res.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+    return res.end("ok\n");
+  }
+  if (route !== "/" && route !== "/LoveVerse-Skyfall.html") return res.writeHead(404).end();
+  res.setHeader("ETag", tag);
+  res.setHeader("Vary", "Accept-Encoding");
+  res.setHeader("Cache-Control", "no-cache");
+  if (req.headers["if-none-match"] === tag) return res.writeHead(304).end();
+  const gzip = (req.headers["accept-encoding"] || "").split(",").some(value => {
+    const [name, q] = value.trim().toLowerCase().split(/\s*;\s*q=/);
+    return name === "gzip" && (q === undefined || Number(q) > 0);
+  });
+  const data = gzip ? compressed : game;
+  if (gzip) res.setHeader("Content-Encoding", "gzip");
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Length": data.length });
+  res.end(req.method === "HEAD" ? undefined : data);
+}
+
+const server = secure
+  ? https.createServer({ key: fs.readFileSync(TLS_KEY), cert: fs.readFileSync(TLS_CERT) }, respond)
+  : http.createServer(respond);
+
+server.on("upgrade", (req, socket, head) => {
+  let origin;
   try {
-    const origin = new URL(req.headers.origin);
-    if (req.url !== "/" || (origin.host !== req.headers.host && origin.origin !== inviteOrigin))
+    origin = new URL(req.headers.origin);
+    // Do not infer an external origin from client-supplied forwarding headers.
+    const expected = publicURL?.origin || protocol + "://" + req.headers.host;
+    if (req.url !== "/" || req.method !== "GET" || origin.origin !== expected)
       return socket.destroy();
   } catch { return socket.destroy(); }
   const key = req.headers["sec-websocket-key"];
-  if (!key || req.headers.upgrade?.toLowerCase() !== "websocket") {
-    socket.destroy();
-    return;
-  }
+  if (clients.size >= maxClients || !/^[A-Za-z0-9+/]{22}==$/.test(key || "") ||
+      req.headers["sec-websocket-version"] !== "13" || req.headers.upgrade?.toLowerCase() !== "websocket")
+    return socket.destroy();
   const accept = crypto.createHash("sha1").update(key + WS_GUID).digest("base64");
   socket.write(
     "HTTP/1.1 101 Switching Protocols\r\n" +
-      "Upgrade: websocket\r\n" +
-      "Connection: Upgrade\r\n" +
-      `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
+    "Upgrade: websocket\r\n" +
+    "Connection: Upgrade\r\n" +
+    `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
   );
-  new WsClient(socket);
+  new WsClient(socket, origin);
+  if (head.length) socket.unshift(head);
 });
 
-function launch() {
-  const local = "http://localhost:" + port + "/#online";
-  console.log("Host game", local);
-  if (inviteOrigin) console.log("Guest address", inviteOrigin);
-  console.log("Create a room, then copy its invite. Keep this window open. Ctrl+C stops hosting.");
-  if (process.platform === "win32" && (internet || lan))
-    execFile("rundll32.exe", ["url.dll,FileProtocolHandler", local], err => {
-      if (err) console.log("Open the host address above in your browser.");
-    });
-}
+setInterval(() => {
+  for (const client of clients) client.heartbeat();
+}, 25000).unref();
 
-function startTunnel() {
-  console.log("Creating a temporary Cloudflare Quick Tunnel for this game...");
-  tunnel = spawn("cloudflared", ["tunnel", "--url", "http://127.0.0.1:" + port],
-                 { stdio: ["ignore", "pipe", "pipe"] });
-  let log = "";
-  function read(chunk) {
-    log = (log + chunk.toString()).slice(-4096);
-    const address = log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
-    if (!inviteOrigin && address) {
-      inviteOrigin = address[0];
-      launch();
-    }
-  }
-  tunnel.stdout.on("data", read);
-  tunnel.stderr.on("data", read);
-  const timer = setTimeout(() => {
-    if (!inviteOrigin) {
-      console.error("Tunnel timed out. Check your connection or use the Wi-Fi launcher.");
-      tunnel.kill();
-    }
-  }, 60000);
-  tunnel.on("error", err => console.error("Could not start cloudflared.", err.message));
-  tunnel.on("close", () => {
-    clearTimeout(timer);
-    console.error("The temporary link closed.", log.slice(-600));
-    process.exit(1);
-  });
-  process.on("exit", () => tunnel.kill());
-  process.on("SIGINT", () => process.exit(0));
-  process.on("SIGTERM", () => process.exit(0));
+function shutdown() {
+  server.close();
+  for (const client of clients) client.close(1001, "Server stopping");
+  setTimeout(() => process.exit(0), 2500).unref();
 }
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);
 
 server.on("error", err => {
-  if (err.code === "EADDRINUSE" && !process.env.PORT && port < 8090) {
-    server.listen(++port, bind);
-  } else {
-    console.error("Cannot host the game.", err.message);
-    process.exitCode = 1;
-  }
+  if (err.code === "EADDRINUSE" && !process.env.PORT && !publicURL && port < 8090)
+    return server.listen(++port, bind);
+  console.error("Cannot host the game.", err.message);
+  process.exitCode = 1;
 });
+
 server.on("listening", () => {
-  if (internet) return startTunnel();
-  let interfaces = {};
-  try { interfaces = os.networkInterfaces(); } catch { console.warn("LAN detection unavailable. Use the host network address."); }
-  const addresses = Object.values(interfaces).flat()
-    .filter(x => x.family === "IPv4" && !x.internal)
-    .sort((a, b) => Number(/^192\.168\./.test(b.address)) - Number(/^192\.168\./.test(a.address)));
-  if (addresses.length) inviteOrigin = "http://" + addresses[0].address + ":" + port;
-  for (const item of addresses.slice(1)) console.log("Other network address", "http://" + item.address + ":" + port);
-  launch();
+  const localURL = publicURL?.origin || new URL(protocol + "://localhost:" + port).origin;
+  const shared = !publicURL && !secure && bind === "0.0.0.0";
+  let addresses = [];
+  if (shared) {
+    try {
+      addresses = Object.values(os.networkInterfaces()).flat()
+        .filter(x => x.family === "IPv4" && !x.internal && !x.address.startsWith("169.254."))
+        .map(x => x.address)
+        .sort((a,b) => Number(b.startsWith("192.168.")) - Number(a.startsWith("192.168.")));
+    } catch { console.warn("LAN detection unavailable. Set PUBLIC_URL to your LAN address if needed."); }
+    if (addresses.length) lanOrigin = new URL("http://" + addresses[0] + ":" + port).origin;
+  }
+  const lobby = localURL + "/#online";
+  console.log("Host game", lobby);
+  console.log("Title screen", localURL + "/");
+  for (const ip of addresses) console.log("LAN", "http://" + ip + ":" + port);
+  console.log("Keep this window open while playing. Press Ctrl+C to stop.");
+  if (process.platform === "win32" && process.argv.some(x => ["--open", "--lan", "--online"].includes(x)))
+    execFile("rundll32.exe", ["url.dll,FileProtocolHandler", lobby], err => {
+      if (err) console.log("Open the host address above in your browser.");
+    });
 });
 server.listen(port, bind);
