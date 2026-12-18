@@ -194,7 +194,8 @@ with sync_playwright() as pw:
     def skip_scene():
         page.locator('[data-id="skip"]').evaluate('button => button.click()')
         frames(2)
-    def solve_board(title):
+    def open_board(title, opened=None):
+        opened = opened or (lambda: title in page.locator('main').inner_text())
         # Walk towards the objective until the puzzle opens, so the route
         # survives changes to the layout and camera. Start with the HUD arrow;
         # keep a direction while the distance shrinks, otherwise try another.
@@ -206,7 +207,7 @@ with sync_playwright() as pw:
         for _ in range(160):
             press('e')
             frames(1)
-            if title in page.locator('main').inner_text():
+            if opened():
                 break
             d, hint = distance()
             options = ([good] if good else []) + [hint] + ['w','a','s','d','wa','wd','sa','sd']
@@ -217,12 +218,27 @@ with sync_playwright() as pw:
             if distance()[0] < d: tried, good = [], keys
             elif distance()[0] > d or keys != good: tried, good = tried + [keys], (None if keys == good else good)
             if len(tried) >= 9: tried = []
-        assert title in page.locator('main').inner_text(), page.locator('body').inner_text()
+        assert opened(), page.locator('body').inner_text()
+    def solve_board(title):
+        open_board(title)
         for _ in range(40):
             if title not in page.locator('main').inner_text():
                 break
             press('x')
         assert title not in page.locator('main').inner_text()
+        frames(2)
+    def win_mission(title):
+        # Story steps that play as real-time co-op games: in solo, X hands
+        # both sides to the companion. Wait for the win, then continue.
+        open_board(title, lambda: page.locator('section.panel h2', has_text=title).count() > 0)
+        check('Press X and Emma plays both sides')
+        press('x')
+        for _ in range(60):
+            frames(20)
+            if page.locator('[data-id="stepwin"]').count():
+                break
+        assert page.locator('[data-id="stepwin"]').count(), page.locator('main').inner_text()
+        page.locator('[data-id="stepwin"]').evaluate('button => button.click()')
         frames(2)
     skip_scene()
     frames(12)
@@ -262,7 +278,7 @@ with sync_playwright() as pw:
     walk('w',14)
     solve_board('The Music Box')
     walk('a',17)
-    solve_board('The Impossible Reflection')
+    win_mission('The Impossible Reflection')
     skip_scene()
     frames(5)
     check('Through the music box')
