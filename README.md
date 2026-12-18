@@ -14,13 +14,22 @@ In co-op, Alex uses WASD and Space and Emma uses the arrows and Enter throughout
 
 ### Online co-op
 
-Two players on different computers can play together through the bundled server:
+One host plays Alex. A guest opens an invitation in a desktop browser and plays Emma. Both use WASD, Space to jump and E to interact. The shared journey starts in Hearthvale. Go to the first gold marker together to trigger the apartment memory. The host stores the save. Online play uses the story puzzle boards and excludes the opening montage and local arcade games.
+
+1. Extract the full ZIP. Only the host needs Node.js LTS. No npm install or rebuild is required.
+2. On different networks, use **Start-Online.cmd**. It asks before starting a temporary [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). On the same trusted Wi-Fi, use **Start-WiFi.cmd** instead. On macOS or Linux use `node server.mjs --online` or `node server.mjs --lan` and open the host address printed in the terminal.
+3. Enter your name and choose **Create room as Alex**. Select **Copy invite link** and send it privately to one friend. Your friend opens it, enters a name and chooses **Join as Emma**. The invitation includes the eight-character room code.
+4. Once your partner is connected, select **Start in slot** or **Resume**. If a slot already has progress, replacing it requires confirmation. Both players should keep their game tabs visible. A guest who disconnects can open the same invitation while the host is still in the room.
+5. Press Ctrl+C in the host terminal to stop the server and tunnel. Each new tunnel has a new address. Create a fresh room and invite after restarting.
+
+For Windows, install missing tools with the following commands in a terminal. Only internet hosting needs the second command. Reopen the launcher after installation.
 
 ```powershell
-node server.mjs
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Cloudflare.cloudflared -e
 ```
 
-Open http://localhost:8080 on the host computer, register a name, and create a room. The partner opens the same server's address (for example `http://<host-ip>:8080` on the same network) and joins with the room code. In a room, a corner panel offers text chat and a voice call through the microphone. The server relays game state between the two players and shows who is online. It listens on your whole network, so it serves only the game's own files: nothing hidden, no dependencies and not its own source. It also refuses any message over 1 MiB.
+The Quick Tunnel is meant for temporary playtests. Anyone with its URL can open the game and anyone with the full invite can take the single guest seat. The node server serves only the game HTML and relays game state, controls, chat and optional voice-call signaling. For Wi-Fi, the invite must use the host's LAN address. If the host has multiple network adapters, use the matching address from the terminal with the same room code. A localhost address only works on the host PC. Microphone access may be unavailable on plain HTTP. Character dialogue works without a microphone.
 
 | Garden control | Action |
 | --- | --- |
@@ -128,6 +137,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python playtest.py
 python voice_test.py
+python online_test.py
 godot --headless --script camera_check.gd
 ```
 

@@ -861,6 +861,10 @@ RAPIER.init()
   .then(() => {
     createWorld();
     ready = true;
+    if (/^#(online|join=[a-f0-9]{8})$/i.test(location.hash) && /^https?:$/.test(location.protocol)) {
+      visitWorld(false, "online");
+      return;
+    }
     showHome();
     loopId = requestAnimationFrame(loop);
   })

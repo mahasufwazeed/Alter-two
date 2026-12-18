@@ -1,28 +1,21 @@
 import http from "node:http";
+import os from "node:os";
+import { spawn, execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT) || 8080;
+const internet = process.argv.includes("--online");
+const lan = process.argv.includes("--lan");
+const bind = internet ? "127.0.0.1" : "0.0.0.0";
+let port = Number(process.env.PORT) || 8080;
+let inviteOrigin = "", tunnel;
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 // Largest WebSocket message accepted, fragments included. Game state and call setup are far smaller;
 // without a cap, one client could announce a huge frame and make the server buffer it forever.
 const MAX_MESSAGE = 1 << 20;
-
-const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".mjs": "application/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".svg": "image/svg+xml",
-  ".wasm": "application/wasm",
-  ".md": "text/markdown; charset=utf-8",
-};
 
 /** @type {Map<string, { code: string, host: WsClient | null, guest: WsClient | null }>} */
 const rooms = new Map();
@@ -38,6 +31,7 @@ class WsClient {
     this.name = "";
     this.buffer = Buffer.alloc(0);
     this.fragments = [];
+    this.fragmentBytes = 0;
     this.fragmentOpcode = 0;
 
     clients.add(this);
@@ -97,6 +91,7 @@ class WsClient {
       const fin = (b0 & 0x80) !== 0;
       const opcode = b0 & 0x0f;
       const masked = (b1 & 0x80) !== 0;
+      if (!masked || (b0 & 0x70)) return this.close(1002);
       let len = b1 & 0x7f;
       let offset = 2;
 
@@ -140,17 +135,22 @@ class WsClient {
     }
     if (opcode === 0xa) return;
 
-    if (opcode !== 0x0) {
+    if (opcode === 1) {
+      if (this.fragmentOpcode) return this.close(1002);
+      this.fragmentBytes = payload.length;
       this.fragmentOpcode = opcode;
       this.fragments = [payload];
     } else {
+      if (opcode !== 0 || !this.fragmentOpcode) return this.close(1002);
+      this.fragmentBytes += payload.length;
+      if (this.fragmentBytes > MAX_MESSAGE || this.fragments.length >= 1024) return this.close(1009, "Message too big");
       this.fragments.push(payload);
-      if (this.fragments.reduce((n, f) => n + f.length, 0) > MAX_MESSAGE) return this.close(1009, "Message too big");
     }
 
     if (!fin) return;
     const full = this.fragments.length === 1 ? this.fragments[0] : Buffer.concat(this.fragments);
     const msgOpcode = this.fragmentOpcode;
+    this.fragmentOpcode = 0;
     this.fragments = [];
 
     if (msgOpcode === 0x1) {
@@ -174,16 +174,12 @@ function generateRoomCode() {
 }
 
 function getPresenceMap() {
-  const users = {};
+  const users = Object.create(null);
   for (const c of clients) {
     if (c.closed || !c.name) continue;
     const key = c.name.toLowerCase();
-    const room = c.roomCode ? rooms.get(c.roomCode) : null;
-    const hostingCode =
-      c.role === "host" && room && (!room.guest || room.guest.closed) ? room.code : null;
-    if (!users[key] || hostingCode) {
-      users[key] = { name: c.name, hostingCode };
-    }
+    // Presence must never disclose an invitation or a private room's participants.
+    if (!c.roomCode) users[key] = { name: c.name };
   }
   return users;
 }
@@ -205,7 +201,8 @@ function handleMessage(client, raw) {
     return;
   }
 
-  if (typeof msg.register === "string") {
+  if (!msg || typeof msg !== "object" || Array.isArray(msg)) return;
+  if (typeof msg.register === "string" && !client.roomCode) {
     const clean = msg.register.trim().slice(0, 20);
     if (clean) {
       client.name = clean;
@@ -223,7 +220,7 @@ function handleMessage(client, raw) {
     rooms.set(code, { code, host: client, guest: null });
     client.roomCode = code;
     client.role = "host";
-    client.sendJson({ code, role: "host" });
+    client.sendJson({ code, role: "host", inviteOrigin });
     broadcastPresence();
     return;
   }
@@ -258,10 +255,20 @@ function handleMessage(client, raw) {
   const room = rooms.get(client.roomCode);
   if (!room) return;
 
-  if (client.role === "host" && room.guest && !room.guest.closed) {
-    room.guest.sendText(raw);
-  } else if (client.role === "guest" && room.host && !room.host.closed) {
-    room.host.sendText(raw);
+  // Only the server can set room membership. Only Alex can publish a snapshot.
+  const peer = client.role === "host" ? room.guest : room.host;
+  if (!peer || peer.closed) return;
+  if (typeof msg.chat === "string") {
+    peer.sendJson({ chat: msg.chat.slice(0, 200), from: client.name });
+  } else if (msg.rtc && typeof msg.rtc === "object") {
+    peer.sendJson({ rtc: msg.rtc });
+  } else if (client.role === "host") {
+    if (msg.state && peer.socket.writableLength < 256 * 1024)
+      peer.sendJson({ state: msg.state, beat: msg.beat });
+  } else if (Array.isArray(msg.input)) {
+    peer.sendJson({ input: msg.input.slice(0, 8).map(Boolean) });
+  } else if (typeof msg.action === "string") {
+    peer.sendJson({ action: msg.action.slice(0, 24) });
   }
 }
 
@@ -293,37 +300,30 @@ function handleDisconnect(client) {
 }
 
 const server = http.createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-  const relPath = urlPath === "/" ? "LoveVerse-Skyfall.html" : urlPath.replace(/^\/+/, "");
-  const filePath = path.resolve(ROOT, relPath);
-
-  // The server listens on the whole network for online play, so it serves only the game's own files:
-  // nothing hidden (.git, .claude), no dependencies, and not this server's own source.
-  const parts = path.relative(ROOT, filePath).split(path.sep);
-  if (parts.some(p => p.startsWith(".") || p === "node_modules") || /^server\.mjs$/i.test(parts.join("/"))) {
-    res.writeHead(404);
-    res.end("Not found");
+  // The standalone build already contains every asset. Never expose the project directory.
+  if (!["GET", "HEAD"].includes(req.method) ||
+      !["/", "/LoveVerse-Skyfall.html"].includes(req.url.split("?")[0])) {
+    res.writeHead(404).end();
     return;
   }
-  if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {
-    res.writeHead(403);
-    res.end("Forbidden");
-    return;
-  }
-
+  const filePath = path.join(ROOT, "LoveVerse-Skyfall.html");
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) {
       res.writeHead(404);
       res.end("Not found");
       return;
     }
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer" });
     fs.createReadStream(filePath).pipe(res);
   });
 });
 
 server.on("upgrade", (req, socket) => {
+  try {
+    const origin = new URL(req.headers.origin);
+    if (req.url !== "/" || (origin.host !== req.headers.host && origin.origin !== inviteOrigin))
+      return socket.destroy();
+  } catch { return socket.destroy(); }
   const key = req.headers["sec-websocket-key"];
   if (!key || req.headers.upgrade?.toLowerCase() !== "websocket") {
     socket.destroy();
@@ -339,6 +339,66 @@ server.on("upgrade", (req, socket) => {
   new WsClient(socket);
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`LoveVerse server listening on http://localhost:${PORT}`);
+function launch() {
+  const local = "http://localhost:" + port + "/#online";
+  console.log("Host game", local);
+  if (inviteOrigin) console.log("Guest address", inviteOrigin);
+  console.log("Create a room, then copy its invite. Keep this window open. Ctrl+C stops hosting.");
+  if (process.platform === "win32" && (internet || lan))
+    execFile("rundll32.exe", ["url.dll,FileProtocolHandler", local], err => {
+      if (err) console.log("Open the host address above in your browser.");
+    });
+}
+
+function startTunnel() {
+  console.log("Creating a temporary Cloudflare Quick Tunnel for this game...");
+  tunnel = spawn("cloudflared", ["tunnel", "--url", "http://127.0.0.1:" + port],
+                 { stdio: ["ignore", "pipe", "pipe"] });
+  let log = "";
+  function read(chunk) {
+    log = (log + chunk.toString()).slice(-4096);
+    const address = log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);
+    if (!inviteOrigin && address) {
+      inviteOrigin = address[0];
+      launch();
+    }
+  }
+  tunnel.stdout.on("data", read);
+  tunnel.stderr.on("data", read);
+  const timer = setTimeout(() => {
+    if (!inviteOrigin) {
+      console.error("Tunnel timed out. Check your connection or use the Wi-Fi launcher.");
+      tunnel.kill();
+    }
+  }, 60000);
+  tunnel.on("error", err => console.error("Could not start cloudflared.", err.message));
+  tunnel.on("close", () => {
+    clearTimeout(timer);
+    console.error("The temporary link closed.", log.slice(-600));
+    process.exit(1);
+  });
+  process.on("exit", () => tunnel.kill());
+  process.on("SIGINT", () => process.exit(0));
+  process.on("SIGTERM", () => process.exit(0));
+}
+
+server.on("error", err => {
+  if (err.code === "EADDRINUSE" && !process.env.PORT && port < 8090) {
+    server.listen(++port, bind);
+  } else {
+    console.error("Cannot host the game.", err.message);
+    process.exitCode = 1;
+  }
 });
+server.on("listening", () => {
+  if (internet) return startTunnel();
+  let interfaces = {};
+  try { interfaces = os.networkInterfaces(); } catch { console.warn("LAN detection unavailable. Use the host network address."); }
+  const addresses = Object.values(interfaces).flat()
+    .filter(x => x.family === "IPv4" && !x.internal)
+    .sort((a, b) => Number(/^192\.168\./.test(b.address)) - Number(/^192\.168\./.test(a.address)));
+  if (addresses.length) inviteOrigin = "http://" + addresses[0].address + ":" + port;
+  for (const item of addresses.slice(1)) console.log("Other network address", "http://" + item.address + ":" + port);
+  launch();
+});
+server.listen(port, bind);

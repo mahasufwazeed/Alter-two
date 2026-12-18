@@ -893,6 +893,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
   body .lightCount {right:65px; font-size:12px; padding:8px 10px;}
 }
 .online-card {background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; margin:10px 0; text-align:left;}
+#roomLink {width:100%;font-size:15px;margin:8px 0;text-align:left}
+#invite {text-transform:uppercase;letter-spacing:.1em}
 .online-card h3 {margin:0 0 8px; font-size:14px; color:#ffdc95; letter-spacing:.04em; text-transform:uppercase;}
 .friend-row {display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px solid rgba(255,255,255,.08); font-size:14px;}
 .friend-row:first-of-type {border-top:none;}
@@ -18333,6 +18335,21 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             ...vi(),
             players: [ Pt(.89, .64, -2.95), Pt(1.91, .61, 3.04) ]
         }, eu = [ "Left", "Right", "Forward", "Back", "Jump", "Interact", "Power", "Sprint" ], Lv = '<svg class="emblem" viewBox="0 0 180 108" fill="none" stroke="#ffdc95" stroke-width="1.5"><circle cx="90" cy="55" r="38" stroke-dasharray="2 4"/><path d="M12 55h40m76 0h40M90 102l-7-12C37 51 71 19 90 46c19-27 53 5 7 44zM90 2l5 17-5 12-5-12zM54 32q-19-15-24-9 7 15 24 9m72 0q15-15 24-9-7 15-24 9"/><path fill="#ffdc95" d="M90 48q0 15 15 17-15 0-15 17-1-17-15-17 14-1 15-17"/></svg>';
+        const invitedRoom = /^#join=([0-9a-f]{8})$/i.exec(location.hash)?.[1] || "";
+        let shareLink = "";
+        async function copyInvite() {
+            try {
+                await navigator.clipboard.writeText(shareLink);
+                Mt("Invite copied. Send it to your partner.");
+            } catch {
+                const field = ii("#roomLink");
+                if (field) {
+                    field.focus();
+                    field.select();
+                    Mt("Copy the selected link and send it to your partner.");
+                }
+            }
+        }
         var playerName = "", friendsList = [], onlineUsers = {}, presenceWs = null, partnerName = "", chatMsgs = [], chatOpen = !0, chatUnread = 0, micActive = !1, localStream = null, rtcPc = null;
         try {
             playerName = localStorage.getItem("lv_player_name") || "";
@@ -18388,7 +18405,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     let msg = JSON.parse(e.data);
                     if (msg.onlineUsers) {
                         onlineUsers = msg.onlineUsers;
-                        De === "online" && vn();
+                        // Keep unfinished player names and invitation codes while presence updates.
                     }
                 } catch {}
             };
@@ -18683,13 +18700,29 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 break;
 
               case "online":
-                e = Wt("Online co-op", location.protocol === "file:" ? "<p>For online play, start the included server (`node server.mjs`) and open its address in your browser.</p>" : '<div class="online-card"><h3>Your Player Name</h3>' + mt('<input id="playerNameInput" maxlength="20" placeholder="Register your name" value="' + escHtml(playerName) + '">' + re("regname", playerName ? "Update" : "Register", "primary")) + '</div><div class="online-card"><h3>Private Room</h3>' + mt(re("host", "Create room", "primary")) + mt('<input id="invite" maxlength="8" placeholder="Invitation code">' + re("join", "Join")) + '</div>');
+                e = Wt("Online co-op", location.protocol === "file:" ? "<p>Open Start-Online.cmd on the host PC or use the invite your partner sent you.</p>" :
+                    '<div class="online-card"><h3>Your name</h3>' +
+                    mt('<input id="playerNameInput" aria-label="Your name" maxlength="20" placeholder="Enter a name" value="' + escHtml(playerName) + '">' + re("regname", playerName ? "Update" : "Register")) +
+                    '</div><div class="online-card"><h3>Two players · Hearthvale</h3>' +
+                    (invitedRoom ? "" : mt(re("host", "Create room as Alex", "primary"))) +
+                    mt('<input id="invite" aria-label="Room code" maxlength="8" placeholder="Room code" value="' + invitedRoom + '">' + re("join", "Join as Emma", invitedRoom ? "primary" : "")) +
+                    '<p>Each player uses WASD to move, Space to jump and E to interact.</p></div>');
                 break;
 
-              case "lobby":
-                e = Wt("Private garden", dt("Invitation code · " + escHtml(playerName || "Player")) + "<h2>" + Xa + "</h2><p>" + (gi ? "Partner connected: <b>" + escHtml(partnerName || "Partner") + "</b>" : Qe === "guest" ? "Waiting for host…" : "Share this code and server address with your partner.") + "</p>" + (Qe === "host" ? mt(re("netstart", (Xn(Hn) ? "Replace slot " : "Start in slot ") + Hn, "primary", !gi) + re("resumeNet", "Resume", "", !gi || !Xn(Hn))) : ""), !1) + "", 
-                e = e.replace("</section>", re("disconnect", "Leave room", "back") + "</section>");
+              case "lobby": {
+                const host = Qe === "host";
+                const invite = host && !gi && shareLink ?
+                    '<div class="online-card"><h3>Invite your partner</h3><input id="roomLink" aria-label="Invite link" readonly value="' +
+                    escHtml(shareLink) + '">' + mt(re("copyInvite", "Copy invite link", "primary")) + '</div>' : "";
+                const status = gi ? "<b>" + escHtml(partnerName || "Partner") + "</b> connected. " +
+                    (host ? "Start when you’re ready." : "Waiting for Alex to start.") :
+                    host ? "Waiting for Emma to join." : "Waiting for Alex…";
+                e = Wt("Private garden", dt(host ? "You play Alex" : "You play Emma") +
+                    "<h2>" + Xa + "</h2><p>" + status + "</p>" + invite +
+                    (host && gi ? mt(re("netstart", (Xn(Hn) ? "Replace slot " : "Start in slot ") + Hn, "primary") +
+                    (Xn(Hn) ? re("resumeNet", "Resume") : "")) : "") + re("disconnect", "Leave room", "back"), !1);
                 break;
+              }
 
               case "pause":
                 e = Wt("Journey paused", dt("Chapter " + (y.c + 1) + " · " + Math.floor((y.stats.chapters?.[y.c] || 0) / 60) + " of 60 min · Journey " + Math.floor(y.stats.active / 60) + " min · " + y.gems.length + " / 7 stars") + mt(re("resume", "Resume", "primary") + re("restart", "Return to path") + (!y.sky && y.page === "play" ? re("transfer", "Enter open world") : "") + (on(y) && y.page === "play" ? re("atlas", "World map") : "") + re("settings", "Settings") + re("help", "Controls") + re("report", "Playtime") + (Qe ? "" : re("arcade", "Arcade")) + re("home", "Save & exit")), !1);
@@ -18733,7 +18766,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 {
                     // A bridge of starlight. Each player chooses Stay or Let go; the game never picks for them.
                     let pk = y.pick ||= [ -1, -1 ], solo = y.mode === "solo", said = (y.choices.includes("hug") ? "<p>Emma: “You came back for me in the woods.”</p>" : "") + (y.choices.includes("listen") ? "<p>Alex: “We listened to that recording together. I’m glad we did.”</p>" : ""),
-                    col = i => '<div style="color:' + Et[i] + '">' + Qt[i] + (pk[i] < 0 ? mt(re("pick" + i + "s", "Stay", "primary") + re("pick" + i + "l", "Let go")) : "<p>Has chosen.</p>") + "</div>";
+                    col = i => '<div style="color:' + Et[i] + '">' + Qt[i] + (pk[i] < 0 && Qe && i !== t ? "<p>Waiting for partner</p>" : pk[i] < 0 ? mt(re("pick" + i + "s", "Stay", "primary") + re("pick" + i + "l", "Let go")) : "<p>Has chosen.</p>") + "</div>";
                     e = Wt("A bridge of starlight", "<p>The worlds are whole again. What happens next is yours.</p>" + said + (solo ? mt(re("pick2s", "Stay together", "primary") + re("pick2l", "Let go, with love")) : '<div class="grid">' + col(0) + col(1) + "</div><p>Choose without looking. If you disagree, you talk it through and choose again.</p>") + "<p>" + (nu() ? "Pip’s song is whole. The Eternal Garden will follow either ending." : "For Pip · 7 memories, 3 discoveries, an embrace and a shared recording.") + "</p>", !1);
                 }
                 break;
@@ -18872,7 +18905,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         function iu(n, e) {
             if (!/^https?:$/.test(location.protocol)) return;
             let nameInp = ii("#playerNameInput");
-            if (!playerName && nameInp && nameInp.value.trim()) savePlayerName(nameInp.value);
+            if (nameInp && !savePlayerName(nameInp.value)) return;
+            if (Wr && Wr.readyState < 2) return;
             if (!playerName) {
                 Mt("Please register your name first.");
                 nameInp?.focus();
@@ -18889,22 +18923,27 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 name: playerName
             }), t.onmessage = i => {
                 let s = JSON.parse(i.data);
+                if (Wr !== t) return;
                 if (s.error) {
-                    Mt(s.error), su();
+                    su(), kt("online"), Mt(s.error);
                     return;
+                }
+                if (s.code && s.role === "host") {
+                    const origin = s.inviteOrigin || location.origin;
+                    shareLink = origin + "/#join=" + s.code;
                 }
                 if (s.partnerName) partnerName = s.partnerName;
                 if (s.code && (Xa = s.code, Qe = s.role, kt("lobby")), s.connected && (gi = !0, 
                 qh && Qe === "host" ? (qh = !1, kt(y.page)) : De === "lobby" && vn(), renderCornerComms()), s.lost && (gi = !1, 
-                Hr = [], Mt("Partner disconnected. Waiting for a return."), Qe === "host" && (qh = !0, 
+                Hr = [], stopComms(), Mt("Partner disconnected. Waiting for a return."), Qe === "host" && y.started && (qh = !0,
                 $t()), kt("lobby"), renderCornerComms()), s.chat && pushChat(s.from || partnerName || "Partner", s.chat), 
                 s.rtc && handleRtcSignal(s.rtc), Qe === "guest" && s.state) {
-                    let r = y;
                     y = s.state, y.sky && (Xe.yaw = 0), typeof s.beat == "number" && (Gs = s.beat);
-                    let a = JSON.stringify([ y.page, y.c, y.step, y.scene, y.board, y.hint, y.ride > 98 ]);
+                    let a = JSON.stringify([ y.page, y.c, y.step, y.scene, y.board, y.hint, y.pick, y.ride > 98 ]);
                     (a !== Qh || De === "lobby") && (Qh = a, kt(y.page));
                 }
                 if (Qe === "host" && gi) {
+                    if (De === "decision" && /^pick1[sl]$/.test(s.action)) hn(s.action, true);
                     if (Array.isArray(s.input)) {
                         let r = Hr;
                         Hr = s.input.slice(0, 8).map(Boolean), Hr.some(Boolean) && (qr = performance.now());
@@ -18918,11 +18957,13 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
             };
         }
         function Xr(n) {
-            Wr?.readyState === 1 && Wr.send(JSON.stringify(n));
+            if (Wr?.readyState !== 1 || (n.state && Wr.bufferedAmount > 128 * 1024)) return;
+            Wr.send(JSON.stringify(n));
         }
         function su() {
             clearTimeout(Np);
             let n = Wr;
+            Hr = [], qh = !1, shareLink = "";
             Wr = null, Qe = Xa = Qh = "", gi = !1, n?.close(), stopComms();
         }
         function Fp() {
@@ -18995,6 +19036,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 return;
             }
             if (!(on(y) && Hv(n))) {
+                if (n === "copyInvite") return copyInvite();
                 if (n === "regname") {
                     savePlayerName(ii("#playerNameInput")?.value) && (Mt("Registered as " + playerName), vn());
                     return;
@@ -19041,6 +19083,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     return;
                 }
                 if (/^pick[012][sl]$/.test(n) && De === "decision") {
+                    if (Qe && n[4] !== (e ? "1" : "0")) return;
                     let pk = y.pick ||= [ -1, -1 ], c = +(n[5] === "l");
                     n[4] === "2" ? pk[0] = pk[1] = c : pk[+n[4]] = c;
                     if (pk[0] < 0 || pk[1] < 0) return vn(), $t(), void 0;
@@ -19115,7 +19158,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
 
                   case "netstart":
                   case "resumeNet":
-                    Gn = "online", Yh(Hn, n === "resumeNet");
+                    if (Qe !== "host" || !gi) return;
+                    Gn = "online";
+                    if (n === "netstart" && Xn(Hn)) { Kh = Hn; kt("confirm"); }
+                    else Yh(Hn, n === "resumeNet");
                     break;
 
                   case "disconnect":
@@ -19136,7 +19182,7 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                     break;
 
                   case "back":
-                    rs = null, kt(ss);
+                    rs = null, kt(De === "confirm" && Qe === "host" ? "lobby" : ss);
                     break;
 
                   case "resume":
@@ -19303,6 +19349,8 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 if ([ "play", "ride", "board", "mini", "scene", "end", "last" ].includes(De) && (n.preventDefault(), 
                 !n.repeat)) {
                     if (Ya.add(n.code), Qe === "guest") {
+                        // Send short taps immediately, even when both edges fall between snapshots.
+                        if (De !== "board") sendGuestKeys();
                         if (De === "board") {
                             let e = [ 0, 5, 1 ].indexOf(Xe.bind[0].indexOf(n.code));
                             e >= 0 && Xr({
@@ -19324,7 +19372,11 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
                 }
             }
         });
-        window.addEventListener("keyup", n => Ya.delete(n.code));
+        function sendGuestKeys() {
+            if (Qe === "guest" && gi && De !== "board")
+                Xr({ input: eu.map((_, i) => Bs(0, i)) });
+        }
+        window.addEventListener("keyup", n => { if (Ya.delete(n.code)) sendGuestKeys(); });
         window.addEventListener("blur", () => {
             Ya.clear(), Qe === "guest" && Xr({
                 input: Array(8).fill(!1)
@@ -19335,10 +19387,10 @@ body .touch.keyLeap {display:flex; width:auto; left:auto; right:6%; bottom:max(7
         document.addEventListener("pointerdown", n => {
             qr = performance.now();
             let e = n.target.closest("[data-hold]")?.getAttribute("data-hold");
-            e && (n.preventDefault(), Ul(), Yr[0][+e] = !0, kl.set(n.pointerId, +e), Ja(0, +e));
+            e && (n.preventDefault(), Ul(), Yr[0][+e] = !0, kl.set(n.pointerId, +e), Ja(0, +e), sendGuestKeys());
         });
         for (let n of [ "pointerup", "pointercancel" ]) window.addEventListener(n, e => {
-            kl.has(e.pointerId) && (Yr[0][kl.get(e.pointerId)] = !1, kl.delete(e.pointerId));
+            kl.has(e.pointerId) && (Yr[0][kl.get(e.pointerId)] = !1, kl.delete(e.pointerId), sendGuestKeys());
         });
         function Bv() {
             let n = navigator.getGamepads?.() || [];
